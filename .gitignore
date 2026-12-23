@@ -1,0 +1,29 @@
+# Gradle e build
+.gradle/
+build/
+*/build/
+.gradletasknamecache
+
+# Android Studio e IntelliJ
+.idea/
+*.iml
+local.properties
+.externalNativeBuild/
+.cxx/
+
+# Assinatura e chaves (nunca versionar)
+*.jks
+*.keystore
+keystore.properties
+
+# APKs gerados
+*.apk
+*.aab
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs e temporários
+*.log
+captures/
