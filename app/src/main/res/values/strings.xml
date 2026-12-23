@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">agendamento</string>
+    <string name="acesso_titulo">Desbloquear o app</string>
+    <string name="acesso_subtitulo">Use a biometria ou a senha do aparelho</string>
 </resources>
