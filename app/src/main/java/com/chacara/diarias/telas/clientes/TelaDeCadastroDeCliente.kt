@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -30,11 +29,7 @@ import com.chacara.diarias.regras.clientes.IdDoCliente
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.SuperficieCartao
-import com.chacara.diarias.telas.tema.TextoPrincipal
+import com.chacara.diarias.telas.tema.TemaDoApp
 
 @Composable
 fun TelaDeCadastroDeCliente(
@@ -46,10 +41,11 @@ fun TelaDeCadastroDeCliente(
     aoCancelar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(FundoTela),
+            .background(cores.fundoTela),
     ) {
         CabecalhoDeTela(
             titulo = tituloDaTela(estado.idEmEdicao),
@@ -117,17 +113,22 @@ private fun CampoDoFormulario(
     aoAlterar: (String) -> Unit,
     tipoDeTeclado: KeyboardType,
 ) {
+    val cores = TemaDoApp.cores
     OutlinedTextField(
         value = valor,
         onValueChange = aoAlterar,
         label = { Text(text = rotulo) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = tipoDeTeclado),
-        shape = RoundedCornerShape(10.dp),
+        shape = TemaDoApp.formas.media,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = AzulPrimario,
-            unfocusedBorderColor = BordaSuave,
-            focusedLabelColor = AzulPrimario,
+            focusedTextColor = cores.textoPrincipal,
+            unfocusedTextColor = cores.textoPrincipal,
+            focusedBorderColor = cores.primaria,
+            unfocusedBorderColor = cores.bordaSuave,
+            focusedLabelColor = cores.primaria,
+            unfocusedLabelColor = cores.textoSecundario,
+            cursorColor = cores.primaria,
         ),
         modifier = Modifier.fillMaxWidth(),
     )
@@ -138,33 +139,34 @@ private fun BarraDeBotoesDoCadastro(
     aoCancelar: () -> Unit,
     aoSalvar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SuperficieCartao)
+            .background(cores.superficieCartao)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OutlinedButton(
             onClick = aoCancelar,
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, BordaSuave),
+            shape = TemaDoApp.formas.media,
+            border = BorderStroke(1.dp, cores.bordaSuave),
             modifier = Modifier
                 .weight(1f)
                 .height(48.dp),
         ) {
             Text(
                 text = "Cancelar",
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
                 fontWeight = FontWeight.Medium,
             )
         }
         Button(
             onClick = aoSalvar,
-            shape = RoundedCornerShape(10.dp),
+            shape = TemaDoApp.formas.media,
             colors = ButtonDefaults.buttonColors(
-                containerColor = AzulPrimario,
-                contentColor = SuperficieCartao,
+                containerColor = cores.primaria,
+                contentColor = cores.sobrePrimaria,
             ),
             modifier = Modifier
                 .weight(1f)

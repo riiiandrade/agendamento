@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -37,16 +36,8 @@ import com.chacara.diarias.estado.calendario.EstadoDoCalendario
 import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.SeletorDeMes
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.SuperficieCartao
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
-import com.chacara.diarias.telas.tema.VerdeReservadoFundo
-import com.chacara.diarias.telas.tema.VerdeReservadoTexto
-import com.chacara.diarias.telas.tema.VermelhoBloqueadoFundo
-import com.chacara.diarias.telas.tema.VermelhoBloqueadoTexto
+import com.chacara.diarias.telas.tema.CoresDoTema
+import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -63,15 +54,16 @@ fun TelaDoCalendario(
     aoBloquearDatas: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = FundoTela,
+        containerColor = cores.fundoTela,
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = aoNovaReserva,
-                containerColor = AzulPrimario,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(28.dp),
+                containerColor = cores.primaria,
+                contentColor = cores.sobrePrimaria,
+                shape = TemaDoApp.formas.pilula,
                 icon = {
                     Icon(
                         imageVector = IconesDoApp.Adicionar,
@@ -128,10 +120,11 @@ private fun CabecalhoDoCalendario(
     aoAvancarMes: () -> Unit,
     aoBloquearDatas: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SuperficieCartao)
+            .background(cores.superficieCartao)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -145,7 +138,7 @@ private fun CabecalhoDoCalendario(
             Icon(
                 imageVector = IconesDoApp.Cadeado,
                 contentDescription = "Bloquear datas",
-                tint = TextoPrincipal,
+                tint = cores.textoPrincipal,
             )
         }
     }
@@ -164,7 +157,7 @@ private fun CabecalhoDiasDaSemana() {
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
-                color = TextoSecundario,
+                color = TemaDoApp.cores.textoSecundario,
             )
         }
     }
@@ -210,12 +203,13 @@ private fun CelulaDoDia(
     aoClicar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val (corFundo, corTexto) = coresDoDia(situacao, selecionado)
+    val cores = TemaDoApp.cores
+    val (corFundo, corTexto) = coresDoDia(situacao, selecionado, cores)
     val exibirCadeado = situacao == SituacaoDoDia.BLOQUEADO && !selecionado
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(TemaDoApp.formas.media)
             .background(corFundo)
             .clickable(onClick = aoClicar),
         contentAlignment = Alignment.Center,
@@ -234,7 +228,7 @@ private fun CelulaDoDia(
                 Icon(
                     imageVector = IconesDoApp.Cadeado,
                     contentDescription = null,
-                    tint = VermelhoBloqueadoTexto,
+                    tint = cores.bloqueadoTexto,
                     modifier = Modifier.size(12.dp),
                 )
             }
@@ -244,6 +238,7 @@ private fun CelulaDoDia(
 
 @Composable
 private fun LegendaDoCalendario() {
+    val cores = TemaDoApp.cores
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -251,9 +246,9 @@ private fun LegendaDoCalendario() {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ItemDeLegenda(cor = BordaSuave, rotulo = "Livre")
-        ItemDeLegenda(cor = VerdeReservadoFundo, rotulo = "Reservado")
-        ItemDeLegenda(cor = VermelhoBloqueadoFundo, rotulo = "Bloqueado")
+        ItemDeLegenda(cor = cores.livreFundo, rotulo = "Livre")
+        ItemDeLegenda(cor = cores.reservadoFundo, rotulo = "Reservado")
+        ItemDeLegenda(cor = cores.bloqueadoFundo, rotulo = "Bloqueado")
     }
 }
 
@@ -273,7 +268,7 @@ private fun ItemDeLegenda(
         Text(
             text = rotulo,
             style = MaterialTheme.typography.labelMedium,
-            color = TextoSecundario,
+            color = TemaDoApp.cores.textoSecundario,
         )
     }
 }
@@ -281,12 +276,13 @@ private fun ItemDeLegenda(
 private fun coresDoDia(
     situacao: SituacaoDoDia,
     selecionado: Boolean,
+    cores: CoresDoTema,
 ): Pair<Color, Color> {
-    if (selecionado) return AzulPrimario to Color.White
+    if (selecionado) return cores.primaria to cores.sobrePrimaria
     return when (situacao) {
-        SituacaoDoDia.RESERVADO -> VerdeReservadoFundo to VerdeReservadoTexto
-        SituacaoDoDia.BLOQUEADO -> VermelhoBloqueadoFundo to VermelhoBloqueadoTexto
-        SituacaoDoDia.LIVRE -> Color.Transparent to TextoPrincipal
+        SituacaoDoDia.RESERVADO -> cores.reservadoFundo to cores.reservadoTexto
+        SituacaoDoDia.BLOQUEADO -> cores.bloqueadoFundo to cores.bloqueadoTexto
+        SituacaoDoDia.LIVRE -> cores.livreFundo to cores.livreTexto
     }
 }
 

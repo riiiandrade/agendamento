@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -21,18 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.acesso.EstadoDeAcesso
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.IconesDoApp
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.AzulPrimarioSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
+import com.chacara.diarias.telas.tema.TemaDoApp
 
 @Composable
 fun TelaDeBloqueioDeAcesso(
@@ -40,10 +34,11 @@ fun TelaDeBloqueioDeAcesso(
     aoTentarNovamente: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(FundoTela)
+            .background(cores.fundoTela)
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -57,13 +52,13 @@ fun TelaDeBloqueioDeAcesso(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(AzulPrimarioSuave),
+                        .background(cores.primariaSuave),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = IconesDoApp.Cadeado,
                         contentDescription = "Acesso protegido",
-                        tint = AzulPrimario,
+                        tint = cores.primaria,
                         modifier = Modifier.size(32.dp),
                     )
                 }
@@ -71,22 +66,22 @@ fun TelaDeBloqueioDeAcesso(
                     text = "Acesso protegido",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextoPrincipal,
+                    color = cores.textoPrincipal,
                 )
                 Text(
                     text = mensagemDeOrientacao(estado),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextoSecundario,
+                    color = cores.textoSecundario,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(
                     onClick = aoTentarNovamente,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = TemaDoApp.formas.grande,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AzulPrimario,
-                        contentColor = Color.White,
+                        containerColor = cores.primaria,
+                        contentColor = cores.sobrePrimaria,
                     ),
                 ) {
                     Text(text = "Tentar novamente")

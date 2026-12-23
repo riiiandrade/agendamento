@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.chacara.diarias.telas.componentes.IconesDoApp
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -35,13 +34,7 @@ import com.chacara.diarias.estado.clientes.EstadoDaListaDeClientes
 import com.chacara.diarias.regras.clientes.DadosDoCliente
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.AzulPrimarioSuave
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.SuperficieCartao
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
+import com.chacara.diarias.telas.tema.TemaDoApp
 
 @Composable
 fun TelaDeListaDeClientes(
@@ -51,17 +44,18 @@ fun TelaDeListaDeClientes(
     aoNovoCliente: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = FundoTela,
+        containerColor = cores.fundoTela,
         topBar = { CabecalhoDeTela(titulo = "Clientes") },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = aoNovoCliente,
                 icon = { Icon(imageVector = IconesDoApp.Adicionar, contentDescription = null) },
                 text = { Text(text = "Novo cliente") },
-                containerColor = AzulPrimario,
-                contentColor = SuperficieCartao,
+                containerColor = cores.primaria,
+                contentColor = cores.sobrePrimaria,
             )
         },
     ) { preenchimentoInterno ->
@@ -90,6 +84,7 @@ private fun CampoDeBuscaDeCliente(
     aoAtualizarBusca: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     OutlinedTextField(
         value = termo,
         onValueChange = aoAtualizarBusca,
@@ -98,16 +93,21 @@ private fun CampoDeBuscaDeCliente(
             Icon(
                 imageVector = IconesDoApp.Busca,
                 contentDescription = "Buscar",
-                tint = TextoSecundario,
+                tint = cores.textoSecundario,
             )
         },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = TemaDoApp.formas.grande,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = SuperficieCartao,
-            unfocusedContainerColor = SuperficieCartao,
-            focusedBorderColor = AzulPrimario,
-            unfocusedBorderColor = BordaSuave,
+            focusedTextColor = cores.textoPrincipal,
+            unfocusedTextColor = cores.textoPrincipal,
+            focusedContainerColor = cores.superficieCartao,
+            unfocusedContainerColor = cores.superficieCartao,
+            focusedBorderColor = cores.primaria,
+            unfocusedBorderColor = cores.bordaSuave,
+            focusedPlaceholderColor = cores.textoSecundario,
+            unfocusedPlaceholderColor = cores.textoSecundario,
+            cursorColor = cores.primaria,
         ),
         modifier = modifier.fillMaxWidth(),
     )
@@ -128,7 +128,7 @@ private fun ConteudoDaListaDeClientes(
             Text(
                 text = "Nenhum cliente encontrado.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoSecundario,
+                color = TemaDoApp.cores.textoSecundario,
             )
         }
         return
@@ -151,6 +151,7 @@ private fun ItemDeCliente(
     cliente: DadosDoCliente,
     aoClicar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     CartaoPadrao(
         modifier = Modifier.clickable(onClick = aoClicar),
     ) {
@@ -162,13 +163,13 @@ private fun ItemDeCliente(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(AzulPrimarioSuave),
+                    .background(cores.primariaSuave),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = IconesDoApp.Pessoa,
                     contentDescription = null,
-                    tint = AzulPrimario,
+                    tint = cores.primaria,
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -177,12 +178,12 @@ private fun ItemDeCliente(
                     text = cliente.nome,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextoPrincipal,
+                    color = cores.textoPrincipal,
                 )
                 Text(
                     text = cliente.telefone,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextoSecundario,
+                    color = cores.textoSecundario,
                 )
             }
         }

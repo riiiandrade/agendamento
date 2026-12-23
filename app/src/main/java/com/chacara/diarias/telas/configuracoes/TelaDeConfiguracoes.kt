@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
@@ -28,6 +27,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,14 +46,7 @@ import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.SuperficieCartao
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
-import com.chacara.diarias.telas.tema.VerdeReservadoFundo
-import com.chacara.diarias.telas.tema.VerdeReservadoTexto
+import com.chacara.diarias.telas.tema.TemaDoApp
 
 data class AcoesDasConfiguracoes(
     val aoSelecionarNoDiaDaEntrada: () -> Unit,
@@ -74,7 +67,7 @@ fun TelaDeConfiguracoes(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(FundoTela),
+            .background(TemaDoApp.cores.fundoTela),
     ) {
         CabecalhoDeTela(titulo = "Configurações")
         Column(
@@ -113,17 +106,18 @@ fun TelaDeConfiguracoes(
 
 @Composable
 private fun FaixaDeFeedback(mensagem: String) {
+    val cores = TemaDoApp.cores
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(VerdeReservadoFundo)
+            .clip(TemaDoApp.formas.media)
+            .background(cores.reservadoFundo)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
             text = mensagem,
             style = MaterialTheme.typography.bodyMedium,
-            color = VerdeReservadoTexto,
+            color = cores.reservadoTexto,
         )
     }
 }
@@ -134,6 +128,7 @@ private fun CartaoDeLembretes(
     aoSelecionarNoDiaDaEntrada: () -> Unit,
     aoSalvarHorasAntes: (String) -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     var horasDigitadas by remember(estado.horasAntesTexto) {
         mutableStateOf(estado.horasAntesTexto)
     }
@@ -148,12 +143,15 @@ private fun CartaoDeLembretes(
             RadioButton(
                 selected = estado.antecedencia is NoDiaDaEntrada,
                 onClick = aoSelecionarNoDiaDaEntrada,
-                colors = RadioButtonDefaults.colors(selectedColor = AzulPrimario),
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = cores.primaria,
+                    unselectedColor = cores.textoSecundario,
+                ),
             )
             Text(
                 text = "No dia da entrada",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
             )
         }
         Row(
@@ -163,7 +161,10 @@ private fun CartaoDeLembretes(
             RadioButton(
                 selected = estado.antecedencia is HorasAntes,
                 onClick = { aoSalvarHorasAntes(horasDigitadas) },
-                colors = RadioButtonDefaults.colors(selectedColor = AzulPrimario),
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = cores.primaria,
+                    unselectedColor = cores.textoSecundario,
+                ),
             )
             OutlinedTextField(
                 value = horasDigitadas,
@@ -171,22 +172,27 @@ private fun CartaoDeLembretes(
                 label = { Text(text = "Horas antes") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = RoundedCornerShape(10.dp),
+                shape = TemaDoApp.formas.media,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AzulPrimario,
-                    unfocusedBorderColor = BordaSuave,
+                    focusedTextColor = cores.textoPrincipal,
+                    unfocusedTextColor = cores.textoPrincipal,
+                    focusedBorderColor = cores.primaria,
+                    unfocusedBorderColor = cores.bordaSuave,
+                    focusedLabelColor = cores.primaria,
+                    unfocusedLabelColor = cores.textoSecundario,
+                    cursorColor = cores.primaria,
                 ),
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(8.dp))
             OutlinedButton(
                 onClick = { aoSalvarHorasAntes(horasDigitadas) },
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, BordaSuave),
+                shape = TemaDoApp.formas.media,
+                border = BorderStroke(1.dp, cores.bordaSuave),
             ) {
                 Text(
                     text = "Aplicar",
-                    color = AzulPrimario,
+                    color = cores.primaria,
                     fontWeight = FontWeight.Medium,
                 )
             }
@@ -202,6 +208,7 @@ private fun CartaoDeTabelaDePrecos(
     aoAtualizarValorFimDeSemana: (String) -> Unit,
     aoSalvarTabelaDePrecos: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     CartaoPadrao {
         TituloDaSecao(texto = "Tabela de preços")
         OutlinedTextField(
@@ -210,10 +217,15 @@ private fun CartaoDeTabelaDePrecos(
             label = { Text(text = "Dia de semana (R$)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = RoundedCornerShape(10.dp),
+            shape = TemaDoApp.formas.media,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = AzulPrimario,
-                unfocusedBorderColor = BordaSuave,
+                focusedTextColor = cores.textoPrincipal,
+                unfocusedTextColor = cores.textoPrincipal,
+                focusedBorderColor = cores.primaria,
+                unfocusedBorderColor = cores.bordaSuave,
+                focusedLabelColor = cores.primaria,
+                unfocusedLabelColor = cores.textoSecundario,
+                cursorColor = cores.primaria,
             ),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -224,20 +236,25 @@ private fun CartaoDeTabelaDePrecos(
             label = { Text(text = "Fim de semana (R$)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = RoundedCornerShape(10.dp),
+            shape = TemaDoApp.formas.media,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = AzulPrimario,
-                unfocusedBorderColor = BordaSuave,
+                focusedTextColor = cores.textoPrincipal,
+                unfocusedTextColor = cores.textoPrincipal,
+                focusedBorderColor = cores.primaria,
+                unfocusedBorderColor = cores.bordaSuave,
+                focusedLabelColor = cores.primaria,
+                unfocusedLabelColor = cores.textoSecundario,
+                cursorColor = cores.primaria,
             ),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(12.dp))
         Button(
             onClick = aoSalvarTabelaDePrecos,
-            shape = RoundedCornerShape(10.dp),
+            shape = TemaDoApp.formas.media,
             colors = ButtonDefaults.buttonColors(
-                containerColor = AzulPrimario,
-                contentColor = SuperficieCartao,
+                containerColor = cores.primaria,
+                contentColor = cores.sobrePrimaria,
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -256,6 +273,7 @@ private fun CartaoDeAcesso(
     bloqueioAoAbrir: Boolean,
     aoAlternarBloqueioAoAbrir: (Boolean) -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     CartaoPadrao {
         TituloDaSecao(texto = "Acesso")
         Row(
@@ -266,11 +284,18 @@ private fun CartaoDeAcesso(
             Text(
                 text = "Bloqueio ao abrir o app",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
             )
             Switch(
                 checked = bloqueioAoAbrir,
                 onCheckedChange = aoAlternarBloqueioAoAbrir,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = cores.sobrePrimaria,
+                    checkedTrackColor = cores.primaria,
+                    uncheckedThumbColor = cores.textoSecundario,
+                    uncheckedTrackColor = cores.livreFundo,
+                    uncheckedBorderColor = cores.bordaSuave,
+                ),
             )
         }
     }
@@ -278,18 +303,19 @@ private fun CartaoDeAcesso(
 
 @Composable
 private fun CartaoDeBackup(aoExportarBackup: () -> Unit) {
+    val cores = TemaDoApp.cores
     CartaoPadrao {
         TituloDaSecao(texto = "Backup")
         Text(
             text = "Exporte uma cópia dos dados para compartilhar ou guardar em segurança.",
             style = MaterialTheme.typography.bodySmall,
-            color = TextoSecundario,
+            color = cores.textoSecundario,
         )
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(
             onClick = aoExportarBackup,
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, BordaSuave),
+            shape = TemaDoApp.formas.media,
+            border = BorderStroke(1.dp, cores.bordaSuave),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(46.dp),
@@ -297,12 +323,12 @@ private fun CartaoDeBackup(aoExportarBackup: () -> Unit) {
             Icon(
                 imageVector = IconesDoApp.Compartilhar,
                 contentDescription = null,
-                tint = AzulPrimario,
+                tint = cores.primaria,
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Exportar backup",
-                color = AzulPrimario,
+                color = cores.primaria,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -315,7 +341,7 @@ private fun TituloDaSecao(texto: String) {
         text = texto,
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
-        color = TextoPrincipal,
+        color = TemaDoApp.cores.textoPrincipal,
         modifier = Modifier.padding(bottom = 8.dp),
     )
 }

@@ -28,10 +28,7 @@ import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.EtiquetaDeStatus
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
+import com.chacara.diarias.telas.tema.TemaDoApp
 
 @Composable
 fun TelaDaFichaDoCliente(
@@ -41,10 +38,11 @@ fun TelaDaFichaDoCliente(
     aoAbrirReserva: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(FundoTela),
+            .background(cores.fundoTela),
     ) {
         CabecalhoDeTela(
             titulo = "Ficha do cliente",
@@ -53,7 +51,7 @@ fun TelaDaFichaDoCliente(
                 TextButton(onClick = aoEditarCliente) {
                     Text(
                         text = "Editar",
-                        color = AzulPrimario,
+                        color = cores.primaria,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -74,7 +72,7 @@ fun TelaDaFichaDoCliente(
                     text = "Reservas (${estado.reservas.size})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextoPrincipal,
+                    color = cores.textoPrincipal,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -83,7 +81,7 @@ fun TelaDaFichaDoCliente(
                     Text(
                         text = "Nenhuma reserva registrada para este cliente.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextoSecundario,
+                        color = cores.textoSecundario,
                     )
                 }
             }
@@ -99,25 +97,26 @@ fun TelaDaFichaDoCliente(
 
 @Composable
 private fun CartaoResumoDoCliente(cliente: DadosDoCliente) {
+    val cores = TemaDoApp.cores
     CartaoPadrao {
         Text(
             text = cliente.nome,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            color = TextoPrincipal,
+            color = cores.textoPrincipal,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "Telefone: ${cliente.telefone}",
             style = MaterialTheme.typography.bodyMedium,
-            color = TextoSecundario,
+            color = cores.textoSecundario,
         )
         cliente.cpf?.takeIf { it.isNotBlank() }?.let { cpf ->
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "CPF: $cpf",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoSecundario,
+                color = cores.textoSecundario,
             )
         }
     }
@@ -128,6 +127,7 @@ private fun CartaoDeReservaDoCliente(
     reserva: DadosDaReserva,
     aoClicar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     val entradaTexto = FormatadorDeExibicao.data(reserva.periodo.entrada.toLocalDate())
     val saidaTexto = FormatadorDeExibicao.data(reserva.periodo.saida.toLocalDate())
     CartaoPadrao(
@@ -143,13 +143,13 @@ private fun CartaoDeReservaDoCliente(
                     text = "$entradaTexto - $saidaTexto",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    color = TextoPrincipal,
+                    color = cores.textoPrincipal,
                 )
                 Text(
                     text = FormatadorDeExibicao.moeda(reserva.valorTotal),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextoPrincipal,
+                    color = cores.textoPrincipal,
                 )
             }
             EtiquetaDeStatus(status = reserva.status)

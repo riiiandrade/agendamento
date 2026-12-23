@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
@@ -25,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,14 +43,7 @@ import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.EtiquetaDeStatus
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
-import com.chacara.diarias.telas.tema.AmareloPendenteTexto
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
-import com.chacara.diarias.telas.tema.VerdeReservadoTexto
-import com.chacara.diarias.telas.tema.VermelhoBloqueadoTexto
+import com.chacara.diarias.telas.tema.TemaDoApp
 
 data class AcoesDoDetalheDaReserva(
     val aoVoltar: () -> Unit,
@@ -68,9 +61,10 @@ fun TelaDoDetalheDaReserva(
     acoes: AcoesDoDetalheDaReserva,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Scaffold(
         modifier = modifier,
-        containerColor = FundoTela,
+        containerColor = cores.fundoTela,
         topBar = {
             CabecalhoDeTela(
                 titulo = "Detalhe da reserva",
@@ -89,7 +83,7 @@ fun TelaDoDetalheDaReserva(
                 Text(
                     text = "Reserva não encontrada.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextoSecundario,
+                    color = cores.textoSecundario,
                 )
             }
             return@Scaffold
@@ -130,18 +124,19 @@ fun TelaDoDetalheDaReserva(
 
 @Composable
 private fun CartaoDoCliente(cliente: DadosDoCliente?) {
+    val cores = TemaDoApp.cores
     CartaoPadrao {
         Text(
             text = "Cliente",
             style = MaterialTheme.typography.labelMedium,
-            color = TextoSecundario,
+            color = cores.textoSecundario,
         )
         Spacer(modifier = Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = IconesDoApp.Pessoa,
                 contentDescription = null,
-                tint = AzulPrimario,
+                tint = cores.primaria,
                 modifier = Modifier.size(20.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -149,7 +144,7 @@ private fun CartaoDoCliente(cliente: DadosDoCliente?) {
                 text = cliente?.nome ?: "Cliente não encontrado",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
             )
         }
         cliente?.telefone?.takeIf { it.isNotBlank() }?.let { telefone ->
@@ -157,7 +152,7 @@ private fun CartaoDoCliente(cliente: DadosDoCliente?) {
             Text(
                 text = telefone,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoSecundario,
+                color = cores.textoSecundario,
             )
         }
         cliente?.cpf?.takeIf { it.isNotBlank() }?.let { cpf ->
@@ -165,7 +160,7 @@ private fun CartaoDoCliente(cliente: DadosDoCliente?) {
             Text(
                 text = "CPF: $cpf",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoSecundario,
+                color = cores.textoSecundario,
             )
         }
     }
@@ -177,7 +172,7 @@ private fun CartaoDoPeriodo(reserva: DadosDaReserva) {
         Text(
             text = "Período",
             style = MaterialTheme.typography.labelMedium,
-            color = TextoSecundario,
+            color = TemaDoApp.cores.textoSecundario,
         )
         Spacer(modifier = Modifier.height(10.dp))
         LinhaDePeriodo(
@@ -194,6 +189,7 @@ private fun CartaoDoPeriodo(reserva: DadosDaReserva) {
 
 @Composable
 private fun LinhaDePeriodo(rotulo: String, valor: String) {
+    val cores = TemaDoApp.cores
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -201,27 +197,28 @@ private fun LinhaDePeriodo(rotulo: String, valor: String) {
         Icon(
             imageVector = IconesDoApp.Calendario,
             contentDescription = null,
-            tint = TextoSecundario,
+            tint = cores.textoSecundario,
             modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = rotulo,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextoSecundario,
+            color = cores.textoSecundario,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = valor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = TextoPrincipal,
+            color = cores.textoPrincipal,
         )
     }
 }
 
 @Composable
 private fun CartaoFinanceiro(reserva: DadosDaReserva) {
+    val cores = TemaDoApp.cores
     CartaoPadrao {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -231,7 +228,7 @@ private fun CartaoFinanceiro(reserva: DadosDaReserva) {
             Text(
                 text = "Financeiro",
                 style = MaterialTheme.typography.labelMedium,
-                color = TextoSecundario,
+                color = cores.textoSecundario,
             )
             EtiquetaDeStatus(status = reserva.status)
         }
@@ -239,22 +236,22 @@ private fun CartaoFinanceiro(reserva: DadosDaReserva) {
         LinhaDeValor(
             rotulo = "Valor total",
             valor = FormatadorDeExibicao.moeda(reserva.valorTotal),
-            corValor = TextoPrincipal,
+            corValor = cores.textoPrincipal,
         )
         Spacer(modifier = Modifier.height(8.dp))
         LinhaDeValor(
             rotulo = "Valor recebido",
             valor = reserva.valorRecebido?.let(FormatadorDeExibicao::moeda) ?: "—",
-            corValor = if (reserva.valorRecebido != null) VerdeReservadoTexto else TextoSecundario,
+            corValor = if (reserva.valorRecebido != null) cores.reservadoTexto else cores.textoSecundario,
         )
         reserva.saldo?.let { saldo ->
             Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider(color = BordaSuave)
+            HorizontalDivider(color = cores.bordaSuave)
             Spacer(modifier = Modifier.height(10.dp))
             LinhaDeValor(
                 rotulo = "Saldo a receber",
                 valor = FormatadorDeExibicao.moeda(saldo),
-                corValor = AmareloPendenteTexto,
+                corValor = cores.pendenteTexto,
             )
         }
     }
@@ -274,7 +271,7 @@ private fun LinhaDeValor(
         Text(
             text = rotulo,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextoSecundario,
+            color = TemaDoApp.cores.textoSecundario,
         )
         Text(
             text = valor,
@@ -291,12 +288,17 @@ private fun AcoesDaReserva(
     aoEditar: () -> Unit,
     aoExcluir: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
+    val formas = TemaDoApp.formas
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Button(
             onClick = aoAbrirPagamento,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario),
+            shape = formas.media,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = cores.primaria,
+                contentColor = cores.sobrePrimaria,
+            ),
         ) {
             Text(text = "Registrar pagamento")
         }
@@ -307,9 +309,9 @@ private fun AcoesDaReserva(
             OutlinedButton(
                 onClick = aoEditar,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, BordaSuave),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TextoPrincipal),
+                shape = formas.media,
+                border = BorderStroke(1.dp, cores.bordaSuave),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.textoPrincipal),
             ) {
                 Icon(
                     imageVector = IconesDoApp.Editar,
@@ -322,9 +324,9 @@ private fun AcoesDaReserva(
             OutlinedButton(
                 onClick = aoExcluir,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, VermelhoBloqueadoTexto),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = VermelhoBloqueadoTexto),
+                shape = formas.media,
+                border = BorderStroke(1.dp, cores.bloqueadoTexto),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.bloqueadoTexto),
             ) {
                 Icon(
                     imageVector = IconesDoApp.Excluir,
@@ -346,13 +348,17 @@ private fun DialogoDePagamento(
     aoFechar: () -> Unit,
     aoConfirmar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
+    val formas = TemaDoApp.formas
     AlertDialog(
         onDismissRequest = aoFechar,
+        containerColor = cores.superficieCartao,
         title = {
             Text(
                 text = "Registrar pagamento",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
+                color = cores.textoPrincipal,
             )
         },
         text = {
@@ -365,7 +371,18 @@ private fun DialogoDePagamento(
                     prefix = { Text("R$ ") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = formas.media,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = cores.textoPrincipal,
+                        unfocusedTextColor = cores.textoPrincipal,
+                        focusedLabelColor = cores.primaria,
+                        unfocusedLabelColor = cores.textoSecundario,
+                        cursorColor = cores.primaria,
+                        focusedContainerColor = cores.superficieCartao,
+                        unfocusedContainerColor = cores.superficieCartao,
+                        focusedBorderColor = cores.primaria,
+                        unfocusedBorderColor = cores.bordaSuave,
+                    ),
                 )
                 mensagemDeErro?.let { mensagem ->
                     FaixaDeErro(mensagem = mensagem)
@@ -375,14 +392,18 @@ private fun DialogoDePagamento(
         confirmButton = {
             Button(
                 onClick = aoConfirmar,
-                colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario),
+                shape = formas.media,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = cores.primaria,
+                    contentColor = cores.sobrePrimaria,
+                ),
             ) {
                 Text("Confirmar")
             }
         },
         dismissButton = {
             TextButton(onClick = aoFechar) {
-                Text("Cancelar")
+                Text("Cancelar", color = cores.textoSecundario)
             }
         },
     )

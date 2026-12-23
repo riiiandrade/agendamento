@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
@@ -57,12 +56,7 @@ import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.SuperficieCartao
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
+import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -89,7 +83,7 @@ fun TelaDoFormularioDeReserva(
 ) {
     Scaffold(
         modifier = modifier.imePadding(),
-        containerColor = FundoTela,
+        containerColor = TemaDoApp.cores.fundoTela,
         topBar = {
             CabecalhoDeTela(
                 titulo = tituloDoFormulario(estado.idDaReservaEmEdicao),
@@ -139,21 +133,23 @@ private fun SecaoDeCliente(
     estado: EstadoDoFormularioDeReserva,
     acoes: AcoesDoFormularioDeReserva,
 ) {
+    val cores = TemaDoApp.cores
+    val formas = TemaDoApp.formas
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = estado.termoDeBuscaDoCliente,
             onValueChange = acoes.aoAtualizarBuscaDeCliente,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Buscar cliente por nome...", color = TextoSecundario) },
+            placeholder = { Text("Buscar cliente por nome...", color = cores.textoSecundario) },
             trailingIcon = {
                 Icon(
                     imageVector = IconesDoApp.Busca,
                     contentDescription = "Buscar cliente",
-                    tint = TextoSecundario,
+                    tint = cores.textoSecundario,
                 )
             },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = formas.grande,
             colors = coresDeCampo(),
         )
         if (estado.clientesEncontrados.isNotEmpty()) {
@@ -169,9 +165,9 @@ private fun SecaoDeCliente(
             OutlinedButton(
                 onClick = acoes.aoCadastrarNovoCliente,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, AzulPrimario),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = AzulPrimario),
+                shape = formas.media,
+                border = BorderStroke(1.dp, cores.primaria),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.primaria),
             ) {
                 Icon(
                     imageVector = IconesDoApp.Adicionar,
@@ -197,11 +193,12 @@ private fun ListaDeSugestoesDeClientes(
     clientes: List<DadosDoCliente>,
     aoSelecionar: (DadosDoCliente) -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = SuperficieCartao,
-        border = BorderStroke(1.dp, BordaSuave),
+        shape = TemaDoApp.formas.grande,
+        color = cores.superficieCartao,
+        border = BorderStroke(1.dp, cores.bordaSuave),
     ) {
         Column {
             clientes.forEachIndexed { indice, cliente ->
@@ -210,7 +207,7 @@ private fun ListaDeSugestoesDeClientes(
                     aoClicar = { aoSelecionar(cliente) },
                 )
                 if (indice < clientes.lastIndex) {
-                    HorizontalDivider(color = BordaSuave)
+                    HorizontalDivider(color = cores.bordaSuave)
                 }
             }
         }
@@ -222,6 +219,7 @@ private fun ItemDeSugestaoDeCliente(
     cliente: DadosDoCliente,
     aoClicar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -232,18 +230,19 @@ private fun ItemDeSugestaoDeCliente(
             text = cliente.nome,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = TextoPrincipal,
+            color = cores.textoPrincipal,
         )
         Text(
             text = detalheDoCliente(cliente),
             style = MaterialTheme.typography.bodySmall,
-            color = TextoSecundario,
+            color = cores.textoSecundario,
         )
     }
 }
 
 @Composable
 private fun ResumoDoClienteSelecionado(cliente: DadosDoCliente) {
+    val cores = TemaDoApp.cores
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -253,7 +252,7 @@ private fun ResumoDoClienteSelecionado(cliente: DadosDoCliente) {
         Icon(
             imageVector = IconesDoApp.Pessoa,
             contentDescription = null,
-            tint = AzulPrimario,
+            tint = cores.primaria,
             modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -262,12 +261,12 @@ private fun ResumoDoClienteSelecionado(cliente: DadosDoCliente) {
                 text = "Cliente encontrado: ${cliente.nome}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
             )
             Text(
                 text = detalheDoCliente(cliente),
                 style = MaterialTheme.typography.bodySmall,
-                color = TextoSecundario,
+                color = cores.textoSecundario,
             )
         }
     }
@@ -318,7 +317,7 @@ private fun SeletorDeDataEHora(
             text = rotulo,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Medium,
-            color = TextoPrincipal,
+            color = TemaDoApp.cores.textoPrincipal,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -358,11 +357,12 @@ private fun CampoDeExibicaoData(
     modifier: Modifier = Modifier,
     aoClicar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Surface(
         modifier = modifier.clickable(onClick = aoClicar),
-        shape = RoundedCornerShape(10.dp),
-        color = FundoTela,
-        border = BorderStroke(1.dp, BordaSuave),
+        shape = TemaDoApp.formas.media,
+        color = cores.fundoTela,
+        border = BorderStroke(1.dp, cores.bordaSuave),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -372,12 +372,12 @@ private fun CampoDeExibicaoData(
             Text(
                 text = FormatadorDeExibicao.data(data),
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
             )
             Icon(
                 imageVector = IconesDoApp.Calendario,
                 contentDescription = "Selecionar data",
-                tint = TextoSecundario,
+                tint = cores.textoSecundario,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -389,11 +389,12 @@ private fun CampoDeExibicaoHora(
     hora: LocalTime,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
-        color = FundoTela,
-        border = BorderStroke(1.dp, BordaSuave),
+        shape = TemaDoApp.formas.media,
+        color = cores.fundoTela,
+        border = BorderStroke(1.dp, cores.bordaSuave),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -403,7 +404,7 @@ private fun CampoDeExibicaoHora(
             Text(
                 text = FormatadorDeExibicao.hora(hora),
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
             )
         }
     }
@@ -431,11 +432,12 @@ private fun BotaoDeAjuste(
     modifier: Modifier = Modifier,
     aoClicar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Surface(
         modifier = modifier.clickable(onClick = aoClicar),
-        shape = RoundedCornerShape(8.dp),
-        color = SuperficieCartao,
-        border = BorderStroke(1.dp, BordaSuave),
+        shape = TemaDoApp.formas.pequena,
+        color = cores.superficieCartao,
+        border = BorderStroke(1.dp, cores.bordaSuave),
     ) {
         Row(
             modifier = Modifier.padding(vertical = 6.dp),
@@ -445,7 +447,7 @@ private fun BotaoDeAjuste(
                 text = texto,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
-                color = AzulPrimario,
+                color = cores.primaria,
             )
         }
     }
@@ -489,12 +491,14 @@ private fun CartaoDeValores(
     estado: EstadoDoFormularioDeReserva,
     acoes: AcoesDoFormularioDeReserva,
 ) {
+    val cores = TemaDoApp.cores
+    val formas = TemaDoApp.formas
     CartaoPadrao {
         Text(
             text = "Valores",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = TextoPrincipal,
+            color = cores.textoPrincipal,
         )
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedTextField(
@@ -507,7 +511,7 @@ private fun CartaoDeValores(
             prefix = { Text("R$ ") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = RoundedCornerShape(10.dp),
+            shape = formas.media,
             colors = coresDeCampo(),
         )
         IndicadorDeCalculoAutomatico(
@@ -525,7 +529,7 @@ private fun CartaoDeValores(
             prefix = { Text("R$ ") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = RoundedCornerShape(10.dp),
+            shape = formas.media,
             colors = coresDeCampo(),
         )
     }
@@ -536,11 +540,12 @@ private fun IndicadorDeCalculoAutomatico(
     automatico: Boolean,
     aoRestaurar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     if (automatico) {
         Text(
             text = "Calculado automaticamente",
             style = MaterialTheme.typography.labelSmall,
-            color = TextoSecundario,
+            color = cores.textoSecundario,
             modifier = Modifier.padding(top = 4.dp),
         )
         return
@@ -549,7 +554,7 @@ private fun IndicadorDeCalculoAutomatico(
         Text(
             text = "Restaurar cálculo automático",
             style = MaterialTheme.typography.labelMedium,
-            color = AzulPrimario,
+            color = cores.primaria,
         )
     }
 }
@@ -559,12 +564,14 @@ private fun BarraInferiorDoFormulario(
     aoCancelar: () -> Unit,
     aoSalvar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
+    val formas = TemaDoApp.formas
     Surface(
-        color = SuperficieCartao,
+        color = cores.superficieCartao,
         shadowElevation = 2.dp,
     ) {
         Column {
-            HorizontalDivider(color = BordaSuave)
+            HorizontalDivider(color = cores.bordaSuave)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -574,17 +581,20 @@ private fun BarraInferiorDoFormulario(
                 OutlinedButton(
                     onClick = aoCancelar,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, BordaSuave),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextoPrincipal),
+                    shape = formas.media,
+                    border = BorderStroke(1.dp, cores.bordaSuave),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.textoPrincipal),
                 ) {
                     Text(text = "Cancelar")
                 }
                 Button(
                     onClick = aoSalvar,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario),
+                    shape = formas.media,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = cores.primaria,
+                        contentColor = cores.sobrePrimaria,
+                    ),
                 ) {
                     Text(text = "Salvar reserva")
                 }
@@ -608,8 +618,13 @@ private fun Modifier.manterVisivelAoFocar(): Modifier {
 
 @Composable
 private fun coresDeCampo() = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = SuperficieCartao,
-    unfocusedContainerColor = SuperficieCartao,
-    focusedBorderColor = AzulPrimario,
-    unfocusedBorderColor = BordaSuave,
+    focusedTextColor = TemaDoApp.cores.textoPrincipal,
+    unfocusedTextColor = TemaDoApp.cores.textoPrincipal,
+    focusedLabelColor = TemaDoApp.cores.primaria,
+    unfocusedLabelColor = TemaDoApp.cores.textoSecundario,
+    cursorColor = TemaDoApp.cores.primaria,
+    focusedContainerColor = TemaDoApp.cores.superficieCartao,
+    unfocusedContainerColor = TemaDoApp.cores.superficieCartao,
+    focusedBorderColor = TemaDoApp.cores.primaria,
+    unfocusedBorderColor = TemaDoApp.cores.bordaSuave,
 )

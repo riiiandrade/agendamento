@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,14 +31,7 @@ import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.EtiquetaDeStatus
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
 import com.chacara.diarias.telas.componentes.SeletorDeMes
-import com.chacara.diarias.telas.tema.AmareloPendenteFundo
-import com.chacara.diarias.telas.tema.AmareloPendenteTexto
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.CinzaSemInfoTexto
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
-import com.chacara.diarias.telas.tema.VerdeReservadoTexto
+import com.chacara.diarias.telas.tema.TemaDoApp
 
 @Composable
 fun TelaDoResumoFinanceiro(
@@ -49,10 +41,11 @@ fun TelaDoResumoFinanceiro(
     aoAbrirReserva: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(FundoTela),
+            .background(cores.fundoTela),
     ) {
         CabecalhoDeTela(titulo = "Resumo financeiro")
         LazyColumn(
@@ -71,21 +64,21 @@ fun TelaDoResumoFinanceiro(
                 CartaoDeIndicador(
                     titulo = "Total Recebido",
                     valor = FormatadorDeExibicao.moeda(estado.resumo.totalRecebido),
-                    corDoValor = VerdeReservadoTexto,
+                    corDoValor = cores.reservadoTexto,
                 )
             }
             item {
                 CartaoDeIndicador(
                     titulo = "Saldo a Receber",
                     valor = FormatadorDeExibicao.moeda(estado.resumo.saldoAReceber),
-                    corDoValor = AmareloPendenteTexto,
+                    corDoValor = cores.pendenteTexto,
                 )
             }
             item {
                 CartaoDeIndicador(
                     titulo = "Dias Alugados",
                     valor = "${estado.resumo.diasAlugados} dias",
-                    corDoValor = AzulPrimario,
+                    corDoValor = cores.primaria,
                 )
             }
             if (estado.resumo.reservasSemInformacao > 0) {
@@ -98,7 +91,7 @@ fun TelaDoResumoFinanceiro(
                     text = "Reservas do mês",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextoPrincipal,
+                    color = cores.textoPrincipal,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -107,7 +100,7 @@ fun TelaDoResumoFinanceiro(
                     Text(
                         text = "Nenhuma reserva neste mês.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextoSecundario,
+                        color = cores.textoSecundario,
                     )
                 }
             }
@@ -131,7 +124,7 @@ private fun CartaoDeIndicador(
         Text(
             text = titulo,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextoSecundario,
+            color = TemaDoApp.cores.textoSecundario,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -145,17 +138,18 @@ private fun CartaoDeIndicador(
 
 @Composable
 private fun AvisoDeReservasSemInformacao(quantidade: Int) {
+    val cores = TemaDoApp.cores
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(AmareloPendenteFundo)
+            .clip(TemaDoApp.formas.media)
+            .background(cores.pendenteFundo)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
             text = "$quantidade reserva(s) sem informação de pagamento.",
             style = MaterialTheme.typography.bodySmall,
-            color = AmareloPendenteTexto,
+            color = cores.pendenteTexto,
         )
     }
 }
@@ -165,6 +159,7 @@ private fun CartaoDeReservaDoMes(
     item: ItemDeReservaDoResumo,
     aoClicar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     CartaoPadrao(
         modifier = Modifier.clickable(onClick = aoClicar),
     ) {
@@ -178,7 +173,7 @@ private fun CartaoDeReservaDoMes(
                     text = item.nomeDoCliente,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextoPrincipal,
+                    color = cores.textoPrincipal,
                 )
                 Text(
                     text = FormatadorDeExibicao.moeda(item.valorTotal),
@@ -189,7 +184,7 @@ private fun CartaoDeReservaDoMes(
                 Text(
                     text = item.periodoTexto,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextoSecundario,
+                    color = cores.textoSecundario,
                 )
             }
             EtiquetaDeStatus(status = item.status)
@@ -197,8 +192,12 @@ private fun CartaoDeReservaDoMes(
     }
 }
 
-private fun corDoValorPorStatus(status: StatusDePagamento): Color = when (status) {
-    StatusDePagamento.PAGO -> VerdeReservadoTexto
-    StatusDePagamento.PENDENTE -> AmareloPendenteTexto
-    StatusDePagamento.SEM_INFORMACAO -> CinzaSemInfoTexto
+@Composable
+private fun corDoValorPorStatus(status: StatusDePagamento): Color {
+    val cores = TemaDoApp.cores
+    return when (status) {
+        StatusDePagamento.PAGO -> cores.reservadoTexto
+        StatusDePagamento.PENDENTE -> cores.pendenteTexto
+        StatusDePagamento.SEM_INFORMACAO -> cores.semInformacaoTexto
+    }
 }

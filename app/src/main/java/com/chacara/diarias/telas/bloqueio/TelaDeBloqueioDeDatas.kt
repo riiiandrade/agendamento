@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
 import androidx.compose.material3.Button
@@ -42,17 +41,8 @@ import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.SeletorDeMes
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.AzulPrimarioSuave
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.FundoTela
-import com.chacara.diarias.telas.tema.SuperficieCartao
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
-import com.chacara.diarias.telas.tema.VerdeReservadoFundo
-import com.chacara.diarias.telas.tema.VerdeReservadoTexto
-import com.chacara.diarias.telas.tema.VermelhoBloqueadoFundo
-import com.chacara.diarias.telas.tema.VermelhoBloqueadoTexto
+import com.chacara.diarias.telas.tema.CoresDoTema
+import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -73,7 +63,7 @@ fun TelaDeBloqueioDeDatas(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = FundoTela,
+        containerColor = TemaDoApp.cores.fundoTela,
         topBar = {
             CabecalhoDeTela(
                 titulo = "Bloquear datas",
@@ -135,7 +125,7 @@ private fun CabecalhoDiasDaSemana() {
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
-                color = TextoSecundario,
+                color = TemaDoApp.cores.textoSecundario,
             )
         }
     }
@@ -181,12 +171,13 @@ private fun CelulaSelecionavel(
     aoClicar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val (corFundo, corTexto) = coresDaCelula(situacao, selecionado)
+    val cores = TemaDoApp.cores
+    val (corFundo, corTexto) = coresDaCelula(situacao, selecionado, cores)
     val exibirCadeado = situacao == SituacaoDoDia.BLOQUEADO && !selecionado
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(TemaDoApp.formas.media)
             .background(corFundo)
             .clickable(onClick = aoClicar),
         contentAlignment = Alignment.Center,
@@ -205,7 +196,7 @@ private fun CelulaSelecionavel(
                 Icon(
                     imageVector = IconesDoApp.Cadeado,
                     contentDescription = null,
-                    tint = VermelhoBloqueadoTexto,
+                    tint = cores.bloqueadoTexto,
                     modifier = Modifier.size(12.dp),
                 )
             }
@@ -218,12 +209,13 @@ private fun SecaoDeMotivo(
     motivoAtual: String,
     aoAtualizarMotivo: (String) -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     CartaoPadrao {
         Text(
             text = "Motivo (opcional)",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = TextoPrincipal,
+            color = cores.textoPrincipal,
         )
         Spacer(modifier = Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -233,8 +225,8 @@ private fun SecaoDeMotivo(
                     onClick = { aoAtualizarMotivo(motivoRapido) },
                     label = { Text(text = motivoRapido) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AzulPrimarioSuave,
-                        selectedLabelColor = AzulPrimario,
+                        selectedContainerColor = cores.primariaSuave,
+                        selectedLabelColor = cores.primaria,
                     ),
                 )
             }
@@ -246,7 +238,7 @@ private fun SecaoDeMotivo(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(text = "Outro motivo") },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = TemaDoApp.formas.grande,
         )
     }
 }
@@ -256,29 +248,30 @@ private fun AcoesInferioresDeBloqueio(
     aoCancelar: () -> Unit,
     aoConfirmar: () -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SuperficieCartao)
+            .background(cores.superficieCartao)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OutlinedButton(
             onClick = aoCancelar,
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, BordaSuave),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = TextoPrincipal),
+            shape = TemaDoApp.formas.grande,
+            border = BorderStroke(1.dp, cores.bordaSuave),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.textoPrincipal),
         ) {
             Text(text = "Cancelar", fontWeight = FontWeight.SemiBold)
         }
         Button(
             onClick = aoConfirmar,
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp),
+            shape = TemaDoApp.formas.grande,
             colors = ButtonDefaults.buttonColors(
-                containerColor = AzulPrimario,
-                contentColor = Color.White,
+                containerColor = cores.primaria,
+                contentColor = cores.sobrePrimaria,
             ),
         ) {
             Text(text = "Bloquear", fontWeight = FontWeight.SemiBold)
@@ -289,12 +282,13 @@ private fun AcoesInferioresDeBloqueio(
 private fun coresDaCelula(
     situacao: SituacaoDoDia,
     selecionado: Boolean,
+    cores: CoresDoTema,
 ): Pair<Color, Color> {
-    if (selecionado) return AzulPrimario to Color.White
+    if (selecionado) return cores.primaria to cores.sobrePrimaria
     return when (situacao) {
-        SituacaoDoDia.RESERVADO -> VerdeReservadoFundo to VerdeReservadoTexto
-        SituacaoDoDia.BLOQUEADO -> VermelhoBloqueadoFundo to VermelhoBloqueadoTexto
-        SituacaoDoDia.LIVRE -> Color.Transparent to TextoPrincipal
+        SituacaoDoDia.RESERVADO -> cores.reservadoFundo to cores.reservadoTexto
+        SituacaoDoDia.BLOQUEADO -> cores.bloqueadoFundo to cores.bloqueadoTexto
+        SituacaoDoDia.LIVRE -> cores.livreFundo to cores.livreTexto
     }
 }
 

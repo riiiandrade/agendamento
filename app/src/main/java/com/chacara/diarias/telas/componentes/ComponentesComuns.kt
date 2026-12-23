@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -31,20 +30,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chacara.diarias.regras.pagamento.StatusDePagamento
-import com.chacara.diarias.telas.tema.AmareloPendenteFundo
-import com.chacara.diarias.telas.tema.AmareloPendenteTexto
-import com.chacara.diarias.telas.tema.AzulPrimario
-import com.chacara.diarias.telas.tema.AzulPrimarioSuave
-import com.chacara.diarias.telas.tema.BordaSuave
-import com.chacara.diarias.telas.tema.CinzaSemInfoFundo
-import com.chacara.diarias.telas.tema.CinzaSemInfoTexto
-import com.chacara.diarias.telas.tema.SuperficieCartao
-import com.chacara.diarias.telas.tema.TextoPrincipal
-import com.chacara.diarias.telas.tema.TextoSecundario
-import com.chacara.diarias.telas.tema.VerdeReservadoFundo
-import com.chacara.diarias.telas.tema.VerdeReservadoTexto
-import com.chacara.diarias.telas.tema.VermelhoBloqueadoFundo
-import com.chacara.diarias.telas.tema.VermelhoBloqueadoTexto
+import com.chacara.diarias.telas.tema.CoresDoTema
+import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.YearMonth
 
 enum class AbaPrincipal(val rotulo: String, val icone: ImageVector) {
@@ -61,13 +48,14 @@ fun CabecalhoDeTela(
     aoVoltar: (() -> Unit)? = null,
     acoes: @Composable () -> Unit = {},
 ) {
+    val cores = TemaDoApp.cores
     CenterAlignedTopAppBar(
         title = {
             Text(
                 text = titulo,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = TextoPrincipal,
+                color = cores.textoPrincipal,
             )
         },
         navigationIcon = {
@@ -76,14 +64,14 @@ fun CabecalhoDeTela(
                     Icon(
                         imageVector = IconesDoApp.SetaEsquerda,
                         contentDescription = "Voltar",
-                        tint = TextoPrincipal,
+                        tint = cores.textoPrincipal,
                     )
                 }
             }
         },
         actions = { acoes() },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = SuperficieCartao,
+            containerColor = cores.superficieCartao,
         ),
     )
 }
@@ -93,7 +81,8 @@ fun BarraInferiorDeNavegacao(
     abaAtual: AbaPrincipal,
     aoSelecionarAba: (AbaPrincipal) -> Unit,
 ) {
-    NavigationBar(containerColor = SuperficieCartao, tonalElevation = 0.dp) {
+    val cores = TemaDoApp.cores
+    NavigationBar(containerColor = cores.superficieCartao, tonalElevation = 0.dp) {
         AbaPrincipal.entries.forEach { aba ->
             NavigationBarItem(
                 selected = aba == abaAtual,
@@ -101,11 +90,11 @@ fun BarraInferiorDeNavegacao(
                 icon = { Icon(imageVector = aba.icone, contentDescription = aba.rotulo) },
                 label = { Text(text = aba.rotulo, style = MaterialTheme.typography.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = AzulPrimario,
-                    selectedTextColor = AzulPrimario,
-                    indicatorColor = AzulPrimarioSuave,
-                    unselectedIconColor = TextoSecundario,
-                    unselectedTextColor = TextoSecundario,
+                    selectedIconColor = cores.primaria,
+                    selectedTextColor = cores.primaria,
+                    indicatorColor = cores.primariaSuave,
+                    unselectedIconColor = cores.textoSecundario,
+                    unselectedTextColor = cores.textoSecundario,
                 ),
             )
         }
@@ -117,11 +106,12 @@ fun CartaoPadrao(
     modifier: Modifier = Modifier,
     conteudo: @Composable ColumnScope.() -> Unit,
 ) {
+    val cores = TemaDoApp.cores
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = SuperficieCartao),
-        border = BorderStroke(1.dp, BordaSuave),
+        shape = TemaDoApp.formas.cartao,
+        colors = CardDefaults.cardColors(containerColor = cores.superficieCartao),
+        border = BorderStroke(1.dp, cores.bordaSuave),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp), content = conteudo)
@@ -133,10 +123,10 @@ fun EtiquetaDeStatus(
     status: StatusDePagamento,
     modifier: Modifier = Modifier,
 ) {
-    val (texto, corFundo, corTexto) = visualDeStatus(status)
+    val (texto, corFundo, corTexto) = visualDeStatus(status, TemaDoApp.cores)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(TemaDoApp.formas.pequena)
             .background(corFundo)
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
@@ -156,6 +146,7 @@ fun SeletorDeMes(
     aoAvancarMes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -165,20 +156,20 @@ fun SeletorDeMes(
             Icon(
                 imageVector = IconesDoApp.SetaEsquerda,
                 contentDescription = "Mês anterior",
-                tint = TextoPrincipal,
+                tint = cores.textoPrincipal,
             )
         }
         Text(
             text = FormatadorDeExibicao.mesEAno(mes),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = TextoPrincipal,
+            color = cores.textoPrincipal,
         )
         IconButton(onClick = aoAvancarMes) {
             Icon(
                 imageVector = IconesDoApp.SetaDireita,
                 contentDescription = "Próximo mês",
-                tint = TextoPrincipal,
+                tint = cores.textoPrincipal,
             )
         }
     }
@@ -189,23 +180,27 @@ fun FaixaDeErro(
     mensagem: String,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(VermelhoBloqueadoFundo)
+            .clip(TemaDoApp.formas.media)
+            .background(cores.bloqueadoFundo)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
             text = mensagem,
             style = MaterialTheme.typography.bodyMedium,
-            color = VermelhoBloqueadoTexto,
+            color = cores.bloqueadoTexto,
         )
     }
 }
 
-private fun visualDeStatus(status: StatusDePagamento): Triple<String, Color, Color> = when (status) {
-    StatusDePagamento.PAGO -> Triple("Pago", VerdeReservadoFundo, VerdeReservadoTexto)
-    StatusDePagamento.PENDENTE -> Triple("Pendente", AmareloPendenteFundo, AmareloPendenteTexto)
-    StatusDePagamento.SEM_INFORMACAO -> Triple("Sem informação", CinzaSemInfoFundo, CinzaSemInfoTexto)
+private fun visualDeStatus(
+    status: StatusDePagamento,
+    cores: CoresDoTema,
+): Triple<String, Color, Color> = when (status) {
+    StatusDePagamento.PAGO -> Triple("Pago", cores.reservadoFundo, cores.reservadoTexto)
+    StatusDePagamento.PENDENTE -> Triple("Pendente", cores.pendenteFundo, cores.pendenteTexto)
+    StatusDePagamento.SEM_INFORMACAO -> Triple("Sem informação", cores.semInformacaoFundo, cores.semInformacaoTexto)
 }
