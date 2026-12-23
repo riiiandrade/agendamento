@@ -33,15 +33,15 @@ class ReservasTest {
     }
 
     @Test
-    fun periodoEncostadoDepoisNaoConflita() {
+    fun periodoEncostadoDepoisConflita() {
         val novo = periodo("2026-01-25T12:00", "2026-01-26T12:00")
-        assertFalse(reservas.temConflitoCom(novo))
+        assertTrue(reservas.temConflitoCom(novo))
     }
 
     @Test
-    fun periodoEncostadoAntesNaoConflita() {
+    fun periodoEncostadoAntesConflita() {
         val novo = periodo("2026-01-22T12:00", "2026-01-23T14:00")
-        assertFalse(reservas.temConflitoCom(novo))
+        assertTrue(reservas.temConflitoCom(novo))
     }
 
     @Test

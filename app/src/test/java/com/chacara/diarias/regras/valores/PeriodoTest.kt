@@ -25,9 +25,17 @@ class PeriodoTest {
     }
 
     @Test
-    fun periodosEncostadosNaoConflitam() {
+    fun periodosEncostadosConflitam() {
         val primeiro = periodo("2026-01-23T14:00", "2026-01-25T12:00")
         val segundo = periodo("2026-01-25T12:00", "2026-01-26T12:00")
+        assertTrue(primeiro.sobrepoe(segundo))
+        assertTrue(segundo.sobrepoe(primeiro))
+    }
+
+    @Test
+    fun periodosComUmMinutoDeIntervaloNaoConflitam() {
+        val primeiro = periodo("2026-01-23T14:00", "2026-01-25T12:00")
+        val segundo = periodo("2026-01-25T12:01", "2026-01-26T12:00")
         assertFalse(primeiro.sobrepoe(segundo))
         assertFalse(segundo.sobrepoe(primeiro))
     }

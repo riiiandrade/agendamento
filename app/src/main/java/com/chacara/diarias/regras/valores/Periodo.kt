@@ -3,7 +3,10 @@ package com.chacara.diarias.regras.valores
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** Intervalo semiaberto [entrada, saida). */
+/**
+ * Período de [entrada] a [saida]. Para conflito, os extremos contam: um período que começa
+ * exatamente quando outro termina sobrepõe (fechado [entrada, saida]).
+ */
 data class Periodo(val entrada: LocalDateTime, val saida: LocalDateTime) {
 
     init {
@@ -11,7 +14,7 @@ data class Periodo(val entrada: LocalDateTime, val saida: LocalDateTime) {
     }
 
     fun sobrepoe(outro: Periodo): Boolean =
-        entrada < outro.saida && outro.entrada < saida
+        entrada <= outro.saida && outro.entrada <= saida
 
     fun diasOcupados(): List<LocalDate> {
         val ultimoInstante = saida.minusNanos(1)

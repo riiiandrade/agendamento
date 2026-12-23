@@ -13,8 +13,9 @@ Back-end apenas: regras de negócio, dados (Room), lembretes, backup e acesso. A
 
 ## Tipos de valor (regras)
 - `Valor`: dinheiro em centavos (`Long`), nunca `Double`. Soma, subtração, comparação, `ZERO`, `deReais("450.00")`. Não pode ser negativo.
-- `Periodo(entrada: LocalDateTime, saida: LocalDateTime)`: saída deve ser depois da entrada. Intervalo semiaberto `[entrada, saida)`.
-  - `sobrepoe(outro)`: true se `entrada < outro.saida && outro.entrada < saida`. Encostado (saída de um == entrada do outro) **não** é conflito.
+- `Periodo(entrada: LocalDateTime, saida: LocalDateTime)`: saída deve ser depois da entrada.
+  - `sobrepoe(outro)`: true se `entrada <= outro.saida && outro.entrada <= saida` (extremos inclusos). Encostado (saída de um == entrada do outro) **é** conflito. Com pelo menos 1 minuto de intervalo, não é.
+  - Decisão de 23/12/2026, pedida pelo usuário; substitui a regra anterior, em que encostado não era conflito.
   - `diasOcupados()`: datas de `entrada.toLocalDate()` até a data de `saida` menos 1 nanossegundo, inclusive. Ex.: sex 14:00 → sáb 12:00 ocupa sex e sáb; sex 14:00 → sáb 00:00 ocupa só sex.
   - `diariasCobradas()`: datas de `entrada.toLocalDate()` até `saida.toLocalDate()` exclusive (contagem de pernoites, como hotel); se for o mesmo dia, uma diária na data da entrada. Ex.: 23/01 14:00 → 25/01 12:00 cobra 23 e 24; 23/01 09:00 → 23/01 18:00 cobra 23.
 - `Nome`, `Telefone`, `Cpf`: encapsulam string. Nome e telefone não podem ser vazios (telefone com 10 ou 11 dígitos após remover máscara). CPF opcional; se informado, 11 dígitos e dígitos verificadores válidos.

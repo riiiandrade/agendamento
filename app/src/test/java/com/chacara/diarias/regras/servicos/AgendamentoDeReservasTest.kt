@@ -78,11 +78,11 @@ class AgendamentoDeReservasTest {
     }
 
     @Test
-    fun aceitaReservaEncostada() = runTest {
+    fun recusaReservaEncostada() = runTest {
         val cliente = clienteCadastrado()
         agendamento.salvar(nova(cliente, "2026-01-23T14:00", "2026-01-25T12:00"))
         val resultado = agendamento.salvar(nova(cliente, "2026-01-25T12:00", "2026-01-26T12:00"))
-        assertTrue(resultado is ResultadoDoAgendamento.Salva)
+        assertEquals(ResultadoDoAgendamento.Recusada(ResultadoDaValidacao.ConflitoComReserva), resultado)
     }
 
     @Test
