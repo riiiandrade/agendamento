@@ -420,6 +420,13 @@ private fun SecaoDeCadastroDeCliente(
             navegador.substituirTopo(topo.copy(idDoClienteSelecionado = idSalvo))
         }
     }
+    LaunchedEffect(estado.clienteExcluido) {
+        if (!estado.clienteExcluido) return@LaunchedEffect
+        navegador.voltar()
+        if (navegador.rotaAtual is RotaDoApp.FichaDoCliente) {
+            navegador.voltar()
+        }
+    }
     TelaDeCadastroDeCliente(
         estado = estado,
         aoAtualizarNome = viewModel::atualizarNome,
@@ -427,6 +434,9 @@ private fun SecaoDeCadastroDeCliente(
         aoAtualizarCpf = viewModel::atualizarCpf,
         aoSalvar = viewModel::salvar,
         aoCancelar = { navegador.voltar() },
+        aoSolicitarExclusao = viewModel::solicitarExclusao,
+        aoCancelarExclusao = viewModel::cancelarExclusao,
+        aoConfirmarExclusao = viewModel::confirmarExclusao,
     )
 }
 

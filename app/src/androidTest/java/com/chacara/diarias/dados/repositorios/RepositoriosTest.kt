@@ -118,6 +118,28 @@ class RepositoriosTest {
     }
 
     @Test
+    fun excluirClienteSemReservasRemoveSomenteEle() = runBlocking {
+        val ana = clientes.salvar(cliente("Ana"))
+        clientes.salvar(cliente("Bruno"))
+
+        clientes.excluir(ana)
+
+        assertEquals(listOf("Bruno"), nomes(clientes.observarPorNome("").first()))
+    }
+
+    @Test
+    fun bancoRecusaExcluirClienteComReservasSemApagarNada() = runBlocking {
+        val ana = clientes.salvar(cliente("Ana"))
+        reservas.salvar(reservaNova(ana, 10))
+
+        val resultado = runCatching { clientes.excluir(ana) }
+
+        assertTrue(resultado.exceptionOrNull() is SQLiteConstraintException)
+        assertEquals("Ana", clientes.buscarPorId(ana)?.paraExibicao()?.nome)
+        assertEquals(1, reservas.listarTodas().quantidade())
+    }
+
+    @Test
     fun salvarReservaNovaInsereEExistenteAtualiza() = runBlocking {
         val idDoCliente = clientes.salvar(cliente("Ana"))
         val id = reservas.salvar(reservaNova(idDoCliente, 10))

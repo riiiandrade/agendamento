@@ -20,4 +20,7 @@ interface ClienteDao {
 
     @Update
     suspend fun atualizar(cliente: ClienteEntidade)
+
+    @Query("DELETE FROM clientes WHERE id = :id")
+    suspend fun excluir(id: Long)
 }

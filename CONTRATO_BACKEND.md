@@ -12,9 +12,11 @@ val composicao = (application as AplicacaoDiarias).composicao   // com.chacara.d
 **`cadastroDeClientes: CadastroDeClientes`**
 - `suspend cadastrar(nome: String, telefone: String, cpf: String?): ResultadoDoCadastro`
 - `suspend editar(id: IdDoCliente, nome, telefone, cpf?): ResultadoDoCadastro`
+- `suspend excluir(id: IdDoCliente): ResultadoDaExclusaoDeCliente` (só exclui cliente sem nenhuma reserva, passada ou futura; quando recusa, nada é apagado)
 - `buscarPorNome(termo: String): Flow<Clientes>` (termo vazio lista todos, ordem por nome)
 - `reservasDoCliente(id: IdDoCliente): Flow<Reservas>`
 - `ResultadoDoCadastro` (selado): `Cadastrado(id)`, `DadosInvalidos(motivo: String)` (texto pronto para exibir), `ClienteInexistente`.
+- `ResultadoDaExclusaoDeCliente` (selado): `Excluido`, `ClienteComReservas`, `ClienteInexistente`.
 
 **`agendamentoDeReservas: AgendamentoDeReservas`**
 - `suspend sugerirValor(periodo: Periodo): Valor` (tabela de preços x diárias cobradas)

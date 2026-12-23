@@ -3,6 +3,7 @@ package com.chacara.diarias.estado.clientes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chacara.diarias.regras.clientes.IdDoCliente
+import com.chacara.diarias.regras.clientes.ResultadoDaExclusaoDeCliente
 import com.chacara.diarias.regras.clientes.ResultadoDoCadastro
 import com.chacara.diarias.regras.repositorios.RepositorioDeClientes
 import com.chacara.diarias.regras.servicos.CadastroDeClientes
@@ -19,6 +20,8 @@ data class EstadoDoCadastroDeCliente(
     val cpf: String = "",
     val mensagemDeErro: String? = null,
     val clienteSalvoId: IdDoCliente? = null,
+    val exibindoConfirmacaoDeExclusao: Boolean = false,
+    val clienteExcluido: Boolean = false,
 )
 
 class CadastroDeClienteViewModel(
@@ -54,6 +57,25 @@ class CadastroDeClienteViewModel(
         }
     }
 
+    fun solicitarExclusao() {
+        if (estadoInterno.value.idEmEdicao == IdDoCliente.NOVO) return
+        estadoInterno.update {
+            it.copy(exibindoConfirmacaoDeExclusao = true, mensagemDeErro = null)
+        }
+    }
+
+    fun cancelarExclusao() {
+        estadoInterno.update { it.copy(exibindoConfirmacaoDeExclusao = false) }
+    }
+
+    fun confirmarExclusao() {
+        val id = estadoInterno.value.idEmEdicao
+        if (id == IdDoCliente.NOVO) return
+        viewModelScope.launch {
+            aplicarResultadoDaExclusao(cadastroDeClientes.excluir(id))
+        }
+    }
+
     private fun carregarClienteSeEdicao(idDoCliente: IdDoCliente) {
         if (idDoCliente == IdDoCliente.NOVO) return
         viewModelScope.launch {
@@ -86,6 +108,30 @@ class CadastroDeClienteViewModel(
             }
             ResultadoDoCadastro.ClienteInexistente -> estadoInterno.update {
                 it.copy(mensagemDeErro = "Cliente não encontrado.")
+            }
+        }
+    }
+
+    private fun aplicarResultadoDaExclusao(resultado: ResultadoDaExclusaoDeCliente) {
+        when (resultado) {
+            ResultadoDaExclusaoDeCliente.Excluido -> estadoInterno.update {
+                it.copy(
+                    exibindoConfirmacaoDeExclusao = false,
+                    clienteExcluido = true,
+                    mensagemDeErro = null,
+                )
+            }
+            ResultadoDaExclusaoDeCliente.ClienteComReservas -> estadoInterno.update {
+                it.copy(
+                    exibindoConfirmacaoDeExclusao = false,
+                    mensagemDeErro = "Este cliente tem reservas e não pode ser excluído",
+                )
+            }
+            ResultadoDaExclusaoDeCliente.ClienteInexistente -> estadoInterno.update {
+                it.copy(
+                    exibindoConfirmacaoDeExclusao = false,
+                    mensagemDeErro = "Cliente não encontrado.",
+                )
             }
         }
     }

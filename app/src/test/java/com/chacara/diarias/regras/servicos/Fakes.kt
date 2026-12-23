@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.map
 
 class RepositorioDeClientesEmMemoria : RepositorioDeClientes {
     private val itens = MutableStateFlow<List<Cliente>>(emptyList())
+    private var proximoId = 1L
 
     override fun observarPorNome(termo: String): Flow<Clientes> = itens.map { lista ->
         val filtrados = lista.filter { it.nome().emTexto().contains(termo, ignoreCase = true) }
@@ -35,9 +36,13 @@ class RepositorioDeClientesEmMemoria : RepositorioDeClientes {
     override suspend fun buscarPorId(id: IdDoCliente): Cliente? = itens.value.firstOrNull { it.id == id }
 
     override suspend fun salvar(cliente: Cliente): IdDoCliente {
-        val id = if (cliente.id == IdDoCliente.NOVO) IdDoCliente(itens.value.size + 1L) else cliente.id
+        val id = if (cliente.id == IdDoCliente.NOVO) IdDoCliente(proximoId++) else cliente.id
         itens.value = itens.value.filter { it.id != id } + cliente.comId(id)
         return id
+    }
+
+    override suspend fun excluir(id: IdDoCliente) {
+        itens.value = itens.value.filter { it.id != id }
     }
 }
 

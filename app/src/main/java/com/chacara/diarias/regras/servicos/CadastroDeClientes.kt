@@ -5,6 +5,7 @@ import com.chacara.diarias.regras.clientes.Clientes
 import com.chacara.diarias.regras.clientes.Cpf
 import com.chacara.diarias.regras.clientes.IdDoCliente
 import com.chacara.diarias.regras.clientes.Nome
+import com.chacara.diarias.regras.clientes.ResultadoDaExclusaoDeCliente
 import com.chacara.diarias.regras.clientes.ResultadoDoCadastro
 import com.chacara.diarias.regras.clientes.Telefone
 import com.chacara.diarias.regras.repositorios.RepositorioDeClientes
@@ -24,9 +25,22 @@ class CadastroDeClientes(
         return gravar(id, nome, telefone, cpf)
     }
 
+    /** Só exclui cliente sem nenhuma reserva; quando recusa, nada é apagado. */
+    suspend fun excluir(id: IdDoCliente): ResultadoDaExclusaoDeCliente {
+        if (clientes.buscarPorId(id) == null) return ResultadoDaExclusaoDeCliente.ClienteInexistente
+        if (temReservas(id)) return ResultadoDaExclusaoDeCliente.ClienteComReservas
+        clientes.excluir(id)
+        return ResultadoDaExclusaoDeCliente.Excluido
+    }
+
     fun buscarPorNome(termo: String): Flow<Clientes> = clientes.observarPorNome(termo)
 
     fun reservasDoCliente(id: IdDoCliente): Flow<Reservas> = reservas.observarDoCliente(id)
+
+    private suspend fun temReservas(id: IdDoCliente): Boolean {
+        val reservasDoCliente = reservas.listarTodas().doCliente(id)
+        return !reservasDoCliente.estaVazia()
+    }
 
     private suspend fun gravar(
         id: IdDoCliente,

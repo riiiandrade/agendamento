@@ -13,4 +13,7 @@ interface RepositorioDeClientes {
 
     /** Insere quando o id é [IdDoCliente.NOVO]; senão atualiza. Devolve o id gravado. */
     suspend fun salvar(cliente: Cliente): IdDoCliente
+
+    /** Só pode ser chamado para cliente sem reservas; o armazenamento recusa os demais. */
+    suspend fun excluir(id: IdDoCliente)
 }

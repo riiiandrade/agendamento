@@ -27,4 +27,6 @@ class RoomRepositorioDeClientes(
         dao.atualizar(entidade)
         return cliente.id
     }
+
+    override suspend fun excluir(id: IdDoCliente) = dao.excluir(id.valor)
 }

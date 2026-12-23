@@ -32,6 +32,13 @@ Back-end apenas: regras de negócio, dados (Room), lembretes, backup e acesso. A
 - Validação antes de salvar, como regras independentes (interface `ValidacaoDeReserva`, uma classe por regra): `SemConflitoComReservas`, `SemDiaBloqueado`. Resultado sem exceção para fluxo normal: tipo selado `ResultadoDaValidacao` (`Valida`, `ConflitoComReserva`, `DiaBloqueado`).
 - Bloquear um dia que já tem reserva: não permitido (retorna resultado `DiaComReserva`).
 
+## Exclusão de cliente
+- `CadastroDeClientes.excluir(id)` só exclui cliente sem nenhuma reserva. Reservas passadas também impedem, para preservar o histórico e o resumo financeiro.
+- Com reservas, a exclusão é recusada e nada é apagado: nem o cliente, nem as reservas (sem exclusão em cascata).
+- Resultado sem exceção para fluxo normal: tipo selado `ResultadoDaExclusaoDeCliente` (`Excluido`, `ClienteComReservas`, `ClienteInexistente`).
+- A regra fica no serviço; a chave estrangeira `onDelete = RESTRICT` continua no banco como segunda proteção.
+- Decisão de 23/12/2026, pedida pelo usuário.
+
 ## Pagamento
 - `StatusDePagamento`: `SEM_INFORMACAO` (recebido nulo), `PAGO` (recebido >= total), `PENDENTE` (recebido < total).
 - `Reserva.saldo()`: total − recebido quando pendente; `Valor.ZERO` quando pago; nulo/ausente quando sem informação (não entra no saldo). `registrarPagamento(valor)` soma ao recebido (ou define se nulo) e devolve nova reserva (imutável).
@@ -68,7 +75,7 @@ Back-end apenas: regras de negócio, dados (Room), lembretes, backup e acesso. A
 - Busca de cliente por nome: `LIKE '%termo%'`, sem diferenciar maiúsculas, ordenado por nome.
 
 ## Serviços para o front-end (em `regras`, dependem só de interfaces)
-- `CadastroDeClientes`: cadastrar, editar, buscar por nome, reservas do cliente.
+- `CadastroDeClientes`: cadastrar, editar, excluir (só sem reservas), buscar por nome, reservas do cliente.
 - `AgendamentoDeReservas`: sugerir valor (pela tabela), salvar nova, editar, excluir, registrar pagamento. Valida conflito e bloqueio; agenda o lembrete por interface `AgendadorDeLembretes`.
 - `BloqueioDeDatas`: bloquear um ou mais dias com motivo, desbloquear.
 - `CalendarioDoMes`: para cada dia do mês, situação `LIVRE`, `RESERVADO` ou `BLOQUEADO` (Flow).
