@@ -1,0 +1,37 @@
+package com.chacara.diarias.telas.navegacao
+
+import com.chacara.diarias.regras.clientes.IdDoCliente
+import com.chacara.diarias.regras.reservas.IdDaReserva
+import com.chacara.diarias.telas.componentes.AbaPrincipal
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NavegadorDoAppTest {
+
+    @Test
+    fun iniciaNoCalendarioENavegaEntreAbasEPilha() {
+        val navegador = NavegadorDoApp()
+        assertEquals(RotaDoApp.Calendario, navegador.rotaAtual)
+        assertTrue(navegador.exibeBarraInferior())
+
+        val dia = LocalDate.of(2027, 1, 23)
+        navegador.abrir(RotaDoApp.DetalheDoDia(dia))
+        assertEquals(RotaDoApp.DetalheDoDia(dia), navegador.rotaAtual)
+        assertFalse(navegador.exibeBarraInferior())
+
+        navegador.abrir(RotaDoApp.DetalheDaReserva(IdDaReserva(5)))
+        assertTrue(navegador.voltar())
+        assertEquals(RotaDoApp.DetalheDoDia(dia), navegador.rotaAtual)
+
+        navegador.selecionarAba(AbaPrincipal.FINANCEIRO)
+        assertEquals(RotaDoApp.ResumoFinanceiro, navegador.rotaAtual)
+        assertTrue(navegador.exibeBarraInferior())
+
+        navegador.selecionarAba(AbaPrincipal.CLIENTES)
+        navegador.abrir(RotaDoApp.FichaDoCliente(IdDoCliente(2)))
+        assertEquals(AbaPrincipal.CLIENTES, navegador.abaAtual)
+    }
+}

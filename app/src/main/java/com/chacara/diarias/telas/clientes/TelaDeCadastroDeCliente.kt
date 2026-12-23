@@ -1,0 +1,184 @@
+package com.chacara.diarias.telas.clientes
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.chacara.diarias.estado.clientes.EstadoDoCadastroDeCliente
+import com.chacara.diarias.regras.clientes.IdDoCliente
+import com.chacara.diarias.telas.componentes.CabecalhoDeTela
+import com.chacara.diarias.telas.componentes.CartaoPadrao
+import com.chacara.diarias.telas.componentes.FaixaDeErro
+import com.chacara.diarias.telas.tema.AzulPrimario
+import com.chacara.diarias.telas.tema.BordaSuave
+import com.chacara.diarias.telas.tema.FundoTela
+import com.chacara.diarias.telas.tema.SuperficieCartao
+import com.chacara.diarias.telas.tema.TextoPrincipal
+
+@Composable
+fun TelaDeCadastroDeCliente(
+    estado: EstadoDoCadastroDeCliente,
+    aoAtualizarNome: (String) -> Unit,
+    aoAtualizarTelefone: (String) -> Unit,
+    aoAtualizarCpf: (String) -> Unit,
+    aoSalvar: () -> Unit,
+    aoCancelar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(FundoTela),
+    ) {
+        CabecalhoDeTela(
+            titulo = tituloDaTela(estado.idEmEdicao),
+            aoVoltar = aoCancelar,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CartaoDeDadosDoCliente(
+                estado = estado,
+                aoAtualizarNome = aoAtualizarNome,
+                aoAtualizarTelefone = aoAtualizarTelefone,
+                aoAtualizarCpf = aoAtualizarCpf,
+            )
+            estado.mensagemDeErro?.let { erro ->
+                FaixaDeErro(mensagem = erro)
+            }
+        }
+        BarraDeBotoesDoCadastro(
+            aoCancelar = aoCancelar,
+            aoSalvar = aoSalvar,
+        )
+    }
+}
+
+@Composable
+private fun CartaoDeDadosDoCliente(
+    estado: EstadoDoCadastroDeCliente,
+    aoAtualizarNome: (String) -> Unit,
+    aoAtualizarTelefone: (String) -> Unit,
+    aoAtualizarCpf: (String) -> Unit,
+) {
+    CartaoPadrao {
+        CampoDoFormulario(
+            rotulo = "Nome",
+            valor = estado.nome,
+            aoAlterar = aoAtualizarNome,
+            tipoDeTeclado = KeyboardType.Text,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        CampoDoFormulario(
+            rotulo = "Telefone",
+            valor = estado.telefone,
+            aoAlterar = aoAtualizarTelefone,
+            tipoDeTeclado = KeyboardType.Phone,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        CampoDoFormulario(
+            rotulo = "CPF (opcional)",
+            valor = estado.cpf,
+            aoAlterar = aoAtualizarCpf,
+            tipoDeTeclado = KeyboardType.Number,
+        )
+    }
+}
+
+@Composable
+private fun CampoDoFormulario(
+    rotulo: String,
+    valor: String,
+    aoAlterar: (String) -> Unit,
+    tipoDeTeclado: KeyboardType,
+) {
+    OutlinedTextField(
+        value = valor,
+        onValueChange = aoAlterar,
+        label = { Text(text = rotulo) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = tipoDeTeclado),
+        shape = RoundedCornerShape(10.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = AzulPrimario,
+            unfocusedBorderColor = BordaSuave,
+            focusedLabelColor = AzulPrimario,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun BarraDeBotoesDoCadastro(
+    aoCancelar: () -> Unit,
+    aoSalvar: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(SuperficieCartao)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        OutlinedButton(
+            onClick = aoCancelar,
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, BordaSuave),
+            modifier = Modifier
+                .weight(1f)
+                .height(48.dp),
+        ) {
+            Text(
+                text = "Cancelar",
+                color = TextoPrincipal,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        Button(
+            onClick = aoSalvar,
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AzulPrimario,
+                contentColor = SuperficieCartao,
+            ),
+            modifier = Modifier
+                .weight(1f)
+                .height(48.dp),
+        ) {
+            Text(
+                text = "Salvar",
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+private fun tituloDaTela(idEmEdicao: IdDoCliente): String {
+    if (idEmEdicao == IdDoCliente.NOVO) return "Novo cliente"
+    return "Editar cliente"
+}

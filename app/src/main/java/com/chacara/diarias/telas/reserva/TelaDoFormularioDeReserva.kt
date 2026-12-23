@@ -1,0 +1,615 @@
+package com.chacara.diarias.telas.reserva
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import com.chacara.diarias.telas.componentes.IconesDoApp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusEvent
+import kotlinx.coroutines.launch
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.chacara.diarias.estado.reserva.EstadoDoFormularioDeReserva
+import com.chacara.diarias.regras.clientes.DadosDoCliente
+import com.chacara.diarias.regras.reservas.IdDaReserva
+import com.chacara.diarias.telas.componentes.CabecalhoDeTela
+import com.chacara.diarias.telas.componentes.CartaoPadrao
+import com.chacara.diarias.telas.componentes.FaixaDeErro
+import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
+import com.chacara.diarias.telas.tema.AzulPrimario
+import com.chacara.diarias.telas.tema.BordaSuave
+import com.chacara.diarias.telas.tema.FundoTela
+import com.chacara.diarias.telas.tema.SuperficieCartao
+import com.chacara.diarias.telas.tema.TextoPrincipal
+import com.chacara.diarias.telas.tema.TextoSecundario
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+
+data class AcoesDoFormularioDeReserva(
+    val aoAtualizarBuscaDeCliente: (String) -> Unit,
+    val aoSelecionarCliente: (DadosDoCliente) -> Unit,
+    val aoCadastrarNovoCliente: () -> Unit,
+    val aoAtualizarEntrada: (LocalDate, LocalTime) -> Unit,
+    val aoAtualizarSaida: (LocalDate, LocalTime) -> Unit,
+    val aoAtualizarValorTotal: (String) -> Unit,
+    val aoRestaurarCalculoAutomatico: () -> Unit,
+    val aoAtualizarValorRecebido: (String) -> Unit,
+    val aoSalvar: () -> Unit,
+    val aoCancelar: () -> Unit,
+)
+
+@Composable
+fun TelaDoFormularioDeReserva(
+    estado: EstadoDoFormularioDeReserva,
+    acoes: AcoesDoFormularioDeReserva,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        modifier = modifier.imePadding(),
+        containerColor = FundoTela,
+        topBar = {
+            CabecalhoDeTela(
+                titulo = tituloDoFormulario(estado.idDaReservaEmEdicao),
+                aoVoltar = acoes.aoCancelar,
+            )
+        },
+        bottomBar = {
+            BarraInferiorDoFormulario(
+                aoCancelar = acoes.aoCancelar,
+                aoSalvar = acoes.aoSalvar,
+            )
+        },
+    ) { preenchimentoInterno ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(preenchimentoInterno)
+                .consumeWindowInsets(preenchimentoInterno)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SecaoDeCliente(estado = estado, acoes = acoes)
+            SecaoDePeriodo(
+                dataEntrada = estado.dataEntrada,
+                horaEntrada = estado.horaEntrada,
+                dataSaida = estado.dataSaida,
+                horaSaida = estado.horaSaida,
+                aoAtualizarEntrada = acoes.aoAtualizarEntrada,
+                aoAtualizarSaida = acoes.aoAtualizarSaida,
+            )
+            CartaoDeValores(estado = estado, acoes = acoes)
+            estado.mensagemDeErro?.let { mensagem ->
+                FaixaDeErro(mensagem = mensagem)
+            }
+        }
+    }
+}
+
+private fun tituloDoFormulario(idDaReserva: IdDaReserva): String {
+    if (idDaReserva == IdDaReserva.NOVA) return "Nova reserva"
+    return "Editar reserva"
+}
+
+@Composable
+private fun SecaoDeCliente(
+    estado: EstadoDoFormularioDeReserva,
+    acoes: AcoesDoFormularioDeReserva,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = estado.termoDeBuscaDoCliente,
+            onValueChange = acoes.aoAtualizarBuscaDeCliente,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Buscar cliente por nome...", color = TextoSecundario) },
+            trailingIcon = {
+                Icon(
+                    imageVector = IconesDoApp.Busca,
+                    contentDescription = "Buscar cliente",
+                    tint = TextoSecundario,
+                )
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            colors = coresDeCampo(),
+        )
+        if (estado.clientesEncontrados.isNotEmpty()) {
+            ListaDeSugestoesDeClientes(
+                clientes = estado.clientesEncontrados,
+                aoSelecionar = acoes.aoSelecionarCliente,
+            )
+        }
+        estado.clienteSelecionado?.let { cliente ->
+            ResumoDoClienteSelecionado(cliente = cliente)
+        }
+        if (deveExibirBotaoDeNovoCliente(estado)) {
+            OutlinedButton(
+                onClick = acoes.aoCadastrarNovoCliente,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, AzulPrimario),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = AzulPrimario),
+            ) {
+                Icon(
+                    imageVector = IconesDoApp.Adicionar,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = "Cadastrar novo cliente")
+            }
+        }
+    }
+}
+
+private fun deveExibirBotaoDeNovoCliente(estado: EstadoDoFormularioDeReserva): Boolean {
+    if (estado.clienteSelecionado == null) return true
+    return estado.termoDeBuscaDoCliente.isNotBlank() &&
+        estado.clientesEncontrados.isEmpty() &&
+        estado.termoDeBuscaDoCliente != estado.clienteSelecionado.nome
+}
+
+@Composable
+private fun ListaDeSugestoesDeClientes(
+    clientes: List<DadosDoCliente>,
+    aoSelecionar: (DadosDoCliente) -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = SuperficieCartao,
+        border = BorderStroke(1.dp, BordaSuave),
+    ) {
+        Column {
+            clientes.forEachIndexed { indice, cliente ->
+                ItemDeSugestaoDeCliente(
+                    cliente = cliente,
+                    aoClicar = { aoSelecionar(cliente) },
+                )
+                if (indice < clientes.lastIndex) {
+                    HorizontalDivider(color = BordaSuave)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ItemDeSugestaoDeCliente(
+    cliente: DadosDoCliente,
+    aoClicar: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = aoClicar)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = cliente.nome,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = TextoPrincipal,
+        )
+        Text(
+            text = detalheDoCliente(cliente),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextoSecundario,
+        )
+    }
+}
+
+@Composable
+private fun ResumoDoClienteSelecionado(cliente: DadosDoCliente) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = IconesDoApp.Pessoa,
+            contentDescription = null,
+            tint = AzulPrimario,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Column {
+            Text(
+                text = "Cliente encontrado: ${cliente.nome}",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = TextoPrincipal,
+            )
+            Text(
+                text = detalheDoCliente(cliente),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextoSecundario,
+            )
+        }
+    }
+}
+
+private fun detalheDoCliente(cliente: DadosDoCliente): String {
+    val cpf = cliente.cpf?.takeIf { it.isNotBlank() } ?: return cliente.telefone
+    return "${cliente.telefone} • CPF: $cpf"
+}
+
+@Composable
+private fun SecaoDePeriodo(
+    dataEntrada: LocalDate,
+    horaEntrada: LocalTime,
+    dataSaida: LocalDate,
+    horaSaida: LocalTime,
+    aoAtualizarEntrada: (LocalDate, LocalTime) -> Unit,
+    aoAtualizarSaida: (LocalDate, LocalTime) -> Unit,
+) {
+    CartaoPadrao {
+        SeletorDeDataEHora(
+            rotulo = "Entrada",
+            data = dataEntrada,
+            hora = horaEntrada,
+            aoAlterar = aoAtualizarEntrada,
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        SeletorDeDataEHora(
+            rotulo = "Saída",
+            data = dataSaida,
+            hora = horaSaida,
+            aoAlterar = aoAtualizarSaida,
+        )
+    }
+}
+
+@Composable
+private fun SeletorDeDataEHora(
+    rotulo: String,
+    data: LocalDate,
+    hora: LocalTime,
+    aoAlterar: (LocalDate, LocalTime) -> Unit,
+) {
+    var exibindoCalendario by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = rotulo,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
+            color = TextoPrincipal,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CampoDeExibicaoData(
+                data = data,
+                modifier = Modifier.weight(1.4f),
+                aoClicar = { exibindoCalendario = true },
+            )
+            CampoDeExibicaoHora(
+                hora = hora,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        BotoesDeAjusteDeDataEHora(
+            aoAlterarDias = { dias -> aoAlterar(data.plusDays(dias), hora) },
+            aoAlterarHoras = { horas -> aoAlterar(data, hora.plusHours(horas)) },
+        )
+    }
+
+    if (exibindoCalendario) {
+        DialogoDeData(
+            dataAtual = data,
+            aoFechar = { exibindoCalendario = false },
+            aoConfirmar = { novaData ->
+                exibindoCalendario = false
+                aoAlterar(novaData, hora)
+            },
+        )
+    }
+}
+
+@Composable
+private fun CampoDeExibicaoData(
+    data: LocalDate,
+    modifier: Modifier = Modifier,
+    aoClicar: () -> Unit,
+) {
+    Surface(
+        modifier = modifier.clickable(onClick = aoClicar),
+        shape = RoundedCornerShape(10.dp),
+        color = FundoTela,
+        border = BorderStroke(1.dp, BordaSuave),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = FormatadorDeExibicao.data(data),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextoPrincipal,
+            )
+            Icon(
+                imageVector = IconesDoApp.Calendario,
+                contentDescription = "Selecionar data",
+                tint = TextoSecundario,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CampoDeExibicaoHora(
+    hora: LocalTime,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        color = FundoTela,
+        border = BorderStroke(1.dp, BordaSuave),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = FormatadorDeExibicao.hora(hora),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextoPrincipal,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BotoesDeAjusteDeDataEHora(
+    aoAlterarDias: (Long) -> Unit,
+    aoAlterarHoras: (Long) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BotaoDeAjuste(texto = "-1 dia", modifier = Modifier.weight(1f)) { aoAlterarDias(-1L) }
+        BotaoDeAjuste(texto = "+1 dia", modifier = Modifier.weight(1f)) { aoAlterarDias(1L) }
+        BotaoDeAjuste(texto = "-1h", modifier = Modifier.weight(1f)) { aoAlterarHoras(-1L) }
+        BotaoDeAjuste(texto = "+1h", modifier = Modifier.weight(1f)) { aoAlterarHoras(1L) }
+    }
+}
+
+@Composable
+private fun BotaoDeAjuste(
+    texto: String,
+    modifier: Modifier = Modifier,
+    aoClicar: () -> Unit,
+) {
+    Surface(
+        modifier = modifier.clickable(onClick = aoClicar),
+        shape = RoundedCornerShape(8.dp),
+        color = SuperficieCartao,
+        border = BorderStroke(1.dp, BordaSuave),
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = texto,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = AzulPrimario,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DialogoDeData(
+    dataAtual: LocalDate,
+    aoFechar: () -> Unit,
+    aoConfirmar: (LocalDate) -> Unit,
+) {
+    val milissegundosIniciais = dataAtual.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val estadoDoSeletor = rememberDatePickerState(initialSelectedDateMillis = milissegundosIniciais)
+
+    DatePickerDialog(
+        onDismissRequest = aoFechar,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val selecionado = estadoDoSeletor.selectedDateMillis ?: return@TextButton
+                    val novaData = Instant.ofEpochMilli(selecionado).atZone(ZoneOffset.UTC).toLocalDate()
+                    aoConfirmar(novaData)
+                },
+            ) {
+                Text("Confirmar")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = aoFechar) {
+                Text("Cancelar")
+            }
+        },
+    ) {
+        DatePicker(state = estadoDoSeletor)
+    }
+}
+
+@Composable
+private fun CartaoDeValores(
+    estado: EstadoDoFormularioDeReserva,
+    acoes: AcoesDoFormularioDeReserva,
+) {
+    CartaoPadrao {
+        Text(
+            text = "Valores",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = TextoPrincipal,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedTextField(
+            value = estado.valorTotalTexto,
+            onValueChange = acoes.aoAtualizarValorTotal,
+            modifier = Modifier
+                .fillMaxWidth()
+                .manterVisivelAoFocar(),
+            label = { Text("Valor total") },
+            prefix = { Text("R$ ") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            shape = RoundedCornerShape(10.dp),
+            colors = coresDeCampo(),
+        )
+        IndicadorDeCalculoAutomatico(
+            automatico = estado.valorCalculadoAutomaticamente,
+            aoRestaurar = acoes.aoRestaurarCalculoAutomatico,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = estado.valorRecebidoTexto,
+            onValueChange = acoes.aoAtualizarValorRecebido,
+            modifier = Modifier
+                .fillMaxWidth()
+                .manterVisivelAoFocar(),
+            label = { Text("Valor recebido (opcional)") },
+            prefix = { Text("R$ ") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            shape = RoundedCornerShape(10.dp),
+            colors = coresDeCampo(),
+        )
+    }
+}
+
+@Composable
+private fun IndicadorDeCalculoAutomatico(
+    automatico: Boolean,
+    aoRestaurar: () -> Unit,
+) {
+    if (automatico) {
+        Text(
+            text = "Calculado automaticamente",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextoSecundario,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        return
+    }
+    TextButton(onClick = aoRestaurar) {
+        Text(
+            text = "Restaurar cálculo automático",
+            style = MaterialTheme.typography.labelMedium,
+            color = AzulPrimario,
+        )
+    }
+}
+
+@Composable
+private fun BarraInferiorDoFormulario(
+    aoCancelar: () -> Unit,
+    aoSalvar: () -> Unit,
+) {
+    Surface(
+        color = SuperficieCartao,
+        shadowElevation = 2.dp,
+    ) {
+        Column {
+            HorizontalDivider(color = BordaSuave)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = aoCancelar,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, BordaSuave),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextoPrincipal),
+                ) {
+                    Text(text = "Cancelar")
+                }
+                Button(
+                    onClick = aoSalvar,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario),
+                ) {
+                    Text(text = "Salvar reserva")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.manterVisivelAoFocar(): Modifier {
+    val solicitador = remember { BringIntoViewRequester() }
+    val escopo = rememberCoroutineScope()
+    return this
+        .bringIntoViewRequester(solicitador)
+        .onFocusEvent { foco ->
+            if (foco.isFocused) {
+                escopo.launch { solicitador.bringIntoView() }
+            }
+        }
+}
+
+@Composable
+private fun coresDeCampo() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = SuperficieCartao,
+    unfocusedContainerColor = SuperficieCartao,
+    focusedBorderColor = AzulPrimario,
+    unfocusedBorderColor = BordaSuave,
+)
