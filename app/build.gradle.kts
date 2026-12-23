@@ -55,6 +55,9 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.biometric)
+    // O biometric 1.1.0 traz o fragment 1.2.5, que recusa os requestCodes do ActivityResultRegistry
+    // e derrubava a FragmentActivity ao pedir permissão. O 1.3+ integra os dois.
+    implementation(libs.androidx.fragment.ktx)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     testImplementation(libs.junit)
