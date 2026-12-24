@@ -116,4 +116,51 @@ class TelaDoFormularioDeReservaTest {
 
         assertTrue(valorRecebidoAtualizado == "200,00")
     }
+
+    @Test
+    fun campoDeValorTotalContinuaVisivelComTecladoAberto() {
+        var valorTotalAtualizado = ""
+
+        regraCompose.setContent {
+            AgendamentoTheme {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(320.dp),
+                ) {
+                    TelaDoFormularioDeReserva(
+                        estado = EstadoDoFormularioDeReserva(
+                            clienteSelecionado = DadosDoCliente(1L, "Mariana Silva", "(11) 98765-4321", null),
+                            dataEntrada = LocalDate.of(2027, 1, 23),
+                            horaEntrada = LocalTime.of(14, 0),
+                            dataSaida = LocalDate.of(2027, 1, 25),
+                            horaSaida = LocalTime.of(12, 0),
+                            valorTotalTexto = "450,00",
+                            valorRecebidoTexto = "",
+                        ),
+                        acoes = AcoesDoFormularioDeReserva(
+                            aoAtualizarBuscaDeCliente = {},
+                            aoSelecionarCliente = {},
+                            aoCadastrarNovoCliente = {},
+                            aoAtualizarEntrada = { _, _ -> },
+                            aoAtualizarSaida = { _, _ -> },
+                            aoAtualizarValorTotal = { valorTotalAtualizado = it },
+                            aoRestaurarCalculoAutomatico = {},
+                            aoAtualizarValorRecebido = {},
+                            aoSalvar = {},
+                            aoCancelar = {},
+                        ),
+                    )
+                }
+            }
+        }
+
+        regraCompose.onNodeWithText("Valor total")
+            .performScrollTo()
+            .performClick()
+            .assertIsDisplayed()
+            .performTextReplacement("500,00")
+
+        assertTrue(valorTotalAtualizado == "500,00")
+    }
 }

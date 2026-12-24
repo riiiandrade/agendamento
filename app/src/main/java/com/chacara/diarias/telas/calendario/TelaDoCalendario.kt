@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +38,7 @@ import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.SeletorDeMes
 import com.chacara.diarias.telas.tema.CoresDoTema
+import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.LocalDate
 import java.time.YearMonth
@@ -63,7 +65,13 @@ fun TelaDoCalendario(
                 onClick = aoNovaReserva,
                 containerColor = cores.primaria,
                 contentColor = cores.sobrePrimaria,
-                shape = TemaDoApp.formas.pilula,
+                shape = TemaDoApp.formas.padrao,
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
+                    focusedElevation = 0.dp,
+                    hoveredElevation = 0.dp,
+                ),
                 icon = {
                     Icon(
                         imageVector = IconesDoApp.Adicionar,
@@ -206,10 +214,11 @@ private fun CelulaDoDia(
     val cores = TemaDoApp.cores
     val (corFundo, corTexto) = coresDoDia(situacao, selecionado, cores)
     val exibirCadeado = situacao == SituacaoDoDia.BLOQUEADO && !selecionado
+    val exibirPontoReservado = situacao == SituacaoDoDia.RESERVADO && !selecionado
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(TemaDoApp.formas.media)
+            .clip(TemaDoApp.formas.padrao)
             .background(corFundo)
             .clickable(onClick = aoClicar),
         contentAlignment = Alignment.Center,
@@ -224,6 +233,15 @@ private fun CelulaDoDia(
                 fontWeight = if (selecionado) FontWeight.Bold else FontWeight.Medium,
                 color = corTexto,
             )
+            if (exibirPontoReservado) {
+                Box(
+                    modifier = Modifier
+                        .padding(top = Espacamento.extraPequeno)
+                        .size(4.dp)
+                        .clip(CircleShape)
+                        .background(cores.reservadoTexto),
+                )
+            }
             if (exibirCadeado) {
                 Icon(
                     imageVector = IconesDoApp.Cadeado,
@@ -242,29 +260,59 @@ private fun LegendaDoCalendario() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = Espacamento.extraPequeno),
+        horizontalArrangement = Arrangement.spacedBy(Espacamento.medio),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ItemDeLegenda(cor = cores.livreFundo, rotulo = "Livre")
-        ItemDeLegenda(cor = cores.reservadoFundo, rotulo = "Reservado")
-        ItemDeLegenda(cor = cores.bloqueadoFundo, rotulo = "Bloqueado")
+        ItemDeLegenda(corFundo = cores.livreFundo, rotulo = "Livre")
+        ItemDeLegenda(
+            corFundo = cores.reservadoFundo,
+            rotulo = "Reservado",
+            corDoPonto = cores.reservadoTexto,
+        )
+        ItemDeLegenda(
+            corFundo = cores.bloqueadoFundo,
+            rotulo = "Bloqueado",
+            exibirCadeado = true,
+            corDoIcone = cores.bloqueadoTexto,
+        )
     }
 }
 
 @Composable
 private fun ItemDeLegenda(
-    cor: Color,
+    corFundo: Color,
     rotulo: String,
+    corDoPonto: Color? = null,
+    exibirCadeado: Boolean = false,
+    corDoIcone: Color = TemaDoApp.cores.textoSecundario,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(12.dp)
-                .clip(CircleShape)
-                .background(cor),
-        )
-        Spacer(modifier = Modifier.width(6.dp))
+                .size(16.dp)
+                .clip(TemaDoApp.formas.padrao)
+                .background(corFundo),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (corDoPonto != null) {
+                Box(
+                    modifier = Modifier
+                        .size(4.dp)
+                        .clip(CircleShape)
+                        .background(corDoPonto),
+                )
+            }
+            if (exibirCadeado) {
+                Icon(
+                    imageVector = IconesDoApp.Cadeado,
+                    contentDescription = null,
+                    tint = corDoIcone,
+                    modifier = Modifier.size(10.dp),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(Espacamento.pequeno))
         Text(
             text = rotulo,
             style = MaterialTheme.typography.labelMedium,

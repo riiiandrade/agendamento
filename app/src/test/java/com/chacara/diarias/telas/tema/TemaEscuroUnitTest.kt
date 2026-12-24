@@ -51,4 +51,16 @@ class TemaEscuroUnitTest {
         assertEquals(PaletaEscura.primaria, esquemaEscuro.primary)
         assertEquals(PaletaEscura.textoPrincipal, esquemaEscuro.onBackground)
     }
+
+    @Test
+    fun formasEEspacamentosSeguemEscalaUnicaEAlvoDeToqueMinimo() {
+        assertEquals(FormasPadrao.padrao, FormasPadrao.cartao)
+        assertEquals(FormasPadrao.padrao, FormasPadrao.media)
+        assertEquals(FormasPadrao.padrao, FormasPadrao.grande)
+        assertEquals(4f, Espacamento.extraPequeno.value)
+        assertEquals(8f, Espacamento.pequeno.value)
+        assertEquals(16f, Espacamento.medio.value)
+        assertEquals(24f, Espacamento.grande.value)
+        assertTrue(Espacamento.alturaMinimaToque.value >= 48f)
+    }
 }

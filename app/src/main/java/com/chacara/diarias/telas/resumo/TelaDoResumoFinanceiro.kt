@@ -31,6 +31,7 @@ import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.EtiquetaDeStatus
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
 import com.chacara.diarias.telas.componentes.SeletorDeMes
+import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 
 @Composable
@@ -50,8 +51,8 @@ fun TelaDoResumoFinanceiro(
         CabecalhoDeTela(titulo = "Resumo financeiro")
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(Espacamento.medio),
+            verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno),
         ) {
             item {
                 SeletorDeMes(
@@ -98,7 +99,7 @@ fun TelaDoResumoFinanceiro(
             if (estado.reservasDoMes.isEmpty()) {
                 item {
                     Text(
-                        text = "Nenhuma reserva neste mês.",
+                        text = "Nenhuma reserva neste mês. Toque em Nova reserva no calendário para cadastrar.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = cores.textoSecundario,
                     )

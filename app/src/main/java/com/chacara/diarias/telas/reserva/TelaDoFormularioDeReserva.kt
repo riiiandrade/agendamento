@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +57,7 @@ import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
+import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.Instant
 import java.time.LocalDate
@@ -568,20 +570,22 @@ private fun BarraInferiorDoFormulario(
     val formas = TemaDoApp.formas
     Surface(
         color = cores.superficieCartao,
-        shadowElevation = 2.dp,
+        shadowElevation = 0.dp,
     ) {
         Column {
             HorizontalDivider(color = cores.bordaSuave)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = Espacamento.medio, vertical = Espacamento.pequeno),
+                horizontalArrangement = Arrangement.spacedBy(Espacamento.pequeno),
             ) {
                 OutlinedButton(
                     onClick = aoCancelar,
-                    modifier = Modifier.weight(1f),
-                    shape = formas.media,
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
+                    shape = formas.padrao,
                     border = BorderStroke(1.dp, cores.bordaSuave),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.textoPrincipal),
                 ) {
@@ -589,8 +593,10 @@ private fun BarraInferiorDoFormulario(
                 }
                 Button(
                     onClick = aoSalvar,
-                    modifier = Modifier.weight(1f),
-                    shape = formas.media,
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
+                    shape = formas.padrao,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = cores.primaria,
                         contentColor = cores.sobrePrimaria,

@@ -6,18 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import com.chacara.diarias.telas.componentes.IconesDoApp
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -27,13 +23,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.clientes.EstadoDaListaDeClientes
 import com.chacara.diarias.regras.clientes.DadosDoCliente
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
+import com.chacara.diarias.telas.componentes.IconesDoApp
+import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 
 @Composable
@@ -56,6 +53,13 @@ fun TelaDeListaDeClientes(
                 text = { Text(text = "Novo cliente") },
                 containerColor = cores.primaria,
                 contentColor = cores.sobrePrimaria,
+                shape = TemaDoApp.formas.padrao,
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
+                    focusedElevation = 0.dp,
+                    hoveredElevation = 0.dp,
+                ),
             )
         },
     ) { preenchimentoInterno ->
@@ -63,14 +67,15 @@ fun TelaDeListaDeClientes(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(preenchimentoInterno)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = Espacamento.medio),
         ) {
             CampoDeBuscaDeCliente(
                 termo = estado.termoDeBusca,
                 aoAtualizarBusca = aoAtualizarBusca,
-                modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
+                modifier = Modifier.padding(vertical = Espacamento.medio),
             )
             ConteudoDaListaDeClientes(
+                termoDeBusca = estado.termoDeBusca,
                 clientes = estado.clientes,
                 aoSelecionarCliente = aoSelecionarCliente,
             )
@@ -97,7 +102,7 @@ private fun CampoDeBuscaDeCliente(
             )
         },
         singleLine = true,
-        shape = TemaDoApp.formas.grande,
+        shape = TemaDoApp.formas.padrao,
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = cores.textoPrincipal,
             unfocusedTextColor = cores.textoPrincipal,
@@ -115,6 +120,7 @@ private fun CampoDeBuscaDeCliente(
 
 @Composable
 private fun ConteudoDaListaDeClientes(
+    termoDeBusca: String,
     clientes: List<DadosDoCliente>,
     aoSelecionarCliente: (Long) -> Unit,
 ) {
@@ -122,11 +128,11 @@ private fun ConteudoDaListaDeClientes(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 32.dp),
+                .padding(vertical = Espacamento.grande),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "Nenhum cliente encontrado.",
+                text = mensagemDeListaVazia(termoDeBusca),
                 style = MaterialTheme.typography.bodyMedium,
                 color = TemaDoApp.cores.textoSecundario,
             )
@@ -134,7 +140,7 @@ private fun ConteudoDaListaDeClientes(
         return
     }
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno),
         contentPadding = PaddingValues(bottom = 88.dp),
     ) {
         items(items = clientes, key = { it.id }) { cliente ->
@@ -146,6 +152,11 @@ private fun ConteudoDaListaDeClientes(
     }
 }
 
+private fun mensagemDeListaVazia(termoDeBusca: String): String {
+    if (termoDeBusca.isNotBlank()) return "Nenhum cliente encontrado para a busca."
+    return "Nenhum cliente cadastrado. Toque em Novo cliente para cadastrar."
+}
+
 @Composable
 private fun ItemDeCliente(
     cliente: DadosDoCliente,
@@ -153,39 +164,22 @@ private fun ItemDeCliente(
 ) {
     val cores = TemaDoApp.cores
     CartaoPadrao(
-        modifier = Modifier.clickable(onClick = aoClicar),
+        modifier = Modifier
+            .defaultMinSize(minHeight = Espacamento.alturaMinimaToque)
+            .clickable(onClick = aoClicar),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(cores.primariaSuave),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = IconesDoApp.Pessoa,
-                    contentDescription = null,
-                    tint = cores.primaria,
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = cliente.nome,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = cores.textoPrincipal,
-                )
-                Text(
-                    text = cliente.telefone,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = cores.textoSecundario,
-                )
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(Espacamento.extraPequeno)) {
+            Text(
+                text = cliente.nome,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = cores.textoPrincipal,
+            )
+            Text(
+                text = cliente.telefone,
+                style = MaterialTheme.typography.bodyMedium,
+                color = cores.textoSecundario,
+            )
         }
     }
 }

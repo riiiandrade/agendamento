@@ -8,17 +8,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import com.chacara.diarias.telas.componentes.IconesDoApp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,8 +46,9 @@ import com.chacara.diarias.estado.configuracoes.EstadoDasConfiguracoes
 import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
-import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
+import com.chacara.diarias.telas.componentes.IconesDoApp
+import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 
 data class AcoesDasConfiguracoes(
@@ -64,18 +67,20 @@ fun TelaDeConfiguracoes(
     acoes: AcoesDasConfiguracoes,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(TemaDoApp.cores.fundoTela),
+            .background(cores.fundoTela)
+            .imePadding(),
     ) {
         CabecalhoDeTela(titulo = "Configurações")
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Espacamento.medio),
+            verticalArrangement = Arrangement.spacedBy(Espacamento.grande),
         ) {
             estado.mensagemDeFeedback?.let { mensagem ->
                 FaixaDeFeedback(mensagem = mensagem)
@@ -83,23 +88,26 @@ fun TelaDeConfiguracoes(
             estado.mensagemDeErro?.let { erro ->
                 FaixaDeErro(mensagem = erro)
             }
-            CartaoDeLembretes(
+            SecaoDeLembretes(
                 estado = estado,
                 aoSelecionarNoDiaDaEntrada = acoes.aoSelecionarNoDiaDaEntrada,
                 aoSalvarHorasAntes = acoes.aoSalvarHorasAntes,
             )
-            CartaoDeTabelaDePrecos(
+            HorizontalDivider(color = cores.bordaSuave)
+            SecaoDeTabelaDePrecos(
                 valorDiaDeSemana = estado.valorDiaDeSemanaTexto,
                 valorFimDeSemana = estado.valorFimDeSemanaTexto,
                 aoAtualizarValorDiaDeSemana = acoes.aoAtualizarValorDiaDeSemana,
                 aoAtualizarValorFimDeSemana = acoes.aoAtualizarValorFimDeSemana,
                 aoSalvarTabelaDePrecos = acoes.aoSalvarTabelaDePrecos,
             )
-            CartaoDeAcesso(
+            HorizontalDivider(color = cores.bordaSuave)
+            SecaoDeAcesso(
                 bloqueioAoAbrir = estado.bloqueioAoAbrir,
                 aoAlternarBloqueioAoAbrir = acoes.aoAlternarBloqueioAoAbrir,
             )
-            CartaoDeBackup(aoExportarBackup = acoes.aoExportarBackup)
+            HorizontalDivider(color = cores.bordaSuave)
+            SecaoDeBackup(aoExportarBackup = acoes.aoExportarBackup)
         }
     }
 }
@@ -110,9 +118,9 @@ private fun FaixaDeFeedback(mensagem: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(TemaDoApp.formas.media)
+            .clip(TemaDoApp.formas.padrao)
             .background(cores.pagoFundo)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = Espacamento.medio, vertical = Espacamento.pequeno),
     ) {
         Text(
             text = mensagem,
@@ -123,7 +131,7 @@ private fun FaixaDeFeedback(mensagem: String) {
 }
 
 @Composable
-private fun CartaoDeLembretes(
+private fun SecaoDeLembretes(
     estado: EstadoDasConfiguracoes,
     aoSelecionarNoDiaDaEntrada: () -> Unit,
     aoSalvarHorasAntes: (String) -> Unit,
@@ -132,12 +140,13 @@ private fun CartaoDeLembretes(
     var horasDigitadas by remember(estado.horasAntesTexto) {
         mutableStateOf(estado.horasAntesTexto)
     }
-    CartaoPadrao {
+    Column(verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno)) {
         TituloDaSecao(texto = "Lembretes")
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
+                .defaultMinSize(minHeight = Espacamento.alturaMinimaToque)
                 .clickable(onClick = aoSelecionarNoDiaDaEntrada),
         ) {
             RadioButton(
@@ -172,23 +181,16 @@ private fun CartaoDeLembretes(
                 label = { Text(text = "Horas antes") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = TemaDoApp.formas.media,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = cores.textoPrincipal,
-                    unfocusedTextColor = cores.textoPrincipal,
-                    focusedBorderColor = cores.primaria,
-                    unfocusedBorderColor = cores.bordaSuave,
-                    focusedLabelColor = cores.primaria,
-                    unfocusedLabelColor = cores.textoSecundario,
-                    cursorColor = cores.primaria,
-                ),
+                shape = TemaDoApp.formas.padrao,
+                colors = coresDeCampoDeConfiguracao(),
                 modifier = Modifier.weight(1f),
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(Espacamento.pequeno))
             OutlinedButton(
                 onClick = { aoSalvarHorasAntes(horasDigitadas) },
-                shape = TemaDoApp.formas.media,
+                shape = TemaDoApp.formas.padrao,
                 border = BorderStroke(1.dp, cores.bordaSuave),
+                modifier = Modifier.defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
             ) {
                 Text(
                     text = "Aplicar",
@@ -201,7 +203,7 @@ private fun CartaoDeLembretes(
 }
 
 @Composable
-private fun CartaoDeTabelaDePrecos(
+private fun SecaoDeTabelaDePrecos(
     valorDiaDeSemana: String,
     valorFimDeSemana: String,
     aoAtualizarValorDiaDeSemana: (String) -> Unit,
@@ -209,7 +211,7 @@ private fun CartaoDeTabelaDePrecos(
     aoSalvarTabelaDePrecos: () -> Unit,
 ) {
     val cores = TemaDoApp.cores
-    CartaoPadrao {
+    Column(verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno)) {
         TituloDaSecao(texto = "Tabela de preços")
         OutlinedTextField(
             value = valorDiaDeSemana,
@@ -217,48 +219,31 @@ private fun CartaoDeTabelaDePrecos(
             label = { Text(text = "Dia de semana (R$)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = TemaDoApp.formas.media,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = cores.textoPrincipal,
-                unfocusedTextColor = cores.textoPrincipal,
-                focusedBorderColor = cores.primaria,
-                unfocusedBorderColor = cores.bordaSuave,
-                focusedLabelColor = cores.primaria,
-                unfocusedLabelColor = cores.textoSecundario,
-                cursorColor = cores.primaria,
-            ),
+            shape = TemaDoApp.formas.padrao,
+            colors = coresDeCampoDeConfiguracao(),
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(modifier = Modifier.height(10.dp))
         OutlinedTextField(
             value = valorFimDeSemana,
             onValueChange = aoAtualizarValorFimDeSemana,
             label = { Text(text = "Fim de semana (R$)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = TemaDoApp.formas.media,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = cores.textoPrincipal,
-                unfocusedTextColor = cores.textoPrincipal,
-                focusedBorderColor = cores.primaria,
-                unfocusedBorderColor = cores.bordaSuave,
-                focusedLabelColor = cores.primaria,
-                unfocusedLabelColor = cores.textoSecundario,
-                cursorColor = cores.primaria,
-            ),
+            shape = TemaDoApp.formas.padrao,
+            colors = coresDeCampoDeConfiguracao(),
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Espacamento.extraPequeno))
         Button(
             onClick = aoSalvarTabelaDePrecos,
-            shape = TemaDoApp.formas.media,
+            shape = TemaDoApp.formas.padrao,
             colors = ButtonDefaults.buttonColors(
                 containerColor = cores.primaria,
                 contentColor = cores.sobrePrimaria,
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp),
+                .height(Espacamento.alturaMinimaToque),
         ) {
             Text(
                 text = "Salvar preços",
@@ -269,15 +254,17 @@ private fun CartaoDeTabelaDePrecos(
 }
 
 @Composable
-private fun CartaoDeAcesso(
+private fun SecaoDeAcesso(
     bloqueioAoAbrir: Boolean,
     aoAlternarBloqueioAoAbrir: (Boolean) -> Unit,
 ) {
     val cores = TemaDoApp.cores
-    CartaoPadrao {
+    Column(verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno)) {
         TituloDaSecao(texto = "Acesso")
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -293,7 +280,7 @@ private fun CartaoDeAcesso(
                     checkedThumbColor = cores.sobrePrimaria,
                     checkedTrackColor = cores.primaria,
                     uncheckedThumbColor = cores.textoSecundario,
-                    uncheckedTrackColor = cores.livreFundo,
+                    uncheckedTrackColor = cores.superficieSecundaria,
                     uncheckedBorderColor = cores.bordaSuave,
                 ),
             )
@@ -302,30 +289,29 @@ private fun CartaoDeAcesso(
 }
 
 @Composable
-private fun CartaoDeBackup(aoExportarBackup: () -> Unit) {
+private fun SecaoDeBackup(aoExportarBackup: () -> Unit) {
     val cores = TemaDoApp.cores
-    CartaoPadrao {
+    Column(verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno)) {
         TituloDaSecao(texto = "Backup")
         Text(
             text = "Exporte uma cópia dos dados para compartilhar ou guardar em segurança.",
             style = MaterialTheme.typography.bodySmall,
             color = cores.textoSecundario,
         )
-        Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(
             onClick = aoExportarBackup,
-            shape = TemaDoApp.formas.media,
+            shape = TemaDoApp.formas.padrao,
             border = BorderStroke(1.dp, cores.bordaSuave),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp),
+                .height(Espacamento.alturaMinimaToque),
         ) {
             Icon(
                 imageVector = IconesDoApp.Compartilhar,
                 contentDescription = null,
                 tint = cores.primaria,
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(Espacamento.pequeno))
             Text(
                 text = "Exportar backup",
                 color = cores.primaria,
@@ -342,6 +328,18 @@ private fun TituloDaSecao(texto: String) {
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
         color = TemaDoApp.cores.textoPrincipal,
-        modifier = Modifier.padding(bottom = 8.dp),
     )
 }
+
+@Composable
+private fun coresDeCampoDeConfiguracao() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = TemaDoApp.cores.textoPrincipal,
+    unfocusedTextColor = TemaDoApp.cores.textoPrincipal,
+    focusedContainerColor = TemaDoApp.cores.superficieSecundaria,
+    unfocusedContainerColor = TemaDoApp.cores.superficieSecundaria,
+    focusedBorderColor = TemaDoApp.cores.primaria,
+    unfocusedBorderColor = TemaDoApp.cores.bordaSuave,
+    focusedLabelColor = TemaDoApp.cores.primaria,
+    unfocusedLabelColor = TemaDoApp.cores.textoSecundario,
+    cursorColor = TemaDoApp.cores.primaria,
+)
