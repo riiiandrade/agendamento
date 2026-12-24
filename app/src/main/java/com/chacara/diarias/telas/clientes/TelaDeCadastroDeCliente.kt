@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -35,7 +37,27 @@ import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.IconesDoApp
+import com.chacara.diarias.telas.componentes.estiloDaBarraSuperior
+import com.chacara.diarias.telas.tema.CoresDoTema
+import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
+
+data class EstiloDaEdicaoDeCliente(
+    val fundoBarraSuperior: Color,
+    val conteudoBarraSuperior: Color,
+    val fundoAreaExclusao: Color,
+    val fundoBarraInferior: Color,
+)
+
+fun estiloDaEdicaoDeCliente(cores: CoresDoTema): EstiloDaEdicaoDeCliente {
+    val topo = estiloDaBarraSuperior(cores)
+    return EstiloDaEdicaoDeCliente(
+        fundoBarraSuperior = topo.fundo,
+        conteudoBarraSuperior = topo.conteudo,
+        fundoAreaExclusao = cores.fundoTela,
+        fundoBarraInferior = cores.fundoTela,
+    )
+}
 
 @Composable
 fun TelaDeCadastroDeCliente(
@@ -51,10 +73,12 @@ fun TelaDeCadastroDeCliente(
     modifier: Modifier = Modifier,
 ) {
     val cores = TemaDoApp.cores
+    val estilo = estiloDaEdicaoDeCliente(cores)
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(cores.fundoTela),
+            .background(cores.fundoTela)
+            .imePadding(),
     ) {
         CabecalhoDeTela(
             titulo = tituloDaTela(estado.idEmEdicao),
@@ -64,8 +88,8 @@ fun TelaDeCadastroDeCliente(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Espacamento.medio),
+            verticalArrangement = Arrangement.spacedBy(Espacamento.medio),
         ) {
             CartaoDeDadosDoCliente(
                 estado = estado,
@@ -77,10 +101,14 @@ fun TelaDeCadastroDeCliente(
                 FaixaDeErro(mensagem = erro)
             }
             if (estado.idEmEdicao != IdDoCliente.NOVO) {
-                BotaoDeExcluirCliente(aoClicar = aoSolicitarExclusao)
+                BotaoDeExcluirCliente(
+                    fundo = estilo.fundoAreaExclusao,
+                    aoClicar = aoSolicitarExclusao,
+                )
             }
         }
         BarraDeBotoesDoCadastro(
+            fundo = estilo.fundoBarraInferior,
             aoCancelar = aoCancelar,
             aoSalvar = aoSalvar,
         )
@@ -154,23 +182,29 @@ private fun CampoDoFormulario(
 }
 
 @Composable
-private fun BotaoDeExcluirCliente(aoClicar: () -> Unit) {
+private fun BotaoDeExcluirCliente(
+    fundo: Color,
+    aoClicar: () -> Unit,
+) {
     val cores = TemaDoApp.cores
     OutlinedButton(
         onClick = aoClicar,
-        shape = TemaDoApp.formas.media,
+        shape = TemaDoApp.formas.padrao,
         border = BorderStroke(1.dp, cores.erroTexto),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.erroTexto),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = fundo,
+            contentColor = cores.erroTexto,
+        ),
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(Espacamento.alturaMinimaToque),
     ) {
         Icon(
             imageVector = IconesDoApp.Excluir,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(Espacamento.pequeno))
         Text(
             text = "Excluir cliente",
             fontWeight = FontWeight.Medium,
@@ -222,6 +256,7 @@ private fun DialogoDeConfirmacaoDeExclusao(
 
 @Composable
 private fun BarraDeBotoesDoCadastro(
+    fundo: Color,
     aoCancelar: () -> Unit,
     aoSalvar: () -> Unit,
 ) {
@@ -229,17 +264,17 @@ private fun BarraDeBotoesDoCadastro(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(cores.superficieCartao)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .background(fundo)
+            .padding(horizontal = Espacamento.medio, vertical = Espacamento.pequeno),
+        horizontalArrangement = Arrangement.spacedBy(Espacamento.pequeno),
     ) {
         OutlinedButton(
             onClick = aoCancelar,
-            shape = TemaDoApp.formas.media,
+            shape = TemaDoApp.formas.padrao,
             border = BorderStroke(1.dp, cores.bordaSuave),
             modifier = Modifier
                 .weight(1f)
-                .height(48.dp),
+                .height(Espacamento.alturaMinimaToque),
         ) {
             Text(
                 text = "Cancelar",
@@ -249,14 +284,14 @@ private fun BarraDeBotoesDoCadastro(
         }
         Button(
             onClick = aoSalvar,
-            shape = TemaDoApp.formas.media,
+            shape = TemaDoApp.formas.padrao,
             colors = ButtonDefaults.buttonColors(
                 containerColor = cores.primaria,
                 contentColor = cores.sobrePrimaria,
             ),
             modifier = Modifier
                 .weight(1f)
-                .height(48.dp),
+                .height(Espacamento.alturaMinimaToque),
         ) {
             Text(
                 text = "Salvar",

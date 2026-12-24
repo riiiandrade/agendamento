@@ -7,6 +7,9 @@ import androidx.compose.ui.test.performClick
 import com.chacara.diarias.estado.clientes.EstadoDoCadastroDeCliente
 import com.chacara.diarias.regras.clientes.IdDoCliente
 import com.chacara.diarias.telas.tema.AgendamentoTheme
+import com.chacara.diarias.telas.tema.PaletaClara
+import com.chacara.diarias.telas.tema.PaletaEscura
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -123,5 +126,40 @@ class TelaDeCadastroDeClienteTest {
         regraCompose
             .onNodeWithText("Este cliente tem reservas e não pode ser excluído")
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun barraSuperiorEAreaDeExclusaoUsamFundoDoAppNosTemasClaroEEscuro() {
+        val estiloClaro = estiloDaEdicaoDeCliente(PaletaClara)
+        assertEquals(PaletaClara.fundoTela, estiloClaro.fundoBarraSuperior)
+        assertEquals(PaletaClara.fundoTela, estiloClaro.fundoAreaExclusao)
+        assertEquals(PaletaClara.fundoTela, estiloClaro.fundoBarraInferior)
+        assertEquals(PaletaClara.textoPrincipal, estiloClaro.conteudoBarraSuperior)
+
+        val estiloEscuro = estiloDaEdicaoDeCliente(PaletaEscura)
+        assertEquals(PaletaEscura.fundoTela, estiloEscuro.fundoBarraSuperior)
+        assertEquals(PaletaEscura.fundoTela, estiloEscuro.fundoAreaExclusao)
+        assertEquals(PaletaEscura.fundoTela, estiloEscuro.fundoBarraInferior)
+        assertEquals(PaletaEscura.textoPrincipal, estiloEscuro.conteudoBarraSuperior)
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                TelaDeCadastroDeCliente(
+                    estado = EstadoDoCadastroDeCliente(
+                        idEmEdicao = IdDoCliente(1),
+                        nome = "Mariana Silva",
+                        telefone = "(11) 98765-4321",
+                    ),
+                    aoAtualizarNome = {},
+                    aoAtualizarTelefone = {},
+                    aoAtualizarCpf = {},
+                    aoSalvar = {},
+                    aoCancelar = {},
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Editar cliente").assertIsDisplayed()
+        regraCompose.onNodeWithText("Excluir cliente").assertIsDisplayed()
     }
 }
