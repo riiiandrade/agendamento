@@ -411,7 +411,7 @@ private fun DialogoDeConfirmacaoDeImportacao(
         },
         text = {
             Text(
-                text = "Os clientes, os agendamentos e os pagamentos atuais serão substituídos pelos do arquivo. Deseja continuar?",
+                text = "Os clientes, os agendamentos, os pagamentos e as configurações atuais serão substituídos pelos do arquivo. Deseja continuar?",
                 color = cores.textoSecundario,
             )
         },

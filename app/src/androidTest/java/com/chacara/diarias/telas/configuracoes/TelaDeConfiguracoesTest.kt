@@ -146,7 +146,10 @@ class TelaDeConfiguracoesTest {
         }
 
         regraCompose
-            .onNodeWithText("Os clientes, os agendamentos e os pagamentos atuais serão substituídos pelos do arquivo.", substring = true)
+            .onNodeWithText(
+                "Os clientes, os agendamentos, os pagamentos e as configurações atuais serão substituídos pelos do arquivo.",
+                substring = true,
+            )
             .assertIsDisplayed()
         assertFalse(confirmouImportacao)
 
