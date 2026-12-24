@@ -70,11 +70,11 @@ class BarraInferiorDeNavegacaoTest {
     }
 
     @Test
-    fun capsulaDeslizaParaNovaAbaERespeitaReducaoDeAnimacoes() {
+    fun capsulaFlutuaParaNovaAbaSemEfeitoDeToqueERespeitaReducaoDeAnimacoes() {
         val normal = configuracaoDaCapsula(reduzirAnimacoes = false)
         assertTrue(normal.animada)
         assertEquals(250, normal.duracaoDeslizeMs)
-        assertTrue(normal.exibirOndaDeToque)
+        assertFalse(normal.exibirOndaDeToque)
 
         val reduzida = configuracaoDaCapsula(reduzirAnimacoes = true)
         assertFalse(reduzida.animada)

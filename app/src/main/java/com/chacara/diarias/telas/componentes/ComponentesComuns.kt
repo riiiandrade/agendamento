@@ -37,7 +37,6 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -167,7 +166,7 @@ fun configuracaoDaCapsula(reduzirAnimacoes: Boolean): ConfiguracaoDaCapsula {
     return ConfiguracaoDaCapsula(
         animada = true,
         duracaoDeslizeMs = DURACAO_DESLIZE_CAPSULA_MS,
-        exibirOndaDeToque = true,
+        exibirOndaDeToque = false,
     )
 }
 
@@ -242,11 +241,6 @@ private fun ItemDaBarraInferior(
         label = "corItemBarraInferior",
     )
     val fonteDeInteracao = remember { MutableInteractionSource() }
-    val indicacao = if (configuracao.exibirOndaDeToque) {
-        ripple(bounded = false, radius = 32.dp, color = estilo.conteudoSelecionado)
-    } else {
-        null
-    }
 
     Column(
         modifier = modifier
@@ -256,7 +250,7 @@ private fun ItemDaBarraInferior(
                 onClick = aoSelecionar,
                 role = Role.Tab,
                 interactionSource = fonteDeInteracao,
-                indication = indicacao,
+                indication = null,
             )
             .padding(top = 12.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

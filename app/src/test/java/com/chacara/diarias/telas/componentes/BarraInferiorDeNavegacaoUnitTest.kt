@@ -1,0 +1,22 @@
+package com.chacara.diarias.telas.componentes
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BarraInferiorDeNavegacaoUnitTest {
+
+    @Test
+    fun capsulaFlutuanteNuncaExibeEfeitoDeToqueERespeitaReducaoDeAnimacoes() {
+        val normal = configuracaoDaCapsula(reduzirAnimacoes = false)
+        assertTrue(normal.animada)
+        assertEquals(250, normal.duracaoDeslizeMs)
+        assertFalse(normal.exibirOndaDeToque)
+
+        val reduzida = configuracaoDaCapsula(reduzirAnimacoes = true)
+        assertFalse(reduzida.animada)
+        assertEquals(0, reduzida.duracaoDeslizeMs)
+        assertFalse(reduzida.exibirOndaDeToque)
+    }
+}
