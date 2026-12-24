@@ -26,15 +26,18 @@ class BarraInferiorDeNavegacaoUnitTest {
     }
 
     @Test
-    fun especificacaoDeVirarPaginaDefine15GrausEm300msERespeitaReducao() {
-        val normal = especificacaoDeVirarPagina(reduzirAnimacoes = false)
+    fun especificacaoDeTrocaDeFolhaDefine90GrausEm250msERespeitaReducao() {
+        val normal = especificacaoDeTrocaDeFolha(reduzirAnimacoes = false)
         assertTrue(normal.ativa)
-        assertEquals(15f, normal.anguloMaximoGraus)
-        assertEquals(300, normal.duracaoMs)
+        assertEquals(90f, normal.anguloFinalGraus)
+        assertEquals(250, normal.duracaoMs)
 
-        val reduzida = especificacaoDeVirarPagina(reduzirAnimacoes = true)
+        val reduzida = especificacaoDeTrocaDeFolha(reduzirAnimacoes = true)
         assertFalse(reduzida.ativa)
         assertEquals(0, reduzida.duracaoMs)
+
+        assertEquals(2, proximoNumeroDaFolha(1))
+        assertEquals(1, proximoNumeroDaFolha(31))
     }
 
     @Test

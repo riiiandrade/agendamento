@@ -104,13 +104,13 @@ class BarraInferiorDeNavegacaoTest {
     }
 
     @Test
-    fun tocarEmAgendamentosDisparaVirarPaginaSemMoverTextoOuCapsula() {
-        val ativa = especificacaoDeVirarPagina(reduzirAnimacoes = false)
+    fun tocarEmAgendamentosDisparaTrocaDeFolhaSemMoverTextoOuCapsula() {
+        val ativa = especificacaoDeTrocaDeFolha(reduzirAnimacoes = false)
         assertTrue(ativa.ativa)
-        assertEquals(15f, ativa.anguloMaximoGraus)
-        assertEquals(300, ativa.duracaoMs)
+        assertEquals(90f, ativa.anguloFinalGraus)
+        assertEquals(250, ativa.duracaoMs)
 
-        val reduzida = especificacaoDeVirarPagina(reduzirAnimacoes = true)
+        val reduzida = especificacaoDeTrocaDeFolha(reduzirAnimacoes = true)
         assertFalse(reduzida.ativa)
         assertEquals(0, reduzida.duracaoMs)
 

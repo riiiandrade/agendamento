@@ -1,16 +1,25 @@
 package com.chacara.diarias.telas.componentes
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -19,14 +28,16 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val ANGULO_VIRAR_PAGINA = 15f
-private const val DURACAO_VIRAR_PAGINA_MS = 300
-private const val DURACAO_IDA_VIRAR_PAGINA_MS = 90
-private const val DURACAO_VOLTA_VIRAR_PAGINA_MS = 210
+private const val ANGULO_TROCA_DE_FOLHA = 90f
+private const val DURACAO_TROCA_DE_FOLHA_MS = 250
+private const val ULTIMO_DIA_DO_MES = 31
 private const val ALTURA_PULINHO_DP = 4f
 private const val DURACAO_PULINHO_MS = 250
 private const val DURACAO_SUBIDA_PULINHO_MS = 100
@@ -35,9 +46,9 @@ private const val DURACAO_BARRA_FINANCEIRO_MS = 250
 private const val ANGULO_GIRO_ENGRENAGEM = 360f
 private const val DURACAO_GIRO_ENGRENAGEM_MS = 400
 
-data class EspecificacaoDeVirarPagina(
+data class EspecificacaoDeTrocaDeFolha(
     val ativa: Boolean,
-    val anguloMaximoGraus: Float,
+    val anguloFinalGraus: Float,
     val duracaoMs: Int,
 )
 
@@ -59,15 +70,20 @@ data class EspecificacaoDeGiroEngrenagem(
     val duracaoMs: Int,
 )
 
-fun especificacaoDeVirarPagina(reduzirAnimacoes: Boolean): EspecificacaoDeVirarPagina {
+fun especificacaoDeTrocaDeFolha(reduzirAnimacoes: Boolean): EspecificacaoDeTrocaDeFolha {
     if (reduzirAnimacoes) {
-        return EspecificacaoDeVirarPagina(ativa = false, anguloMaximoGraus = 0f, duracaoMs = 0)
+        return EspecificacaoDeTrocaDeFolha(ativa = false, anguloFinalGraus = 0f, duracaoMs = 0)
     }
-    return EspecificacaoDeVirarPagina(
+    return EspecificacaoDeTrocaDeFolha(
         ativa = true,
-        anguloMaximoGraus = ANGULO_VIRAR_PAGINA,
-        duracaoMs = DURACAO_VIRAR_PAGINA_MS,
+        anguloFinalGraus = ANGULO_TROCA_DE_FOLHA,
+        duracaoMs = DURACAO_TROCA_DE_FOLHA_MS,
     )
+}
+
+fun proximoNumeroDaFolha(numeroAtual: Int): Int {
+    if (numeroAtual >= ULTIMO_DIA_DO_MES) return 1
+    return numeroAtual + 1
 }
 
 fun especificacaoDePulinho(reduzirAnimacoes: Boolean): EspecificacaoDePulinho {
@@ -144,31 +160,82 @@ private fun IconeDeAgendamentosAnimado(
     cor: Color,
     reduzirAnimacoes: Boolean,
 ) {
-    val especificacao = especificacaoDeVirarPagina(reduzirAnimacoes)
+    val especificacao = especificacaoDeTrocaDeFolha(reduzirAnimacoes)
+    var numeroAtual by remember { mutableIntStateOf(LocalDate.now().dayOfMonth) }
+    var trocandoFolha by remember { mutableStateOf(false) }
     val angulo = remember { Animatable(0f) }
 
     LaunchedEffect(gatilho, especificacao.ativa) {
-        if (gatilho == 0 || !especificacao.ativa) return@LaunchedEffect
+        if (gatilho == 0) return@LaunchedEffect
+        if (!especificacao.ativa) {
+            numeroAtual = proximoNumeroDaFolha(numeroAtual)
+            return@LaunchedEffect
+        }
+        trocandoFolha = true
         angulo.snapTo(0f)
         angulo.animateTo(
-            targetValue = especificacao.anguloMaximoGraus,
-            animationSpec = tween(DURACAO_IDA_VIRAR_PAGINA_MS, easing = FastOutSlowInEasing),
+            targetValue = especificacao.anguloFinalGraus,
+            animationSpec = tween(especificacao.duracaoMs, easing = FastOutLinearInEasing),
         )
-        angulo.animateTo(
-            targetValue = 0f,
-            animationSpec = tween(DURACAO_VOLTA_VIRAR_PAGINA_MS, easing = FastOutSlowInEasing),
-        )
+        numeroAtual = proximoNumeroDaFolha(numeroAtual)
+        trocandoFolha = false
+        angulo.snapTo(0f)
     }
 
-    Icon(
-        imageVector = AbaPrincipal.CALENDARIO.icone,
-        contentDescription = AbaPrincipal.CALENDARIO.rotulo,
-        tint = cor,
-        modifier = Modifier.graphicsLayer {
-            rotationX = angulo.value
-            transformOrigin = TransformOrigin(0.5f, 0f)
-        },
-    )
+    Box(
+        modifier = Modifier
+            .size(24.dp)
+            .semantics { contentDescription = AbaPrincipal.CALENDARIO.rotulo },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (trocandoFolha) {
+            FolhaDoCalendario(
+                numero = proximoNumeroDaFolha(numeroAtual),
+                cor = cor,
+            )
+            val progresso = (angulo.value / especificacao.anguloFinalGraus.coerceAtLeast(1f)).coerceIn(0f, 1f)
+            FolhaDoCalendario(
+                numero = numeroAtual,
+                cor = cor,
+                modifier = Modifier.graphicsLayer {
+                    rotationX = -angulo.value
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                    alpha = 1f - progresso
+                },
+            )
+            return@Box
+        }
+        FolhaDoCalendario(
+            numero = numeroAtual,
+            cor = cor,
+        )
+    }
+}
+
+@Composable
+private fun FolhaDoCalendario(
+    numero: Int,
+    cor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.size(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = AbaPrincipal.CALENDARIO.icone,
+            contentDescription = null,
+            tint = cor,
+        )
+        Text(
+            text = numero.toString(),
+            fontSize = 8.sp,
+            lineHeight = 8.sp,
+            fontWeight = FontWeight.Bold,
+            color = cor,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
 }
 
 @Composable
