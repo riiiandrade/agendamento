@@ -52,6 +52,8 @@ class Reserva private constructor( // EXC-024
 
     fun comecaNoMes(mes: YearMonth): Boolean = periodo.comecaNoMes(mes)
 
+    fun terminouAntesDe(momento: LocalDateTime): Boolean = periodo.terminouAntesDe(momento)
+
     fun ocupa(data: LocalDate): Boolean = periodo.ocupa(data)
 
     fun diasOcupados(): List<LocalDate> = periodo.diasOcupados()

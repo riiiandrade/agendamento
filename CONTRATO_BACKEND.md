@@ -50,6 +50,12 @@ val composicao = (application as AplicacaoDiarias).composicao   // com.chacara.d
 - `ReservaDoRelatorio`: `cliente: DadosDoCliente`, `entrada`, `saida` (`LocalDateTime`), `valorTotal: Valor`, `valorRecebido: Valor?`, `saldoAReceber: Valor?`, `status: StatusDePagamento`. Com `SEM_INFORMACAO`, recebido e saldo são nulos e ficam fora dos totais.
 - `quantidadeDeDiasAlugados` conta pernoites e pode diferir de `ResumoDoMes.diasAlugados`, que conta dias ocupados (inclui o dia da saída).
 
+**`reservasDoWidget: ReservasDoWidget`**
+- `suspend proximaReservaParaWidget(agora: LocalDateTime): ReservaParaWidget?`. Devolve a reserva em andamento; sem ela, a de entrada mais próxima, igual ou posterior a `agora`. Nulo quando não há nenhuma (não é erro).
+- `ReservaParaWidget` (funções, não propriedades): `nomeDoCliente(): String`, `entrada()`, `saida()` (`LocalDateTime`), `estaEmAndamento(): Boolean`. Não traz valores de dinheiro.
+- `estaEmAndamento()` é verdadeiro na reserva atual: começou antes de `agora` e ainda não terminou. O horário da saída ainda conta. Uma reserva que começa exatamente em `agora` é a próxima, com `estaEmAndamento()` falso.
+- Reservas excluídas (o app não tem status de cancelada) ou sem cliente não aparecem.
+
 **`mensagemPadraoDoWhatsApp: MensagemPadraoDoWhatsApp`**
 - `suspend lerMensagemPadraoDoWhatsApp(): String` (sem nada salvo, devolve o texto padrão)
 - `suspend salvarMensagemPadraoDoWhatsApp(texto: String): ResultadoDaMensagemPadrao` (selado): `MensagemSalva`, `TextoVazio` (vazio ou só espaços; o texto anterior foi mantido)

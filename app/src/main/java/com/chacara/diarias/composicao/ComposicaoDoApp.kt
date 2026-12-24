@@ -23,6 +23,7 @@ import com.chacara.diarias.regras.servicos.HistoricoDeReservas
 import com.chacara.diarias.regras.servicos.LembretesDeReservas
 import com.chacara.diarias.regras.servicos.MensagemPadraoDoWhatsApp
 import com.chacara.diarias.regras.servicos.RelatorioMensal
+import com.chacara.diarias.regras.servicos.ReservasDoWidget
 import com.chacara.diarias.regras.servicos.ResumoFinanceiro
 import com.chacara.diarias.regras.servicos.SugestaoDePreco
 import java.time.Clock
@@ -82,6 +83,8 @@ class ComposicaoDoApp(
     val historicoDeReservas by lazy { HistoricoDeReservas(repositorioDeClientes, repositorioDeReservas) }
 
     val relatorioMensal by lazy { RelatorioMensal(repositorioDeClientes, repositorioDeReservas) }
+
+    val reservasDoWidget by lazy { ReservasDoWidget(repositorioDeClientes, repositorioDeReservas) }
 
     val mensagemPadraoDoWhatsApp by lazy { MensagemPadraoDoWhatsApp(dados.preferenciaDeMensagemPadraoDoWhatsApp) }
 

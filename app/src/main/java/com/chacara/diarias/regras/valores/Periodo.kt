@@ -18,6 +18,13 @@ data class Periodo(val entrada: LocalDateTime, val saida: LocalDateTime) { // EX
     fun sobrepoe(outro: Periodo): Boolean =
         entrada <= outro.saida && outro.entrada <= saida
 
+    /** O horário da saída ainda faz parte do período. */
+    fun terminouAntesDe(momento: LocalDateTime): Boolean = saida < momento
+
+    /** Começou antes de [momento] e ainda não terminou. */
+    fun estaEmAndamentoEm(momento: LocalDateTime): Boolean =
+        entrada < momento && !terminouAntesDe(momento)
+
     fun entradaNoFormato(formato: DateTimeFormatter): String = entrada.format(formato)
 
     fun saidaNoFormato(formato: DateTimeFormatter): String = saida.format(formato)

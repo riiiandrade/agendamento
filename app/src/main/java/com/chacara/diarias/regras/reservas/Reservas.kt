@@ -5,6 +5,7 @@ import com.chacara.diarias.regras.valores.Periodo
 import com.chacara.diarias.regras.valores.QuantidadeDeDias
 import com.chacara.diarias.regras.valores.Valor
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.YearMonth
 
 /** Coleção de primeira classe de reservas. */
@@ -23,6 +24,9 @@ class Reservas(private val itens: List<Reserva>) : Iterable<Reserva> {
 
     fun doMes(mes: YearMonth): Reservas =
         Reservas(itens.filter { it.comecaNoMes(mes) })
+
+    fun naoTerminadasEm(momento: LocalDateTime): Reservas =
+        Reservas(itens.filterNot { it.terminouAntesDe(momento) })
 
     fun doDia(data: LocalDate): Reservas =
         Reservas(itens.filter { it.ocupa(data) })
