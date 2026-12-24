@@ -11,7 +11,7 @@ internal class AgendaDeReservas(
     private val lembretes: LembretesDeReservas,
 ) {
     suspend fun aceitaGravar(reserva: Reserva): Boolean {
-        if (reserva.id == IdDaReserva.NOVA) return true
+        if (reserva.ehNova()) return true
         return reservas.buscarPorId(reserva.id) != null
     }
 

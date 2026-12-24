@@ -24,6 +24,8 @@ class Cliente private constructor(
 
     fun comId(novoId: IdDoCliente): Cliente = Cliente(novoId, cadastro)
 
+    fun ehODoId(idProcurado: IdDoCliente): Boolean = id == idProcurado
+
     fun nome(): Nome = cadastro.nome()
 
     fun paraExibicao(): DadosDoCliente = cadastro.paraExibicao(id)

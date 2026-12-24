@@ -6,7 +6,7 @@ import java.time.LocalDate
 /** Coleção de primeira classe de datas bloqueadas. */
 class DatasBloqueadas(private val itens: List<DataBloqueada>) {
 
-    fun contem(data: LocalDate): Boolean = itens.any { it.data == data }
+    fun contem(data: LocalDate): Boolean = itens.any { it.ehEm(data) }
 
     fun bloqueia(periodo: Periodo): Boolean {
         val diasOcupados = periodo.diasOcupados()

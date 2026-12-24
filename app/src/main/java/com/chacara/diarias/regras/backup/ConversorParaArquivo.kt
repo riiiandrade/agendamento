@@ -35,8 +35,8 @@ internal class ConversorParaArquivo {
         ReservaDoBackup(
             id = id,
             clienteId = idDoCliente,
-            entrada = formatar(periodo.entrada),
-            saida = formatar(periodo.saida),
+            entrada = periodo.entradaNoFormato(FORMATO_ISO),
+            saida = periodo.saidaNoFormato(FORMATO_ISO),
             valorTotalEmCentavos = valorTotal.emCentavos(),
             valorRecebidoEmCentavos = valorRecebido?.emCentavos(),
             statusDePagamento = status,

@@ -16,7 +16,7 @@ class Reservas(private val itens: List<Reserva>) : Iterable<Reserva> {
 
     fun estaVazia(): Boolean = itens.isEmpty()
 
-    fun buscar(id: IdDaReserva): Reserva? = itens.firstOrNull { it.id == id }
+    fun buscar(id: IdDaReserva): Reserva? = itens.firstOrNull { it.ehADoId(id) }
 
     fun temConflitoCom(periodo: Periodo, ignorando: IdDaReserva? = null): Boolean =
         itens.any { it.conflitaCom(periodo, ignorando) }
@@ -28,7 +28,7 @@ class Reservas(private val itens: List<Reserva>) : Iterable<Reserva> {
         Reservas(itens.filter { it.ocupa(data) })
 
     fun doCliente(idDoCliente: IdDoCliente): Reservas =
-        Reservas(itens.filter { it.idDoCliente == idDoCliente })
+        Reservas(itens.filter { it.pertenceA(idDoCliente) })
 
     fun daMaisRecenteParaAMaisAntiga(): Reservas =
         Reservas(itens.sortedByDescending { it.entrada() })

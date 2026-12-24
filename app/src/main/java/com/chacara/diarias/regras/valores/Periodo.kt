@@ -3,6 +3,7 @@ package com.chacara.diarias.regras.valores
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 /**
  * Período de [entrada] a [saida]. Para conflito, os extremos contam: um período que começa
@@ -16,6 +17,10 @@ data class Periodo(val entrada: LocalDateTime, val saida: LocalDateTime) {
 
     fun sobrepoe(outro: Periodo): Boolean =
         entrada <= outro.saida && outro.entrada <= saida
+
+    fun entradaNoFormato(formato: DateTimeFormatter): String = entrada.format(formato)
+
+    fun saidaNoFormato(formato: DateTimeFormatter): String = saida.format(formato)
 
     fun comecaNoMes(mes: YearMonth): Boolean = YearMonth.from(entrada) == mes
 

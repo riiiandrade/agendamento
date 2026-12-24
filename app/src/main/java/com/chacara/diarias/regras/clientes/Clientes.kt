@@ -6,5 +6,5 @@ class Clientes(private val itens: List<Cliente>) : Iterable<Cliente> {
 
     fun quantidade(): Int = itens.size
 
-    fun buscar(id: IdDoCliente): Cliente? = itens.firstOrNull { it.id == id }
+    fun buscar(id: IdDoCliente): Cliente? = itens.firstOrNull { it.ehODoId(id) }
 }

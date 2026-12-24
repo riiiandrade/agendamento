@@ -42,6 +42,12 @@ class Reserva private constructor(
 
     fun comId(novoId: IdDaReserva): Reserva = Reserva(identificacao.comId(novoId), contrato)
 
+    fun ehNova(): Boolean = id == IdDaReserva.NOVA
+
+    fun ehADoId(idProcurado: IdDaReserva): Boolean = id == idProcurado
+
+    fun pertenceA(cliente: IdDoCliente): Boolean = idDoCliente == cliente
+
     fun entrada(): LocalDateTime = periodo.entrada
 
     fun comecaNoMes(mes: YearMonth): Boolean = periodo.comecaNoMes(mes)
