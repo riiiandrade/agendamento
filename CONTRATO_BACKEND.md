@@ -39,6 +39,11 @@ val composicao = (application as AplicacaoDiarias).composicao   // com.chacara.d
 **`resumoFinanceiro: ResumoFinanceiro`**
 - `observar(mes: YearMonth): Flow<ResumoDoMes>` com `totalRecebido: Valor`, `saldoAReceber: Valor`, `diasAlugados: Int`, `reservasSemInformacao: Int` (mostre o aviso quando > 0).
 
+**`historicoDeReservas: HistoricoDeReservas`**
+- `suspend historicoDoCliente(id: IdDoCliente): ResultadoDoHistorico` (selado): `HistoricoEncontrado(historico: HistoricoDoCliente)`, `ClienteInexistente`
+- `HistoricoDoCliente`: `reservas: List<ReservaDoHistorico>` (da entrada mais recente para a mais antiga), `totalPago: Valor`, `totalEmAberto: Valor`. Sem reservas: lista vazia e totais zerados.
+- `ReservaDoHistorico`: `entrada`, `saida` (`LocalDateTime`), `valorTotal: Valor`, `valorRecebido: Valor?`, `saldoAReceber: Valor?`, `status: StatusDePagamento`. Com `SEM_INFORMACAO`, recebido e saldo são nulos e ficam fora dos totais.
+
 **`mensagemPadraoDoWhatsApp: MensagemPadraoDoWhatsApp`**
 - `suspend lerMensagemPadraoDoWhatsApp(): String` (sem nada salvo, devolve o texto padrão)
 - `suspend salvarMensagemPadraoDoWhatsApp(texto: String): ResultadoDaMensagemPadrao` (selado): `MensagemSalva`, `TextoVazio` (vazio ou só espaços; o texto anterior foi mantido)

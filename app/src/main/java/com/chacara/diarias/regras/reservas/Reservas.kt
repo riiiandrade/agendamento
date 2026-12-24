@@ -2,6 +2,7 @@ package com.chacara.diarias.regras.reservas
 
 import com.chacara.diarias.regras.clientes.IdDoCliente
 import com.chacara.diarias.regras.valores.Periodo
+import com.chacara.diarias.regras.valores.Valor
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -27,6 +28,18 @@ class Reservas(private val itens: List<Reserva>) : Iterable<Reserva> {
 
     fun doCliente(idDoCliente: IdDoCliente): Reservas =
         Reservas(itens.filter { it.idDoCliente == idDoCliente })
+
+    fun daMaisRecenteParaAMaisAntiga(): Reservas =
+        Reservas(itens.sortedByDescending { it.periodo.entrada })
+
+    /** Soma só as reservas com valor recebido informado. */
+    fun totalRecebido(): Valor = somar { it.paraExibicao().valorRecebido }
+
+    /** Soma dos saldos; reserva sem informação fica de fora. */
+    fun totalAReceber(): Valor = somar { it.saldo() }
+
+    private fun somar(valorDaReserva: (Reserva) -> Valor?): Valor =
+        itens.mapNotNull(valorDaReserva).fold(Valor.ZERO) { soma, valor -> soma + valor }
 
     fun temReservaNoDia(data: LocalDate): Boolean = itens.any { data in it.periodo.diasOcupados() }
 }
