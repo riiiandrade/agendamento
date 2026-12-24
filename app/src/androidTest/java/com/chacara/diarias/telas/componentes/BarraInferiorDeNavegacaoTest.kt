@@ -168,4 +168,37 @@ class BarraInferiorDeNavegacaoTest {
         assertEquals(textoAntes, textoDepois)
         assertEquals(capsulaAntes, capsulaDepois)
     }
+
+    @Test
+    fun tocarEmFinanceiroDisparaBarrasEmSequenciaSemMoverTextoOuCapsula() {
+        val ativa = especificacaoDeBarrasFinanceiro(reduzirAnimacoes = false)
+        assertTrue(ativa.ativa)
+        assertEquals(120, ativa.atrasoEntreBarrasMs)
+        assertEquals(250, ativa.duracaoPorBarraMs)
+
+        val reduzida = especificacaoDeBarrasFinanceiro(reduzirAnimacoes = true)
+        assertFalse(reduzida.ativa)
+        assertEquals(0, reduzida.duracaoPorBarraMs)
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                BarraInferiorDeNavegacao(
+                    abaAtual = AbaPrincipal.FINANCEIRO,
+                    aoSelecionarAba = {},
+                    reduzirAnimacoes = false,
+                )
+            }
+        }
+
+        val textoAntes = regraCompose.onNodeWithText("Financeiro").getUnclippedBoundsInRoot()
+        val capsulaAntes = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+
+        regraCompose.onNodeWithText("Financeiro").performClick()
+        regraCompose.waitForIdle()
+
+        val textoDepois = regraCompose.onNodeWithText("Financeiro").getUnclippedBoundsInRoot()
+        val capsulaDepois = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+        assertEquals(textoAntes, textoDepois)
+        assertEquals(capsulaAntes, capsulaDepois)
+    }
 }

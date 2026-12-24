@@ -48,4 +48,16 @@ class BarraInferiorDeNavegacaoUnitTest {
         assertFalse(reduzida.ativa)
         assertEquals(0, reduzida.duracaoMs)
     }
+
+    @Test
+    fun especificacaoDeBarrasFinanceiroDefine120msDeAtrasoE250msPorBarra() {
+        val normal = especificacaoDeBarrasFinanceiro(reduzirAnimacoes = false)
+        assertTrue(normal.ativa)
+        assertEquals(120, normal.atrasoEntreBarrasMs)
+        assertEquals(250, normal.duracaoPorBarraMs)
+
+        val reduzida = especificacaoDeBarrasFinanceiro(reduzirAnimacoes = true)
+        assertFalse(reduzida.ativa)
+        assertEquals(0, reduzida.duracaoPorBarraMs)
+    }
 }
