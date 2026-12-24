@@ -76,13 +76,27 @@ fun CabecalhoDeTela(
     )
 }
 
+data class EstiloDaBarraInferior(
+    val fundo: Color,
+    val destaqueSelecionado: Color,
+    val conteudoSelecionado: Color,
+    val conteudoNaoSelecionado: Color,
+)
+
+fun estiloDaBarraInferior(cores: CoresDoTema): EstiloDaBarraInferior = EstiloDaBarraInferior(
+    fundo = cores.fundoTela,
+    destaqueSelecionado = cores.primariaSuave,
+    conteudoSelecionado = cores.primaria,
+    conteudoNaoSelecionado = cores.textoSecundario,
+)
+
 @Composable
 fun BarraInferiorDeNavegacao(
     abaAtual: AbaPrincipal,
     aoSelecionarAba: (AbaPrincipal) -> Unit,
 ) {
-    val cores = TemaDoApp.cores
-    NavigationBar(containerColor = cores.superficieCartao, tonalElevation = 0.dp) {
+    val estilo = estiloDaBarraInferior(TemaDoApp.cores)
+    NavigationBar(containerColor = estilo.fundo, tonalElevation = 0.dp) {
         AbaPrincipal.entries.forEach { aba ->
             NavigationBarItem(
                 selected = aba == abaAtual,
@@ -90,11 +104,11 @@ fun BarraInferiorDeNavegacao(
                 icon = { Icon(imageVector = aba.icone, contentDescription = aba.rotulo) },
                 label = { Text(text = aba.rotulo, style = MaterialTheme.typography.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = cores.primaria,
-                    selectedTextColor = cores.primaria,
-                    indicatorColor = cores.primariaSuave,
-                    unselectedIconColor = cores.prata,
-                    unselectedTextColor = cores.prata,
+                    selectedIconColor = estilo.conteudoSelecionado,
+                    selectedTextColor = estilo.conteudoSelecionado,
+                    indicatorColor = estilo.destaqueSelecionado,
+                    unselectedIconColor = estilo.conteudoNaoSelecionado,
+                    unselectedTextColor = estilo.conteudoNaoSelecionado,
                 ),
             )
         }
