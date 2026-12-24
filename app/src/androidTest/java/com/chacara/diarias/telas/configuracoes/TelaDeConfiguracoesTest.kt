@@ -1,7 +1,12 @@
 package com.chacara.diarias.telas.configuracoes
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.chacara.diarias.estado.configuracoes.EstadoDasConfiguracoes
@@ -147,5 +152,48 @@ class TelaDeConfiguracoesTest {
 
         regraCompose.onNodeWithText("Confirmar").performClick()
         assertTrue(confirmouImportacao)
+    }
+
+    @Test
+    fun rotulosFicamAcimaDosCamposEBlocoDePrecosAgrupaCamposEBotao() {
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                TelaDeConfiguracoes(
+                    estado = EstadoDasConfiguracoes(
+                        horasAntesTexto = "2",
+                        valorDiaDeSemanaTexto = "150,00",
+                        valorFimDeSemanaTexto = "250,00",
+                    ),
+                    acoes = AcoesDasConfiguracoes(
+                        aoSelecionarNoDiaDaEntrada = {},
+                        aoSalvarHorasAntes = {},
+                        aoAlternarBloqueioAoAbrir = {},
+                        aoAtualizarValorDiaDeSemana = {},
+                        aoAtualizarValorFimDeSemana = {},
+                        aoSalvarTabelaDePrecos = {},
+                        aoExportarBackup = {},
+                    ),
+                )
+            }
+        }
+
+        val rotuloHoras = regraCompose.onNodeWithText("Horas antes").getUnclippedBoundsInRoot()
+        val campoHoras = regraCompose.onNodeWithTag("campo_horas_antes").getUnclippedBoundsInRoot()
+        assertTrue(rotuloHoras.bottom <= campoHoras.top)
+
+        val rotuloSemana = regraCompose.onNodeWithText("Dia de semana (R$)").getUnclippedBoundsInRoot()
+        val campoSemana = regraCompose.onNodeWithTag("campo_dia_de_semana").getUnclippedBoundsInRoot()
+        assertTrue(rotuloSemana.bottom <= campoSemana.top)
+
+        val rotuloFimDeSemana = regraCompose.onNodeWithText("Fim de semana (R$)").getUnclippedBoundsInRoot()
+        val campoFimDeSemana = regraCompose.onNodeWithTag("campo_fim_de_semana").getUnclippedBoundsInRoot()
+        assertTrue(rotuloFimDeSemana.bottom <= campoFimDeSemana.top)
+
+        val dentroDoBloco = hasAnyAncestor(hasTestTag("bloco_tabela_de_precos"))
+        regraCompose.onNodeWithTag("bloco_tabela_de_precos").assertIsDisplayed()
+        regraCompose.onNode(hasText("Tabela de preços") and dentroDoBloco).assertIsDisplayed()
+        regraCompose.onNode(hasText("Dia de semana (R$)") and dentroDoBloco).assertIsDisplayed()
+        regraCompose.onNode(hasText("Fim de semana (R$)") and dentroDoBloco).assertIsDisplayed()
+        regraCompose.onNode(hasText("Salvar preços") and dentroDoBloco).assertIsDisplayed()
     }
 }

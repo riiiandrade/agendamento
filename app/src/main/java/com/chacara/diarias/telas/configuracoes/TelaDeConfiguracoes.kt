@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ import com.chacara.diarias.estado.configuracoes.EstadoDasConfiguracoes
 import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
+import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.tema.CoresDoTema
 import com.chacara.diarias.telas.tema.Espacamento
@@ -185,7 +187,7 @@ private fun SecaoDeLembretes(
             )
         }
         Row(
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Bottom,
             modifier = Modifier.fillMaxWidth(),
         ) {
             RadioButton(
@@ -196,14 +198,12 @@ private fun SecaoDeLembretes(
                     unselectedColor = cores.textoSecundario,
                 ),
             )
-            OutlinedTextField(
-                value = horasDigitadas,
-                onValueChange = { horasDigitadas = it },
-                label = { Text(text = "Horas antes") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = TemaDoApp.formas.padrao,
-                colors = coresDeCampoDeConfiguracao(),
+            CampoComRotuloAcima(
+                rotulo = "Horas antes",
+                valor = horasDigitadas,
+                aoAlterar = { horasDigitadas = it },
+                tipoDeTeclado = KeyboardType.Number,
+                tagDoCampo = "campo_horas_antes",
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(Espacamento.pequeno))
@@ -211,7 +211,7 @@ private fun SecaoDeLembretes(
                 onClick = { aoSalvarHorasAntes(horasDigitadas) },
                 shape = TemaDoApp.formas.padrao,
                 border = BorderStroke(1.dp, cores.bordaSuave),
-                modifier = Modifier.defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
+                modifier = Modifier.height(Espacamento.alturaMinimaToque),
             ) {
                 Text(
                     text = "Aplicar",
@@ -232,45 +232,80 @@ private fun SecaoDeTabelaDePrecos(
     aoSalvarTabelaDePrecos: () -> Unit,
 ) {
     val cores = TemaDoApp.cores
-    Column(verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno)) {
-        TituloDaSecao(texto = "Tabela de preços")
-        OutlinedTextField(
-            value = valorDiaDeSemana,
-            onValueChange = aoAtualizarValorDiaDeSemana,
-            label = { Text(text = "Dia de semana (R$)") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = TemaDoApp.formas.padrao,
-            colors = coresDeCampoDeConfiguracao(),
-            modifier = Modifier.fillMaxWidth(),
+    CartaoPadrao(
+        modifier = Modifier.testTag("bloco_tabela_de_precos"),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Espacamento.medio)) {
+            TituloDaSecao(texto = "Tabela de preços")
+            CampoComRotuloAcima(
+                rotulo = "Dia de semana (R$)",
+                valor = valorDiaDeSemana,
+                aoAlterar = aoAtualizarValorDiaDeSemana,
+                tipoDeTeclado = KeyboardType.Decimal,
+                tagDoCampo = "campo_dia_de_semana",
+            )
+            CampoComRotuloAcima(
+                rotulo = "Fim de semana (R$)",
+                valor = valorFimDeSemana,
+                aoAlterar = aoAtualizarValorFimDeSemana,
+                tipoDeTeclado = KeyboardType.Decimal,
+                tagDoCampo = "campo_fim_de_semana",
+            )
+            Button(
+                onClick = aoSalvarTabelaDePrecos,
+                shape = TemaDoApp.formas.padrao,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = cores.primaria,
+                    contentColor = cores.sobrePrimaria,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Espacamento.alturaMinimaToque),
+            ) {
+                Text(
+                    text = "Salvar preços",
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CampoComRotuloAcima(
+    rotulo: String,
+    valor: String,
+    aoAlterar: (String) -> Unit,
+    tipoDeTeclado: KeyboardType,
+    tagDoCampo: String,
+    modifier: Modifier = Modifier,
+) {
+    val cores = TemaDoApp.cores
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(Espacamento.extraPequeno),
+    ) {
+        Text(
+            text = rotulo,
+            style = MaterialTheme.typography.bodySmall,
+            color = cores.textoSecundario,
         )
         OutlinedTextField(
-            value = valorFimDeSemana,
-            onValueChange = aoAtualizarValorFimDeSemana,
-            label = { Text(text = "Fim de semana (R$)") },
+            value = valor,
+            onValueChange = aoAlterar,
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = TemaDoApp.formas.padrao,
-            colors = coresDeCampoDeConfiguracao(),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(Espacamento.extraPequeno))
-        Button(
-            onClick = aoSalvarTabelaDePrecos,
-            shape = TemaDoApp.formas.padrao,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = cores.primaria,
-                contentColor = cores.sobrePrimaria,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+                color = cores.textoPrincipal,
             ),
+            keyboardOptions = KeyboardOptions(keyboardType = tipoDeTeclado),
+            shape = TemaDoApp.formas.padrao,
+            colors = coresDeCampoDeConfiguracao(),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(Espacamento.alturaMinimaToque),
-        ) {
-            Text(
-                text = "Salvar preços",
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
+                .defaultMinSize(minHeight = Espacamento.alturaMinimaToque)
+                .testTag(tagDoCampo),
+        )
     }
 }
 
