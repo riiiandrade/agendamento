@@ -2,6 +2,7 @@ package com.chacara.diarias.regras.valores
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.YearMonth
 
 /**
  * Período de [entrada] a [saida]. Para conflito, os extremos contam: um período que começa
@@ -16,9 +17,14 @@ data class Periodo(val entrada: LocalDateTime, val saida: LocalDateTime) {
     fun sobrepoe(outro: Periodo): Boolean =
         entrada <= outro.saida && outro.entrada <= saida
 
+    fun comecaNoMes(mes: YearMonth): Boolean = YearMonth.from(entrada) == mes
+
+    fun ocupa(data: LocalDate): Boolean = data in diasOcupados()
+
     fun diasOcupados(): List<LocalDate> {
         val ultimoInstante = saida.minusNanos(1)
-        return datasDe(entrada.toLocalDate(), ultimoInstante.toLocalDate().plusDays(1))
+        val ultimoDia = ultimoInstante.toLocalDate()
+        return datasDe(entrada.toLocalDate(), ultimoDia.plusDays(1))
     }
 
     fun diariasCobradas(): List<LocalDate> {

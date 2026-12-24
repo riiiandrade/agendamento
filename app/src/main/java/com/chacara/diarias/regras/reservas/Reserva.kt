@@ -5,6 +5,9 @@ import com.chacara.diarias.regras.pagamento.Pagamento
 import com.chacara.diarias.regras.pagamento.StatusDePagamento
 import com.chacara.diarias.regras.valores.Periodo
 import com.chacara.diarias.regras.valores.Valor
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.YearMonth
 
 @JvmInline
 value class IdDaReserva(val valor: Long) {
@@ -37,7 +40,25 @@ class Reserva(
 
     fun comId(novoId: IdDaReserva): Reserva = Reserva(novoId, idDoCliente, periodo, pagamento)
 
+    fun entrada(): LocalDateTime = periodo.entrada
+
+    fun comecaNoMes(mes: YearMonth): Boolean = periodo.comecaNoMes(mes)
+
+    fun ocupa(data: LocalDate): Boolean = periodo.ocupa(data)
+
+    fun diasOcupados(): List<LocalDate> = periodo.diasOcupados()
+
+    fun diariasCobradas(): List<LocalDate> = periodo.diariasCobradas()
+
+    /** A própria reserva não conflita consigo mesma: na edição, passe o id dela em [ignorando]. */
+    fun conflitaCom(outroPeriodo: Periodo, ignorando: IdDaReserva?): Boolean {
+        if (id == ignorando) return false
+        return periodo.sobrepoe(outroPeriodo)
+    }
+
     fun status(): StatusDePagamento = pagamento.status()
+
+    fun valorRecebido(): Valor? = pagamento.valorRecebido()
 
     fun saldo(): Valor? = pagamento.saldo()
 

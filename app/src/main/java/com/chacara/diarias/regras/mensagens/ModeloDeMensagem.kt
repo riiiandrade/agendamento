@@ -2,6 +2,7 @@ package com.chacara.diarias.regras.mensagens
 
 import com.chacara.diarias.regras.clientes.Nome
 import com.chacara.diarias.regras.valores.Periodo
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 const val TEXTO_PADRAO_DA_MENSAGEM =
@@ -14,11 +15,13 @@ value class ModeloDeMensagem(private val texto: String) {
     fun preencher(nome: Nome, periodo: Periodo): String {
         val dadosPorMarcador = mapOf(
             "{nome}" to nome.emTexto(),
-            "{entrada}" to periodo.entrada.format(FORMATO_DE_DATA_E_HORA),
-            "{saida}" to periodo.saida.format(FORMATO_DE_DATA_E_HORA),
+            "{entrada}" to formatar(periodo.entrada),
+            "{saida}" to formatar(periodo.saida),
         )
         return MARCADORES.replace(texto) { dadosPorMarcador.getValue(it.value) }
     }
+
+    private fun formatar(dataHora: LocalDateTime): String = dataHora.format(FORMATO_DE_DATA_E_HORA)
 
     private companion object {
         val MARCADORES = Regex("\\{(nome|entrada|saida)\\}")

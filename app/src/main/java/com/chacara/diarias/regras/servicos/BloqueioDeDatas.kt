@@ -17,7 +17,8 @@ class BloqueioDeDatas(
 
     /** Tudo ou nada: se algum dia já tem reserva, nenhum é bloqueado. */
     suspend fun bloquear(datas: List<LocalDate>, motivo: String?): ResultadoDaValidacao {
-        val permissao = PermissaoDeBloqueio(reservas.listarTodas()).verificar(datas)
+        val regraDeBloqueio = PermissaoDeBloqueio(reservas.listarTodas())
+        val permissao = regraDeBloqueio.verificar(datas)
         if (!permissao.ehValida()) return permissao
         val motivoInformado = motivo?.takeIf { it.isNotBlank() }
         datas.forEach { datasBloqueadas.bloquear(DataBloqueada(it, motivoInformado)) }

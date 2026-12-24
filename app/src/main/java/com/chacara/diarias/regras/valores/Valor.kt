@@ -21,7 +21,8 @@ value class Valor private constructor(private val centavos: Long) : Comparable<V
     fun emTextoDeReais(): String {
         val reais = centavos / CENTAVOS_POR_REAL
         val resto = centavos % CENTAVOS_POR_REAL
-        return "$reais,${resto.toString().padStart(2, '0')}"
+        val digitosDoResto = resto.toString()
+        return "$reais,${digitosDoResto.padStart(2, '0')}"
     }
 
     companion object {
@@ -33,11 +34,13 @@ value class Valor private constructor(private val centavos: Long) : Comparable<V
 
         fun deReais(texto: String): Valor {
             val decimal = decimalDe(texto)
-            return Valor(decimal.movePointRight(2).longValueExact())
+            val centavos = decimal.movePointRight(2)
+            return Valor(centavos.longValueExact())
         }
 
         private fun decimalDe(texto: String): BigDecimal {
-            val normalizado = texto.trim().replace(',', '.')
+            val textoSemEspacos = texto.trim()
+            val normalizado = textoSemEspacos.replace(',', '.')
             return normalizado.toBigDecimalOrNull()
                 ?: throw IllegalArgumentException("Valor inválido: $texto")
         }

@@ -16,12 +16,16 @@ data class DadosDoRelatorioMensal(
     val quantidadeDeDiasAlugados: Int,
 ) {
     companion object {
-        fun de(reservasDoMes: Reservas, clientes: Clientes): DadosDoRelatorioMensal = DadosDoRelatorioMensal(
-            reservas = reservasDoMes.daMaisAntigaParaAMaisRecente().map { ReservaDoRelatorio.de(it, clientes) },
-            totalRecebido = reservasDoMes.totalRecebido(),
-            totalAReceber = reservasDoMes.totalAReceber(),
-            quantidadeDeDiasAlugados = reservasDoMes.quantidadeDeDiasAlugados().emNumero(),
-        )
+        fun de(reservasDoMes: Reservas, clientes: Clientes): DadosDoRelatorioMensal {
+            val reservasOrdenadas = reservasDoMes.daMaisAntigaParaAMaisRecente()
+            val diasAlugados = reservasDoMes.quantidadeDeDiasAlugados()
+            return DadosDoRelatorioMensal(
+                reservas = reservasOrdenadas.map { ReservaDoRelatorio.de(it, clientes) },
+                totalRecebido = reservasDoMes.totalRecebido(),
+                totalAReceber = reservasDoMes.totalAReceber(),
+                quantidadeDeDiasAlugados = diasAlugados.emNumero(),
+            )
+        }
     }
 }
 
@@ -38,11 +42,12 @@ data class ReservaDoRelatorio(
     companion object {
         fun de(reserva: Reserva, clientes: Clientes): ReservaDoRelatorio {
             val dados = reserva.paraExibicao()
+            val periodo = dados.periodo
             val cliente = checkNotNull(clientes.buscar(reserva.idDoCliente)) { "Reserva sem cliente." }
             return ReservaDoRelatorio(
                 cliente = cliente.paraExibicao(),
-                entrada = dados.periodo.entrada,
-                saida = dados.periodo.saida,
+                entrada = periodo.entrada,
+                saida = periodo.saida,
                 valorTotal = dados.valorTotal,
                 valorRecebido = dados.valorRecebido,
                 saldoAReceber = dados.saldo,

@@ -13,11 +13,14 @@ data class HistoricoDoCliente(
     val totalEmAberto: Valor,
 ) {
     companion object {
-        fun de(reservasDoCliente: Reservas): HistoricoDoCliente = HistoricoDoCliente(
-            reservas = reservasDoCliente.daMaisRecenteParaAMaisAntiga().map { ReservaDoHistorico.de(it) },
-            totalPago = reservasDoCliente.totalRecebido(),
-            totalEmAberto = reservasDoCliente.totalAReceber(),
-        )
+        fun de(reservasDoCliente: Reservas): HistoricoDoCliente {
+            val reservasOrdenadas = reservasDoCliente.daMaisRecenteParaAMaisAntiga()
+            return HistoricoDoCliente(
+                reservas = reservasOrdenadas.map { ReservaDoHistorico.de(it) },
+                totalPago = reservasDoCliente.totalRecebido(),
+                totalEmAberto = reservasDoCliente.totalAReceber(),
+            )
+        }
     }
 }
 
@@ -33,9 +36,10 @@ data class ReservaDoHistorico(
     companion object {
         fun de(reserva: Reserva): ReservaDoHistorico {
             val dados = reserva.paraExibicao()
+            val periodo = dados.periodo
             return ReservaDoHistorico(
-                entrada = dados.periodo.entrada,
-                saida = dados.periodo.saida,
+                entrada = periodo.entrada,
+                saida = periodo.saida,
                 valorTotal = dados.valorTotal,
                 valorRecebido = dados.valorRecebido,
                 saldoAReceber = dados.saldo,

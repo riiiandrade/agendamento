@@ -9,16 +9,17 @@ class CalculadoraDoResumoMensal(private val mes: YearMonth) {
 
     fun calcular(reservas: Reservas): ResumoDoMes {
         val doMes = reservas.doMes(mes)
+        val diasAlugados = diasAlugados(reservas)
         return ResumoDoMes(
             totalRecebido = doMes.totalRecebido(),
             saldoAReceber = doMes.totalAReceber(),
-            diasAlugados = diasAlugados(reservas).emNumero(),
+            diasAlugados = diasAlugados.emNumero(),
             reservasSemInformacao = doMes.count { it.status() == StatusDePagamento.SEM_INFORMACAO },
         )
     }
 
     private fun diasAlugados(reservas: Reservas): QuantidadeDeDias {
-        val datasOcupadas = reservas.flatMap { it.periodo.diasOcupados() }
+        val datasOcupadas = reservas.flatMap { it.diasOcupados() }
         return QuantidadeDeDias.dasDatas(datasOcupadas.filter { YearMonth.from(it) == mes })
     }
 }

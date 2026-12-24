@@ -8,7 +8,8 @@ object NoDiaDaEntrada : AntecedenciaDoLembrete {
     private val HORARIO_PADRAO = LocalTime.of(8, 0)
 
     override fun horarioPara(entrada: LocalDateTime): LocalDateTime {
-        val padrao = entrada.toLocalDate().atTime(HORARIO_PADRAO)
+        val diaDaEntrada = entrada.toLocalDate()
+        val padrao = diaDaEntrada.atTime(HORARIO_PADRAO)
         if (entrada < padrao) return entrada
         return padrao
     }

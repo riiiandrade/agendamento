@@ -38,7 +38,8 @@ class CadastroDeClientes(
     fun reservasDoCliente(id: IdDoCliente): Flow<Reservas> = reservas.observarDoCliente(id)
 
     private suspend fun temReservas(id: IdDoCliente): Boolean {
-        val reservasDoCliente = reservas.listarTodas().doCliente(id)
+        val todasAsReservas = reservas.listarTodas()
+        val reservasDoCliente = todasAsReservas.doCliente(id)
         return !reservasDoCliente.estaVazia()
     }
 
@@ -50,12 +51,12 @@ class CadastroDeClientes(
     ): ResultadoDoCadastro {
         val montado = runCatching { montar(id, nome, telefone, cpf) }
         val cliente = montado.getOrNull()
-            ?: return ResultadoDoCadastro.DadosInvalidos(montado.exceptionOrNull()?.message.orEmpty())
+            ?: return ResultadoDoCadastro.DadosInvalidos(motivoDa(montado.exceptionOrNull()))
         return ResultadoDoCadastro.Cadastrado(clientes.salvar(cliente))
     }
 
-    private fun montar(id: IdDoCliente, nome: String, telefone: String, cpf: String?): Cliente {
-        val cpfInformado = cpf?.takeIf { it.isNotBlank() }?.let { Cpf(it) }
-        return Cliente(id, Nome(nome), Telefone(telefone), cpfInformado)
-    }
+    private fun montar(id: IdDoCliente, nome: String, telefone: String, cpf: String?): Cliente =
+        Cliente(id, Nome(nome), Telefone(telefone), Cpf.informado(cpf))
+
+    private fun motivoDa(falha: Throwable?): String = falha?.message ?: ""
 }

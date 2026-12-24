@@ -19,35 +19,37 @@ class Reservas(private val itens: List<Reserva>) : Iterable<Reserva> {
     fun buscar(id: IdDaReserva): Reserva? = itens.firstOrNull { it.id == id }
 
     fun temConflitoCom(periodo: Periodo, ignorando: IdDaReserva? = null): Boolean =
-        itens.any { it.id != ignorando && it.periodo.sobrepoe(periodo) }
+        itens.any { it.conflitaCom(periodo, ignorando) }
 
     fun doMes(mes: YearMonth): Reservas =
-        Reservas(itens.filter { YearMonth.from(it.periodo.entrada) == mes })
+        Reservas(itens.filter { it.comecaNoMes(mes) })
 
     fun doDia(data: LocalDate): Reservas =
-        Reservas(itens.filter { data in it.periodo.diasOcupados() })
+        Reservas(itens.filter { it.ocupa(data) })
 
     fun doCliente(idDoCliente: IdDoCliente): Reservas =
         Reservas(itens.filter { it.idDoCliente == idDoCliente })
 
     fun daMaisRecenteParaAMaisAntiga(): Reservas =
-        Reservas(itens.sortedByDescending { it.periodo.entrada })
+        Reservas(itens.sortedByDescending { it.entrada() })
 
     fun daMaisAntigaParaAMaisRecente(): Reservas =
-        Reservas(itens.sortedBy { it.periodo.entrada })
+        Reservas(itens.sortedBy { it.entrada() })
 
     /** Cada noite cobrada conta um dia; uso no mesmo dia também. Datas repetidas contam uma vez. */
     fun quantidadeDeDiasAlugados(): QuantidadeDeDias =
-        QuantidadeDeDias.dasDatas(itens.flatMap { it.periodo.diariasCobradas() })
+        QuantidadeDeDias.dasDatas(itens.flatMap { it.diariasCobradas() })
 
     /** Soma só as reservas com valor recebido informado. */
-    fun totalRecebido(): Valor = somar { it.paraExibicao().valorRecebido }
+    fun totalRecebido(): Valor = somar { it.valorRecebido() }
 
     /** Soma dos saldos; reserva sem informação fica de fora. */
     fun totalAReceber(): Valor = somar { it.saldo() }
 
-    private fun somar(valorDaReserva: (Reserva) -> Valor?): Valor =
-        itens.mapNotNull(valorDaReserva).fold(Valor.ZERO) { soma, valor -> soma + valor }
+    private fun somar(valorDaReserva: (Reserva) -> Valor?): Valor {
+        val valores = itens.mapNotNull(valorDaReserva)
+        return valores.fold(Valor.ZERO) { soma, valor -> soma + valor }
+    }
 
-    fun temReservaNoDia(data: LocalDate): Boolean = itens.any { data in it.periodo.diasOcupados() }
+    fun temReservaNoDia(data: LocalDate): Boolean = itens.any { it.ocupa(data) }
 }

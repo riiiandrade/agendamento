@@ -8,7 +8,10 @@ class DatasBloqueadas(private val itens: List<DataBloqueada>) {
 
     fun contem(data: LocalDate): Boolean = itens.any { it.data == data }
 
-    fun bloqueia(periodo: Periodo): Boolean = periodo.diasOcupados().any { contem(it) }
+    fun bloqueia(periodo: Periodo): Boolean {
+        val diasOcupados = periodo.diasOcupados()
+        return diasOcupados.any { contem(it) }
+    }
 
     fun paraExibicao(): List<DataBloqueada> = itens.toList()
 }

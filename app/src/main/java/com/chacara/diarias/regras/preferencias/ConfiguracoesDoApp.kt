@@ -2,7 +2,6 @@ package com.chacara.diarias.regras.preferencias
 
 import com.chacara.diarias.regras.lembretes.AntecedenciaDoLembrete
 import com.chacara.diarias.regras.preco.TabelaDePrecos
-import kotlinx.coroutines.flow.first
 
 /** Retrato de todas as configurações do app. */
 data class Configuracoes(
@@ -18,9 +17,9 @@ class ConfiguracoesDoApp(
     private val bloqueioAoAbrir: PreferenciaDeBloqueioAoAbrir,
 ) {
     suspend fun atuais() = Configuracoes(
-        antecedencia.observar().first(),
-        tabelaDePrecos.observar().first(),
-        bloqueioAoAbrir.observar().first(),
+        valorAtual(antecedencia.observar()),
+        valorAtual(tabelaDePrecos.observar()),
+        valorAtual(bloqueioAoAbrir.observar()),
     )
 
     suspend fun salvar(configuracoes: Configuracoes) {

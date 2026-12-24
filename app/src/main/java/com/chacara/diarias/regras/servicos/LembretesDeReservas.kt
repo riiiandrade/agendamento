@@ -3,13 +3,13 @@ package com.chacara.diarias.regras.servicos
 import com.chacara.diarias.regras.lembretes.AgendadorDeLembretes
 import com.chacara.diarias.regras.lembretes.LembreteDeReserva
 import com.chacara.diarias.regras.preferencias.PreferenciaDeAntecedenciaDoLembrete
+import com.chacara.diarias.regras.preferencias.valorAtual
 import com.chacara.diarias.regras.repositorios.RepositorioDeClientes
 import com.chacara.diarias.regras.reservas.IdDaReserva
 import com.chacara.diarias.regras.reservas.Reserva
 import com.chacara.diarias.regras.reservas.Reservas
 import java.time.Clock
 import java.time.LocalDateTime
-import kotlinx.coroutines.flow.first
 
 class LembretesDeReservas(
     private val clientes: RepositorioDeClientes,
@@ -24,8 +24,8 @@ class LembretesDeReservas(
         val lembrete = LembreteDeReserva(
             reserva.id,
             cliente.nome(),
-            reserva.periodo.entrada,
-            antecedencia.observar().first(),
+            reserva.entrada(),
+            valorAtual(antecedencia.observar()),
         )
         if (lembrete.jaPassou(LocalDateTime.now(relogio))) return
         agendador.agendar(lembrete.paraAgendamento())

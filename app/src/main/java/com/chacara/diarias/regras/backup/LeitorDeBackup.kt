@@ -25,12 +25,14 @@ class LeitorDeBackup {
         // A versão vem antes do formato: um arquivo de outra versão pode ter outros campos.
         if (versaoDe(json) != VERSAO_DO_BACKUP) return LeituraDoBackup.VersaoNaoSuportada
         val dados = Json.decodeFromJsonElement<DadosDoBackup>(json)
-        ConsistenciaDoBackup(dados).exigir()
+        val consistencia = ConsistenciaDoBackup(dados)
+        consistencia.exigir()
         return LeituraDoBackup.Lido(conversor.paraDominio(dados))
     }
 
     private fun versaoDe(json: JsonElement): Int {
         val versao = requireNotNull(json.jsonObject["versao"]) { "Backup sem versão." }
-        return versao.jsonPrimitive.int
+        val numeroDaVersao = versao.jsonPrimitive
+        return numeroDaVersao.int
     }
 }

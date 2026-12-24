@@ -17,22 +17,29 @@ class Cpf(texto: String) {
         "${digitos.substring(0, 3)}.${digitos.substring(3, 6)}." +
             "${digitos.substring(6, 9)}-${digitos.substring(9)}"
 
-    private companion object {
-        const val TAMANHO = 11
+    companion object {
+        private const val TAMANHO = 11
 
-        fun validar(digitos: String) {
+        /** Texto ausente ou em branco significa CPF não informado. */
+        fun informado(texto: String?): Cpf? {
+            if (texto.isNullOrBlank()) return null
+            return Cpf(texto)
+        }
+
+        private fun validar(digitos: String) {
             require(digitos.length == TAMANHO) { "O CPF deve ter 11 dígitos." }
-            require(digitos.toSet().size > 1) { "CPF inválido." }
+            val digitosDistintos = digitos.toSet()
+            require(digitosDistintos.size > 1) { "CPF inválido." }
             val primeiro = digitoVerificador(digitos.take(9), 10)
             val segundo = digitoVerificador(digitos.take(10), 11)
             require(digitos.endsWith("$primeiro$segundo")) { "CPF inválido." }
         }
 
-        fun digitoVerificador(base: String, pesoInicial: Int): Int {
-            val soma = base.mapIndexed { posicao, caractere ->
+        private fun digitoVerificador(base: String, pesoInicial: Int): Int {
+            val parcelas = base.mapIndexed { posicao, caractere ->
                 caractere.digitToInt() * (pesoInicial - posicao)
-            }.sum()
-            val resto = soma * 10 % 11
+            }
+            val resto = parcelas.sum() * 10 % 11
             return resto % 10
         }
     }

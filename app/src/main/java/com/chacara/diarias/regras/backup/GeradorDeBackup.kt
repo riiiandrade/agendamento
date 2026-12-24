@@ -21,15 +21,20 @@ class GeradorDeBackup {
     }
 
     fun gerar(conteudo: ConteudoDoBackup, geradoEm: LocalDateTime): String {
-        val dados = DadosDoBackup(
+        val dados = paraTransporte(conteudo, geradoEm)
+        return json.encodeToString(dados)
+    }
+
+    private fun paraTransporte(conteudo: ConteudoDoBackup, geradoEm: LocalDateTime) = with(conteudo) {
+        val bloqueios = datasBloqueadas.paraExibicao()
+        DadosDoBackup(
             versao = VERSAO_DO_BACKUP,
             geradoEm = formatar(geradoEm),
-            clientes = conteudo.clientes.map { paraTransporte(it) },
-            reservas = conteudo.reservas.map { paraTransporte(it) },
-            datasBloqueadas = conteudo.datasBloqueadas.paraExibicao().map { paraTransporte(it) },
-            configuracoes = conteudo.configuracoes?.let { paraTransporte(it) },
+            clientes = clientes.map { paraTransporte(it) },
+            reservas = reservas.map { paraTransporte(it) },
+            datasBloqueadas = bloqueios.map { paraTransporte(it) },
+            configuracoes = configuracoes?.let { paraTransporte(it) },
         )
-        return json.encodeToString(dados)
     }
 
     private fun paraTransporte(cliente: Cliente): ClienteDoBackup {
@@ -37,33 +42,40 @@ class GeradorDeBackup {
         return ClienteDoBackup(
             id = dados.id,
             nome = dados.nome,
-            telefone = dados.telefone.filter { it.isDigit() },
-            cpf = dados.cpf?.filter { it.isDigit() },
+            telefone = apenasDigitos(dados.telefone),
+            cpf = apenasDigitosOuNulo(dados.cpf),
         )
     }
 
-    private fun paraTransporte(reserva: Reserva): ReservaDoBackup {
-        val dados = reserva.paraExibicao()
-        return ReservaDoBackup(
-            id = dados.id,
-            clienteId = dados.idDoCliente,
-            entrada = formatar(dados.periodo.entrada),
-            saida = formatar(dados.periodo.saida),
-            valorTotalEmCentavos = dados.valorTotal.emCentavos(),
-            valorRecebidoEmCentavos = dados.valorRecebido?.emCentavos(),
-            statusDePagamento = dados.status,
+    private fun paraTransporte(reserva: Reserva): ReservaDoBackup = with(reserva.paraExibicao()) {
+        ReservaDoBackup(
+            id = id,
+            clienteId = idDoCliente,
+            entrada = formatar(periodo.entrada),
+            saida = formatar(periodo.saida),
+            valorTotalEmCentavos = valorTotal.emCentavos(),
+            valorRecebidoEmCentavos = valorRecebido?.emCentavos(),
+            statusDePagamento = status,
         )
     }
 
     private fun paraTransporte(dataBloqueada: DataBloqueada) =
-        DataBloqueadaDoBackup(dataBloqueada.data.toString(), dataBloqueada.motivo)
+        DataBloqueadaDoBackup("${dataBloqueada.data}", dataBloqueada.motivo)
 
-    private fun paraTransporte(configuracoes: Configuracoes) = ConfiguracoesDoBackup(
-        antecedenciaDoLembreteEmHoras = configuracoes.antecedencia.emHoras(),
-        bloqueioAoAbrir = configuracoes.bloqueioAoAbrir,
-        valorDiaDeSemanaEmCentavos = configuracoes.tabelaDePrecos.valorDoDiaDeSemana().emCentavos(),
-        valorFimDeSemanaEmCentavos = configuracoes.tabelaDePrecos.valorDoFimDeSemana().emCentavos(),
-    )
+    private fun paraTransporte(configuracoes: Configuracoes) = with(configuracoes) {
+        val valorDiaDeSemana = tabelaDePrecos.valorDoDiaDeSemana()
+        val valorFimDeSemana = tabelaDePrecos.valorDoFimDeSemana()
+        ConfiguracoesDoBackup(
+            antecedenciaDoLembreteEmHoras = antecedencia.emHoras(),
+            bloqueioAoAbrir = bloqueioAoAbrir,
+            valorDiaDeSemanaEmCentavos = valorDiaDeSemana.emCentavos(),
+            valorFimDeSemanaEmCentavos = valorFimDeSemana.emCentavos(),
+        )
+    }
+
+    private fun apenasDigitos(texto: String): String = texto.filter { it.isDigit() }
+
+    private fun apenasDigitosOuNulo(texto: String?): String? = texto?.let { apenasDigitos(it) }
 
     private fun formatar(momento: LocalDateTime): String = momento.format(FORMATO_ISO)
 

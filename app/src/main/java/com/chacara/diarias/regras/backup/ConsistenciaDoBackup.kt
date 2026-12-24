@@ -3,14 +3,22 @@ package com.chacara.diarias.regras.backup
 /** Confere o que só dá para ver olhando o arquivo inteiro: ids, repetições e vínculos. */
 internal class ConsistenciaDoBackup(private val dados: DadosDoBackup) {
     fun exigir() {
-        val idsDosClientes = IdentificadoresDoBackup(dados.clientes.map { it.id })
-        val idsDasReservas = IdentificadoresDoBackup(dados.reservas.map { it.id })
+        val idsDosClientes = idsDosClientes(dados.clientes)
         idsDosClientes.exigirValidos()
-        idsDasReservas.exigirValidos()
-        ItensSemRepeticao(dados.datasBloqueadas.map { it.data }).exigir()
-        exigirVinculos(idsDosClientes)
+        exigirReservas(dados.reservas, idsDosClientes)
+        exigirDatas(dados.datasBloqueadas)
     }
 
-    private fun exigirVinculos(idsDosClientes: IdentificadoresDoBackup) =
-        require(dados.reservas.all { idsDosClientes.contem(it.clienteId) }) { "Reserva sem cliente no backup." }
+    private fun idsDosClientes(clientes: List<ClienteDoBackup>) = IdentificadoresDoBackup(clientes.map { it.id })
+
+    private fun exigirReservas(reservas: List<ReservaDoBackup>, idsDosClientes: IdentificadoresDoBackup) {
+        val idsDasReservas = IdentificadoresDoBackup(reservas.map { it.id })
+        idsDasReservas.exigirValidos()
+        require(reservas.all { idsDosClientes.contem(it.clienteId) }) { "Reserva sem cliente no backup." }
+    }
+
+    private fun exigirDatas(datasBloqueadas: List<DataBloqueadaDoBackup>) {
+        val datas = ItensSemRepeticao(datasBloqueadas.map { it.data })
+        datas.exigir()
+    }
 }

@@ -22,19 +22,24 @@ import java.time.LocalDateTime
 
 /** Leva os dados do arquivo para o domínio, cujos tipos recusam valores inválidos. */
 internal class ConversorDoBackup {
-    fun paraDominio(dados: DadosDoBackup) = ConteudoDoBackup(
-        Clientes(dados.clientes.map { paraDominio(it) }),
-        Reservas(dados.reservas.map { paraDominio(it) }),
-        DatasBloqueadas(dados.datasBloqueadas.map { paraDominio(it) }),
-        dados.configuracoes?.let { paraDominio(it) },
-    )
+    fun paraDominio(dados: DadosDoBackup): ConteudoDoBackup = with(dados) {
+        ConteudoDoBackup(
+            Clientes(clientes.map { paraDominio(it) }),
+            Reservas(reservas.map { paraDominio(it) }),
+            DatasBloqueadas(datasBloqueadas.map { paraDominio(it) }),
+            configuracoes?.let { paraDominio(it) },
+        )
+    }
 
     private fun paraDominio(cliente: ClienteDoBackup) = Cliente(
         IdDoCliente(cliente.id),
         Nome(cliente.nome),
         Telefone(cliente.telefone),
-        cliente.cpf?.let { Cpf(it) },
+        cpfDe(cliente.cpf),
     )
+
+    /** Só a ausência vale como não informado; texto em branco no arquivo é inválido. */
+    private fun cpfDe(texto: String?): Cpf? = texto?.let { Cpf(it) }
 
     private fun paraDominio(reserva: ReservaDoBackup) = Reserva(
         IdDaReserva(reserva.id),
@@ -45,8 +50,10 @@ internal class ConversorDoBackup {
 
     private fun pagamentoDe(reserva: ReservaDoBackup) = Pagamento(
         Valor.deCentavos(reserva.valorTotalEmCentavos),
-        reserva.valorRecebidoEmCentavos?.let { Valor.deCentavos(it) },
+        valorDe(reserva.valorRecebidoEmCentavos),
     )
+
+    private fun valorDe(centavos: Long?): Valor? = centavos?.let { Valor.deCentavos(it) }
 
     private fun paraDominio(dataBloqueada: DataBloqueadaDoBackup) =
         DataBloqueada(LocalDate.parse(dataBloqueada.data), dataBloqueada.motivo)

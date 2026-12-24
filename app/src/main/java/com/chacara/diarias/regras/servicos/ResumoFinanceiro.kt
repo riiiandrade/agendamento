@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 class ResumoFinanceiro(private val reservas: RepositorioDeReservas) {
     fun observar(mes: YearMonth): Flow<ResumoDoMes> {
         val calculadora = CalculadoraDoResumoMensal(mes)
-        return reservas.observarTodas().map { calculadora.calcular(it) }
+        val todasAsReservas = reservas.observarTodas()
+        return todasAsReservas.map { calculadora.calcular(it) }
     }
 }

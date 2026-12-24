@@ -4,7 +4,8 @@ package com.chacara.diarias.regras.backup
 internal class IdentificadoresDoBackup(private val identificadores: List<Long>) {
     fun exigirValidos() {
         require(identificadores.all { it > 0 }) { "Identificador inválido no backup." }
-        ItensSemRepeticao(identificadores).exigir()
+        val itens = ItensSemRepeticao(identificadores)
+        itens.exigir()
     }
 
     fun contem(identificador: Long): Boolean = identificador in identificadores
