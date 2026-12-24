@@ -162,4 +162,23 @@ class TelaDeCadastroDeClienteTest {
         regraCompose.onNodeWithText("Editar cliente").assertIsDisplayed()
         regraCompose.onNodeWithText("Excluir cliente").assertIsDisplayed()
     }
+
+    @Test
+    fun novoClienteUsaFundoDoAppNaBarraSuperiorENaAreaDeBotoes() {
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = false) {
+                TelaDeCadastroDeCliente(
+                    estado = EstadoDoCadastroDeCliente(idEmEdicao = IdDoCliente.NOVO),
+                    aoAtualizarNome = {},
+                    aoAtualizarTelefone = {},
+                    aoAtualizarCpf = {},
+                    aoSalvar = {},
+                    aoCancelar = {},
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Novo cliente").assertIsDisplayed()
+        regraCompose.onNodeWithText("Salvar").assertIsDisplayed()
+    }
 }

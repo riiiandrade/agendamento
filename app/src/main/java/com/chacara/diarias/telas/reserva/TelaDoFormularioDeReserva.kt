@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -57,6 +58,8 @@ import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
+import com.chacara.diarias.telas.componentes.estiloDaBarraSuperior
+import com.chacara.diarias.telas.tema.CoresDoTema
 import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.Instant
@@ -77,15 +80,32 @@ data class AcoesDoFormularioDeReserva(
     val aoCancelar: () -> Unit,
 )
 
+data class EstiloDoFormularioDeReserva(
+    val fundoBarraSuperior: Color,
+    val conteudoBarraSuperior: Color,
+    val fundoAreaBotoes: Color,
+)
+
+fun estiloDoFormularioDeReserva(cores: CoresDoTema): EstiloDoFormularioDeReserva {
+    val topo = estiloDaBarraSuperior(cores)
+    return EstiloDoFormularioDeReserva(
+        fundoBarraSuperior = topo.fundo,
+        conteudoBarraSuperior = topo.conteudo,
+        fundoAreaBotoes = cores.fundoTela,
+    )
+}
+
 @Composable
 fun TelaDoFormularioDeReserva(
     estado: EstadoDoFormularioDeReserva,
     acoes: AcoesDoFormularioDeReserva,
     modifier: Modifier = Modifier,
 ) {
+    val cores = TemaDoApp.cores
+    val estilo = estiloDoFormularioDeReserva(cores)
     Scaffold(
         modifier = modifier.imePadding(),
-        containerColor = TemaDoApp.cores.fundoTela,
+        containerColor = cores.fundoTela,
         topBar = {
             CabecalhoDeTela(
                 titulo = tituloDoFormulario(estado.idDaReservaEmEdicao),
@@ -94,6 +114,7 @@ fun TelaDoFormularioDeReserva(
         },
         bottomBar = {
             BarraInferiorDoFormulario(
+                fundo = estilo.fundoAreaBotoes,
                 aoCancelar = acoes.aoCancelar,
                 aoSalvar = acoes.aoSalvar,
             )
@@ -105,8 +126,8 @@ fun TelaDoFormularioDeReserva(
                 .padding(preenchimentoInterno)
                 .consumeWindowInsets(preenchimentoInterno)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(Espacamento.medio),
+            verticalArrangement = Arrangement.spacedBy(Espacamento.medio),
         ) {
             SecaoDeCliente(estado = estado, acoes = acoes)
             SecaoDePeriodo(
@@ -563,47 +584,45 @@ private fun IndicadorDeCalculoAutomatico(
 
 @Composable
 private fun BarraInferiorDoFormulario(
+    fundo: Color,
     aoCancelar: () -> Unit,
     aoSalvar: () -> Unit,
 ) {
     val cores = TemaDoApp.cores
     val formas = TemaDoApp.formas
     Surface(
-        color = cores.superficieCartao,
+        color = fundo,
         shadowElevation = 0.dp,
     ) {
-        Column {
-            HorizontalDivider(color = cores.bordaSuave)
-            Row(
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Espacamento.medio, vertical = Espacamento.pequeno),
+            horizontalArrangement = Arrangement.spacedBy(Espacamento.pequeno),
+        ) {
+            OutlinedButton(
+                onClick = aoCancelar,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Espacamento.medio, vertical = Espacamento.pequeno),
-                horizontalArrangement = Arrangement.spacedBy(Espacamento.pequeno),
+                    .weight(1f)
+                    .defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
+                shape = formas.padrao,
+                border = BorderStroke(1.dp, cores.bordaSuave),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.textoPrincipal),
             ) {
-                OutlinedButton(
-                    onClick = aoCancelar,
-                    modifier = Modifier
-                        .weight(1f)
-                        .defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
-                    shape = formas.padrao,
-                    border = BorderStroke(1.dp, cores.bordaSuave),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.textoPrincipal),
-                ) {
-                    Text(text = "Cancelar")
-                }
-                Button(
-                    onClick = aoSalvar,
-                    modifier = Modifier
-                        .weight(1f)
-                        .defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
-                    shape = formas.padrao,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = cores.primaria,
-                        contentColor = cores.sobrePrimaria,
-                    ),
-                ) {
-                    Text(text = "Salvar reserva")
-                }
+                Text(text = "Cancelar")
+            }
+            Button(
+                onClick = aoSalvar,
+                modifier = Modifier
+                    .weight(1f)
+                    .defaultMinSize(minHeight = Espacamento.alturaMinimaToque),
+                shape = formas.padrao,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = cores.primaria,
+                    contentColor = cores.sobrePrimaria,
+                ),
+            ) {
+                Text(text = "Salvar reserva")
             }
         }
     }

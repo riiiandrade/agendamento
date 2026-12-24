@@ -136,14 +136,14 @@ private fun CartaoDeDadosDoCliente(
             aoAlterar = aoAtualizarNome,
             tipoDeTeclado = KeyboardType.Text,
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Espacamento.medio))
         CampoDoFormulario(
             rotulo = "Telefone",
             valor = estado.telefone,
             aoAlterar = aoAtualizarTelefone,
             tipoDeTeclado = KeyboardType.Phone,
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Espacamento.medio))
         CampoDoFormulario(
             rotulo = "CPF (opcional)",
             valor = estado.cpf,
@@ -167,7 +167,7 @@ private fun CampoDoFormulario(
         label = { Text(text = rotulo) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = tipoDeTeclado),
-        shape = TemaDoApp.formas.media,
+        shape = TemaDoApp.formas.padrao,
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = cores.textoPrincipal,
             unfocusedTextColor = cores.textoPrincipal,
@@ -237,7 +237,7 @@ private fun DialogoDeConfirmacaoDeExclusao(
         confirmButton = {
             Button(
                 onClick = aoConfirmar,
-                shape = TemaDoApp.formas.media,
+                shape = TemaDoApp.formas.padrao,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = cores.erroTexto,
                     contentColor = cores.sobrePrimaria,

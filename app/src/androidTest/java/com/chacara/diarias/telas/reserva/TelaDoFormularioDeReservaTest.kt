@@ -14,8 +14,11 @@ import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.reserva.EstadoDoFormularioDeReserva
 import com.chacara.diarias.regras.clientes.DadosDoCliente
 import com.chacara.diarias.telas.tema.AgendamentoTheme
+import com.chacara.diarias.telas.tema.PaletaClara
+import com.chacara.diarias.telas.tema.PaletaEscura
 import java.time.LocalDate
 import java.time.LocalTime
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -162,5 +165,41 @@ class TelaDoFormularioDeReservaTest {
             .performTextReplacement("500,00")
 
         assertTrue(valorTotalAtualizado == "500,00")
+    }
+
+    @Test
+    fun barraSuperiorEAreaDeBotoesUsamFundoDoAppNosTemasClaroEEscuro() {
+        val estiloClaro = estiloDoFormularioDeReserva(PaletaClara)
+        assertEquals(PaletaClara.fundoTela, estiloClaro.fundoBarraSuperior)
+        assertEquals(PaletaClara.fundoTela, estiloClaro.fundoAreaBotoes)
+        assertEquals(PaletaClara.textoPrincipal, estiloClaro.conteudoBarraSuperior)
+
+        val estiloEscuro = estiloDoFormularioDeReserva(PaletaEscura)
+        assertEquals(PaletaEscura.fundoTela, estiloEscuro.fundoBarraSuperior)
+        assertEquals(PaletaEscura.fundoTela, estiloEscuro.fundoAreaBotoes)
+        assertEquals(PaletaEscura.textoPrincipal, estiloEscuro.conteudoBarraSuperior)
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = false) {
+                TelaDoFormularioDeReserva(
+                    estado = EstadoDoFormularioDeReserva(),
+                    acoes = AcoesDoFormularioDeReserva(
+                        aoAtualizarBuscaDeCliente = {},
+                        aoSelecionarCliente = {},
+                        aoCadastrarNovoCliente = {},
+                        aoAtualizarEntrada = { _, _ -> },
+                        aoAtualizarSaida = { _, _ -> },
+                        aoAtualizarValorTotal = {},
+                        aoRestaurarCalculoAutomatico = {},
+                        aoAtualizarValorRecebido = {},
+                        aoSalvar = {},
+                        aoCancelar = {},
+                    ),
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Nova reserva").assertIsDisplayed()
+        regraCompose.onNodeWithText("Salvar reserva").assertIsDisplayed()
     }
 }
