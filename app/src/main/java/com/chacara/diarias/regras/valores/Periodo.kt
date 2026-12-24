@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter
  * Período de [entrada] a [saida]. Para conflito, os extremos contam: um período que começa
  * exatamente quando outro termina sobrepõe (fechado [entrada, saida]).
  */
-data class Periodo(val entrada: LocalDateTime, val saida: LocalDateTime) {
+data class Periodo(val entrada: LocalDateTime, val saida: LocalDateTime) { // EXC-028
 
     init {
         require(saida.isAfter(entrada)) { "A saída deve ser depois da entrada." }

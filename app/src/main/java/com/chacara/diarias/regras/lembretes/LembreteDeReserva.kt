@@ -5,7 +5,7 @@ import com.chacara.diarias.regras.reservas.IdDaReserva
 import java.time.LocalDateTime
 
 /** Dados prontos para o agendador do aparelho. */
-data class DadosDoLembrete(
+data class DadosDoLembrete( // EXC-017
     val idDaReserva: Long,
     val horario: LocalDateTime,
     val texto: String,

@@ -9,7 +9,7 @@ import com.chacara.diarias.regras.valores.Valor
 import java.time.LocalDateTime
 
 /** Reservas que começam no mês, da entrada mais antiga para a mais recente. */
-data class DadosDoRelatorioMensal(
+data class DadosDoRelatorioMensal( // EXC-019
     val reservas: List<ReservaDoRelatorio>,
     val totalRecebido: Valor,
     val totalAReceber: Valor,
@@ -30,7 +30,7 @@ data class DadosDoRelatorioMensal(
 }
 
 /** [valorRecebido] e [saldoAReceber] são nulos quando [status] é SEM_INFORMACAO. */
-data class ReservaDoRelatorio(
+data class ReservaDoRelatorio( // EXC-020
     val cliente: DadosDoCliente,
     val entrada: LocalDateTime,
     val saida: LocalDateTime,

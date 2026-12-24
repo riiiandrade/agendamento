@@ -6,7 +6,7 @@ import com.chacara.diarias.regras.preferencias.Configuracoes
 import com.chacara.diarias.regras.reservas.Reservas
 
 /** Tudo o que o backup guarda, já em objetos do domínio. */
-class ConteudoDoBackup(
+class ConteudoDoBackup( // EXC-001
     val clientes: Clientes,
     val reservas: Reservas,
     val datasBloqueadas: DatasBloqueadas,

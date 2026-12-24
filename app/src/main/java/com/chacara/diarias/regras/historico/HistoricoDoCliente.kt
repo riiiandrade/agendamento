@@ -7,7 +7,7 @@ import com.chacara.diarias.regras.valores.Valor
 import java.time.LocalDateTime
 
 /** Reservas de um cliente, da entrada mais recente para a mais antiga. */
-data class HistoricoDoCliente(
+data class HistoricoDoCliente( // EXC-014
     val reservas: List<ReservaDoHistorico>,
     val totalPago: Valor,
     val totalEmAberto: Valor,
@@ -25,7 +25,7 @@ data class HistoricoDoCliente(
 }
 
 /** [valorRecebido] e [saldoAReceber] são nulos quando [status] é SEM_INFORMACAO. */
-data class ReservaDoHistorico(
+data class ReservaDoHistorico( // EXC-015
     val entrada: LocalDateTime,
     val saida: LocalDateTime,
     val valorTotal: Valor,

@@ -4,7 +4,7 @@ import com.chacara.diarias.regras.lembretes.AntecedenciaDoLembrete
 import com.chacara.diarias.regras.preco.TabelaDePrecos
 
 /** Retrato de todas as configurações do app. */
-data class Configuracoes(
+data class Configuracoes( // EXC-018
     val antecedencia: AntecedenciaDoLembrete,
     val tabelaDePrecos: TabelaDePrecos,
     val bloqueioAoAbrir: Boolean,

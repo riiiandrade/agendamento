@@ -10,14 +10,14 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 
 @JvmInline
-value class IdDaReserva(val valor: Long) {
+value class IdDaReserva(val valor: Long) { // EXC-022
     companion object {
         val NOVA = IdDaReserva(0)
     }
 }
 
 /** Dados de leitura para telas e persistência. */
-data class DadosDaReserva(
+data class DadosDaReserva( // EXC-023
     val id: Long,
     val idDoCliente: Long,
     val periodo: Periodo,
@@ -27,18 +27,18 @@ data class DadosDaReserva(
     val saldo: Valor?,
 )
 
-class Reserva private constructor(
+class Reserva private constructor( // EXC-024
     private val identificacao: IdentificacaoDaReserva,
     private val contrato: ContratoDaReserva,
 ) {
     constructor(id: IdDaReserva, idDoCliente: IdDoCliente, periodo: Periodo, pagamento: Pagamento) :
         this(IdentificacaoDaReserva(id, idDoCliente), ContratoDaReserva(periodo, pagamento))
 
-    val id: IdDaReserva get() = identificacao.idDaReserva()
+    val id: IdDaReserva get() = identificacao.idDaReserva() // EXC-024
 
-    val idDoCliente: IdDoCliente get() = identificacao.idDoCliente()
+    val idDoCliente: IdDoCliente get() = identificacao.idDoCliente() // EXC-024
 
-    val periodo: Periodo get() = contrato.periodo()
+    val periodo: Periodo get() = contrato.periodo() // EXC-024
 
     fun comId(novoId: IdDaReserva): Reserva = Reserva(identificacao.comId(novoId), contrato)
 

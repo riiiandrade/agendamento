@@ -23,3 +23,10 @@ As telas são orquestradas pelo Gemini Neon e construídas pelo Gemini Helium, s
 - Só após ele confirmar que a funcionalidade está funcionando e que passou por todos os testes.
 - O commit leva o nome da funcionalidade, no formato `feat: <nome da funcionalidade>`.
 - Detalhes na skill `commit-por-funcionalidade`, em SKILLS.md.
+
+## Exceções de calistenia
+- Uma exceção só existe quando a regra não pode ser cumprida sem quebrar o Room, o Compose, o Android ou um teste existente.
+- Exceção fora do domínio pode ser aprovada pelo agente aprovador (Opus), com registro em EXCECOES_CALISTENIA.md.
+- Exceção no domínio (dominio/, que neste projeto é a pasta `regras/`) precisa da confirmação do usuário. Sem ela, fica "pendente" e o código não muda.
+- Ninguém cria exceção para evitar uma correção fácil.
+- Cada trecho que quebra uma regra aprovada leva o comentário `// EXC-nnn`. O modelo está em MODELO_EXCECAO.md.

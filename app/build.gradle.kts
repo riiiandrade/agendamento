@@ -41,6 +41,12 @@ android {
     }
 }
 
+// Os testes de qualidade leem o código e o registro: sem isto, o Gradle não os repetiria quando só eles mudam.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("EXCECOES_CALISTENIA.md")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

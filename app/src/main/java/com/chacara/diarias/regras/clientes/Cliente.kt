@@ -1,21 +1,21 @@
 package com.chacara.diarias.regras.clientes
 
 @JvmInline
-value class IdDoCliente(val valor: Long) {
+value class IdDoCliente(val valor: Long) { // EXC-009
     companion object {
         val NOVO = IdDoCliente(0)
     }
 }
 
 /** Dados de leitura para telas e persistência. Telefone e CPF vêm formatados e podem ser relidos. */
-data class DadosDoCliente(
+data class DadosDoCliente( // EXC-010
     val id: Long,
     val nome: String,
     val telefone: String,
     val cpf: String?,
 )
 
-class Cliente private constructor(
+class Cliente private constructor( // EXC-011
     val id: IdDoCliente,
     private val cadastro: CadastroDoCliente,
 ) {

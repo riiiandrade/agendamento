@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** Classes somente de transporte do arquivo de backup. */
 @Serializable
-internal data class DadosDoBackup(
+internal data class DadosDoBackup( // EXC-002
     val versao: Int,
     val geradoEm: String,
     val clientes: List<ClienteDoBackup>,
@@ -16,7 +16,7 @@ internal data class DadosDoBackup(
 )
 
 @Serializable
-internal data class ClienteDoBackup(
+internal data class ClienteDoBackup( // EXC-003
     val id: Long,
     val nome: String,
     val telefone: String,
@@ -24,7 +24,7 @@ internal data class ClienteDoBackup(
 )
 
 @Serializable
-internal data class ReservaDoBackup(
+internal data class ReservaDoBackup( // EXC-004
     val id: Long,
     val clienteId: Long,
     val entrada: String,
@@ -36,13 +36,13 @@ internal data class ReservaDoBackup(
 )
 
 @Serializable
-internal data class DataBloqueadaDoBackup(
+internal data class DataBloqueadaDoBackup( // EXC-005
     val data: String,
     val motivo: String?,
 )
 
 @Serializable
-internal data class ConfiguracoesDoBackup(
+internal data class ConfiguracoesDoBackup( // EXC-006
     val antecedenciaDoLembreteEmHoras: Int,
     val bloqueioAoAbrir: Boolean,
     val valorDiaDeSemanaEmCentavos: Long,
