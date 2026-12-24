@@ -27,18 +27,20 @@ data class DadosDaReserva(
     val saldo: Valor?,
 )
 
-class Reserva(
-    val id: IdDaReserva,
-    val idDoCliente: IdDoCliente,
-    val periodo: Periodo,
-    private val pagamento: Pagamento,
+class Reserva private constructor(
+    private val identificacao: IdentificacaoDaReserva,
+    private val contrato: ContratoDaReserva,
 ) {
-    companion object {
-        fun nova(idDoCliente: IdDoCliente, periodo: Periodo, total: Valor, recebido: Valor?): Reserva =
-            Reserva(IdDaReserva.NOVA, idDoCliente, periodo, Pagamento(total, recebido))
-    }
+    constructor(id: IdDaReserva, idDoCliente: IdDoCliente, periodo: Periodo, pagamento: Pagamento) :
+        this(IdentificacaoDaReserva(id, idDoCliente), ContratoDaReserva(periodo, pagamento))
 
-    fun comId(novoId: IdDaReserva): Reserva = Reserva(novoId, idDoCliente, periodo, pagamento)
+    val id: IdDaReserva get() = identificacao.idDaReserva()
+
+    val idDoCliente: IdDoCliente get() = identificacao.idDoCliente()
+
+    val periodo: Periodo get() = contrato.periodo()
+
+    fun comId(novoId: IdDaReserva): Reserva = Reserva(identificacao.comId(novoId), contrato)
 
     fun entrada(): LocalDateTime = periodo.entrada
 
@@ -56,34 +58,26 @@ class Reserva(
         return periodo.sobrepoe(outroPeriodo)
     }
 
-    fun status(): StatusDePagamento = pagamento.status()
+    fun status(): StatusDePagamento = contrato.status()
 
-    fun valorRecebido(): Valor? = pagamento.valorRecebido()
+    fun valorRecebido(): Valor? = contrato.valorRecebido()
 
-    fun saldo(): Valor? = pagamento.saldo()
+    fun saldo(): Valor? = contrato.saldo()
 
-    fun registrarPagamento(valor: Valor): Reserva =
-        Reserva(id, idDoCliente, periodo, pagamento.registrar(valor))
+    fun registrarPagamento(valor: Valor): Reserva = Reserva(identificacao, contrato.comPagamentoDe(valor))
 
     fun comPeriodoEValores(novoPeriodo: Periodo, total: Valor, recebido: Valor?): Reserva =
-        Reserva(id, idDoCliente, novoPeriodo, Pagamento(total, recebido))
+        Reserva(identificacao, ContratoDaReserva(novoPeriodo, Pagamento(total, recebido)))
 
-    fun paraExibicao(): DadosDaReserva = DadosDaReserva(
-        id = id.valor,
-        idDoCliente = idDoCliente.valor,
-        periodo = periodo,
-        valorTotal = pagamento.valorTotal(),
-        valorRecebido = pagamento.valorRecebido(),
-        status = pagamento.status(),
-        saldo = pagamento.saldo(),
-    )
+    fun paraExibicao(): DadosDaReserva = contrato.paraExibicao(identificacao)
 
     override fun equals(other: Any?): Boolean =
-        other is Reserva &&
-            other.id == id &&
-            other.idDoCliente == idDoCliente &&
-            other.periodo == periodo &&
-            other.pagamento == pagamento
+        other is Reserva && other.identificacao == identificacao && other.contrato == contrato
 
-    override fun hashCode(): Int = id.hashCode()
+    override fun hashCode(): Int = identificacao.hashCode()
+
+    companion object {
+        fun nova(idDoCliente: IdDoCliente, periodo: Periodo, total: Valor, recebido: Valor?): Reserva =
+            Reserva(IdDaReserva.NOVA, idDoCliente, periodo, Pagamento(total, recebido))
+    }
 }

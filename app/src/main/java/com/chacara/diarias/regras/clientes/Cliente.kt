@@ -15,20 +15,16 @@ data class DadosDoCliente(
     val cpf: String?,
 )
 
-class Cliente(
+class Cliente private constructor(
     val id: IdDoCliente,
-    private val nome: Nome,
-    private val telefone: Telefone,
-    private val cpf: Cpf?,
+    private val cadastro: CadastroDoCliente,
 ) {
-    fun comId(novoId: IdDoCliente): Cliente = Cliente(novoId, nome, telefone, cpf)
+    constructor(id: IdDoCliente, nome: Nome, telefone: Telefone, cpf: Cpf?) :
+        this(id, CadastroDoCliente(nome, DocumentoEContato(telefone, cpf)))
 
-    fun nome(): Nome = nome
+    fun comId(novoId: IdDoCliente): Cliente = Cliente(novoId, cadastro)
 
-    fun paraExibicao(): DadosDoCliente = DadosDoCliente(
-        id = id.valor,
-        nome = nome.emTexto(),
-        telefone = telefone.formatado(),
-        cpf = cpf?.formatado(),
-    )
+    fun nome(): Nome = cadastro.nome()
+
+    fun paraExibicao(): DadosDoCliente = cadastro.paraExibicao(id)
 }

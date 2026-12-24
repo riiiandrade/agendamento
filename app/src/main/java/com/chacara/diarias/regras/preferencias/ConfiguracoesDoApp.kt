@@ -12,19 +12,35 @@ data class Configuracoes(
 
 /** Lê e grava todas as preferências de uma vez. */
 class ConfiguracoesDoApp(
-    private val antecedencia: PreferenciaDeAntecedenciaDoLembrete,
-    private val tabelaDePrecos: PreferenciaDeTabelaDePrecos,
+    antecedencia: PreferenciaDeAntecedenciaDoLembrete,
+    tabelaDePrecos: PreferenciaDeTabelaDePrecos,
     private val bloqueioAoAbrir: PreferenciaDeBloqueioAoAbrir,
 ) {
+    private val preferenciasDeReserva = PreferenciasDeReserva(antecedencia, tabelaDePrecos)
+
     suspend fun atuais() = Configuracoes(
-        valorAtual(antecedencia.observar()),
-        valorAtual(tabelaDePrecos.observar()),
+        preferenciasDeReserva.antecedenciaAtual(),
+        preferenciasDeReserva.tabelaDePrecosAtual(),
         valorAtual(bloqueioAoAbrir.observar()),
     )
 
     suspend fun salvar(configuracoes: Configuracoes) {
+        preferenciasDeReserva.salvar(configuracoes)
+        bloqueioAoAbrir.salvar(configuracoes.bloqueioAoAbrir)
+    }
+}
+
+/** Preferências que afetam as reservas: o preço e o lembrete. */
+internal class PreferenciasDeReserva(
+    private val antecedencia: PreferenciaDeAntecedenciaDoLembrete,
+    private val tabelaDePrecos: PreferenciaDeTabelaDePrecos,
+) {
+    suspend fun antecedenciaAtual(): AntecedenciaDoLembrete = valorAtual(antecedencia.observar())
+
+    suspend fun tabelaDePrecosAtual(): TabelaDePrecos = valorAtual(tabelaDePrecos.observar())
+
+    suspend fun salvar(configuracoes: Configuracoes) {
         antecedencia.salvar(configuracoes.antecedencia)
         tabelaDePrecos.salvar(configuracoes.tabelaDePrecos)
-        bloqueioAoAbrir.salvar(configuracoes.bloqueioAoAbrir)
     }
 }

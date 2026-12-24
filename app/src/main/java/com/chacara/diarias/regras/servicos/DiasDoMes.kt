@@ -7,14 +7,12 @@ import java.time.YearMonth
 
 class DiasDoMes(
     private val mes: YearMonth,
-    private val reservas: Reservas,
-    private val datasBloqueadas: DatasBloqueadas,
+    reservas: Reservas,
+    datasBloqueadas: DatasBloqueadas,
 ) {
-    fun situacaoDe(data: LocalDate): SituacaoDoDia {
-        if (reservas.temReservaNoDia(data)) return SituacaoDoDia.RESERVADO
-        if (datasBloqueadas.contem(data)) return SituacaoDoDia.BLOQUEADO
-        return SituacaoDoDia.LIVRE
-    }
+    private val ocupacao = OcupacaoDosDias(reservas, datasBloqueadas)
+
+    fun situacaoDe(data: LocalDate): SituacaoDoDia = ocupacao.situacaoDe(data)
 
     fun paraExibicao(): Map<LocalDate, SituacaoDoDia> =
         (1..mes.lengthOfMonth())
