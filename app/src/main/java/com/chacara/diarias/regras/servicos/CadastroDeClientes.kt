@@ -43,12 +43,7 @@ class CadastroDeClientes(
         return !reservasDoCliente.estaVazia()
     }
 
-    private suspend fun gravar(
-        id: IdDoCliente,
-        nome: String,
-        telefone: String,
-        cpf: String?,
-    ): ResultadoDoCadastro {
+    private suspend fun gravar(id: IdDoCliente, nome: String, telefone: String, cpf: String?): ResultadoDoCadastro {
         val montado = runCatching { montar(id, nome, telefone, cpf) }
         val cliente = montado.getOrNull()
             ?: return ResultadoDoCadastro.DadosInvalidos(motivoDa(montado.exceptionOrNull()))

@@ -34,16 +34,14 @@ data class ReservaDoHistorico(
     val status: StatusDePagamento,
 ) {
     companion object {
-        fun de(reserva: Reserva): ReservaDoHistorico {
-            val dados = reserva.paraExibicao()
-            val periodo = dados.periodo
-            return ReservaDoHistorico(
+        fun de(reserva: Reserva): ReservaDoHistorico = with(reserva.paraExibicao()) {
+            ReservaDoHistorico(
                 entrada = periodo.entrada,
                 saida = periodo.saida,
-                valorTotal = dados.valorTotal,
-                valorRecebido = dados.valorRecebido,
-                saldoAReceber = dados.saldo,
-                status = dados.status,
+                valorTotal = valorTotal,
+                valorRecebido = valorRecebido,
+                saldoAReceber = saldo,
+                status = status,
             )
         }
     }

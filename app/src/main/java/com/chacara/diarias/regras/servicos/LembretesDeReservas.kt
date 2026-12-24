@@ -20,15 +20,19 @@ class LembretesDeReservas(
     /** Agenda (ou reagenda) o lembrete da reserva; não agenda se o horário já passou. */
     suspend fun atualizar(reserva: Reserva) {
         agendador.cancelar(reserva.id)
-        val cliente = clientes.buscarPorId(reserva.idDoCliente) ?: return
-        val lembrete = LembreteDeReserva(
+        val lembrete = lembreteDa(reserva) ?: return
+        if (lembrete.jaPassou(LocalDateTime.now(relogio))) return
+        agendador.agendar(lembrete.paraAgendamento())
+    }
+
+    private suspend fun lembreteDa(reserva: Reserva): LembreteDeReserva? {
+        val cliente = clientes.buscarPorId(reserva.idDoCliente) ?: return null
+        return LembreteDeReserva(
             reserva.id,
             cliente.nome(),
             reserva.entrada(),
             valorAtual(antecedencia.observar()),
         )
-        if (lembrete.jaPassou(LocalDateTime.now(relogio))) return
-        agendador.agendar(lembrete.paraAgendamento())
     }
 
     suspend fun cancelar(id: IdDaReserva) = agendador.cancelar(id)

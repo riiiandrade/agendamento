@@ -40,19 +40,21 @@ data class ReservaDoRelatorio(
     val status: StatusDePagamento,
 ) {
     companion object {
-        fun de(reserva: Reserva, clientes: Clientes): ReservaDoRelatorio {
-            val dados = reserva.paraExibicao()
-            val periodo = dados.periodo
-            val cliente = checkNotNull(clientes.buscar(reserva.idDoCliente)) { "Reserva sem cliente." }
-            return ReservaDoRelatorio(
-                cliente = cliente.paraExibicao(),
+        fun de(reserva: Reserva, clientes: Clientes): ReservaDoRelatorio = with(reserva.paraExibicao()) {
+            ReservaDoRelatorio(
+                cliente = donoDa(reserva, clientes),
                 entrada = periodo.entrada,
                 saida = periodo.saida,
-                valorTotal = dados.valorTotal,
-                valorRecebido = dados.valorRecebido,
-                saldoAReceber = dados.saldo,
-                status = dados.status,
+                valorTotal = valorTotal,
+                valorRecebido = valorRecebido,
+                saldoAReceber = saldo,
+                status = status,
             )
+        }
+
+        private fun donoDa(reserva: Reserva, clientes: Clientes): DadosDoCliente {
+            val cliente = checkNotNull(clientes.buscar(reserva.idDoCliente)) { "Reserva sem cliente." }
+            return cliente.paraExibicao()
         }
     }
 }
