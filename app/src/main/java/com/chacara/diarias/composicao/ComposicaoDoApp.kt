@@ -20,6 +20,7 @@ import com.chacara.diarias.regras.servicos.BloqueioDeDatas
 import com.chacara.diarias.regras.servicos.CadastroDeClientes
 import com.chacara.diarias.regras.servicos.CalendarioDoMes
 import com.chacara.diarias.regras.servicos.LembretesDeReservas
+import com.chacara.diarias.regras.servicos.MensagemPadraoDoWhatsApp
 import com.chacara.diarias.regras.servicos.ResumoFinanceiro
 import com.chacara.diarias.regras.servicos.SugestaoDePreco
 import java.time.Clock
@@ -75,6 +76,8 @@ class ComposicaoDoApp(
     val calendarioDoMes by lazy { CalendarioDoMes(repositorioDeReservas, repositorioDeDatasBloqueadas) }
 
     val resumoFinanceiro by lazy { ResumoFinanceiro(repositorioDeReservas) }
+
+    val mensagemPadraoDoWhatsApp by lazy { MensagemPadraoDoWhatsApp(dados.preferenciaDeMensagemPadraoDoWhatsApp) }
 
     val exportadorDeBackup by lazy {
         ExportadorDeBackup(

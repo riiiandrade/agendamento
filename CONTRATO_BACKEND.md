@@ -39,6 +39,11 @@ val composicao = (application as AplicacaoDiarias).composicao   // com.chacara.d
 **`resumoFinanceiro: ResumoFinanceiro`**
 - `observar(mes: YearMonth): Flow<ResumoDoMes>` com `totalRecebido: Valor`, `saldoAReceber: Valor`, `diasAlugados: Int`, `reservasSemInformacao: Int` (mostre o aviso quando > 0).
 
+**`mensagemPadraoDoWhatsApp: MensagemPadraoDoWhatsApp`**
+- `suspend lerMensagemPadraoDoWhatsApp(): String` (sem nada salvo, devolve o texto padrão)
+- `suspend salvarMensagemPadraoDoWhatsApp(texto: String): ResultadoDaMensagemPadrao` (selado): `MensagemSalva`, `TextoVazio` (vazio ou só espaços; o texto anterior foi mantido)
+- `preencherMensagemPadraoDoWhatsApp(reserva: Reserva, cliente: Cliente, texto: String): String` (não é `suspend`; `cliente` é o dono da reserva). Troca `{nome}`, `{entrada}` e `{saida}`; datas em `dd/MM/yyyy HH:mm`. Qualquer outro marcador fica como está.
+
 ## Dados para exibição
 - `Cliente.paraExibicao(): DadosDoCliente(id, nome, telefone, cpf?)` (telefone e CPF já formatados). `Clientes` e `Reservas` são iteráveis (`for`/`map`), com `quantidade()`, `buscar(id)`.
 - `Reserva.paraExibicao(): DadosDaReserva(id, idDoCliente, periodo, valorTotal, valorRecebido?, status, saldo?)`. `status`: `StatusDePagamento.SEM_INFORMACAO`, `PAGO`, `PENDENTE`. `saldo` é nulo quando sem informação.

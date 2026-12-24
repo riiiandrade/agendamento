@@ -74,6 +74,10 @@ Back-end apenas: regras de negócio, dados (Room), lembretes, backup e acesso. A
 ## Preferências
 - Interface em `regras`, implementação com SharedPreferences em `dados`: valor do dia de semana, valor do fim de semana, antecedência do lembrete, bloqueio ao abrir. Interfaces pequenas por assunto.
 
+## Mensagem padrão do WhatsApp
+- O texto fica com as demais configurações, em SharedPreferences: não há tabela de configurações no banco, então não houve mudança de schema.
+- O texto ainda não entra no arquivo de backup: importar um backup mantém o texto atual.
+
 ## Dados (Room)
 - Tabelas conforme EXECUCAO_AGENTES.md seção 5: `clientes`, `reservas` (FK para clientes, `onDelete = RESTRICT`), `datas_bloqueadas` (data única).
 - Datas: `dataHoraEntrada`/`dataHoraSaida` como `Long` epoch em milissegundos no fuso do aparelho; `data` bloqueada como `Long` epoch-day. Valores em centavos (`Long`, recebido nulo).
