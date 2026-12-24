@@ -1,9 +1,14 @@
 package com.chacara.diarias.telas.componentes
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.calendario.EstadoDoCalendario
 import com.chacara.diarias.estado.clientes.EstadoDaListaDeClientes
 import com.chacara.diarias.estado.clientes.EstadoDoCadastroDeCliente
@@ -23,6 +28,7 @@ import com.chacara.diarias.telas.tema.PaletaClara
 import com.chacara.diarias.telas.tema.PaletaEscura
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -153,5 +159,59 @@ class BarraSuperiorDeTelaTest {
             }
         }
         regraCompose.onNodeWithContentDescription("Logo do app").assertIsDisplayed()
+    }
+
+    @Test
+    fun logoNoCalendarioFicaNaMesmaPosicaoDasOutrasAbasESetasFicamJuntoAoMes() {
+        var exibirCalendario by mutableStateOf(false)
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                if (exibirCalendario) {
+                    TelaDoCalendario(
+                        estado = EstadoDoCalendario(mesAtual = YearMonth.of(2027, 1)),
+                        aoVoltarMes = {},
+                        aoAvancarMes = {},
+                        aoSelecionarDia = {},
+                        aoNovaReserva = {},
+                        aoBloquearDatas = {},
+                    )
+                } else {
+                    TelaDeListaDeClientes(
+                        estado = EstadoDaListaDeClientes(),
+                        aoAtualizarBusca = {},
+                        aoSelecionarCliente = {},
+                        aoNovoCliente = {},
+                    )
+                }
+            }
+        }
+
+        val logoEmClientes = regraCompose
+            .onNodeWithContentDescription("Logo do app")
+            .getUnclippedBoundsInRoot()
+
+        regraCompose.runOnIdle { exibirCalendario = true }
+
+        val logoNoCalendario = regraCompose
+            .onNodeWithContentDescription("Logo do app")
+            .getUnclippedBoundsInRoot()
+        assertEquals(logoEmClientes.left, logoNoCalendario.left)
+        assertEquals(logoEmClientes.top, logoNoCalendario.top)
+
+        val setaAnterior = regraCompose
+            .onNodeWithContentDescription("Mês anterior")
+            .getUnclippedBoundsInRoot()
+        val tituloMes = regraCompose
+            .onNodeWithText("Janeiro 2027")
+            .getUnclippedBoundsInRoot()
+        val setaProxima = regraCompose
+            .onNodeWithContentDescription("Próximo mês")
+            .getUnclippedBoundsInRoot()
+
+        assertTrue(setaAnterior.right <= tituloMes.left)
+        assertTrue(tituloMes.right <= setaProxima.left)
+        assertTrue((tituloMes.left - setaAnterior.right) <= 16.dp)
+        assertTrue((setaProxima.left - tituloMes.right) <= 16.dp)
     }
 }

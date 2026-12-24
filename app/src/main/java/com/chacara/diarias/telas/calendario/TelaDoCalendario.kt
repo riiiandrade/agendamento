@@ -18,6 +18,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -25,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,8 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.calendario.EstadoDoCalendario
 import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.componentes.CartaoPadrao
+import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
 import com.chacara.diarias.telas.componentes.LogoDoApp
-import com.chacara.diarias.telas.componentes.SeletorDeMes
 import com.chacara.diarias.telas.componentes.estiloDaBarraSuperior
 import com.chacara.diarias.telas.tema.CoresDoTema
 import com.chacara.diarias.telas.tema.Espacamento
@@ -62,6 +65,14 @@ fun TelaDoCalendario(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = cores.fundoTela,
+        topBar = {
+            CabecalhoDoCalendario(
+                mesAtual = estado.mesAtual,
+                aoVoltarMes = aoVoltarMes,
+                aoAvancarMes = aoAvancarMes,
+                aoBloquearDatas = aoBloquearDatas,
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = aoNovaReserva,
@@ -95,12 +106,6 @@ fun TelaDoCalendario(
                 .padding(espacamentoInterno)
                 .verticalScroll(rememberScrollState()),
         ) {
-            CabecalhoDoCalendario(
-                mesAtual = estado.mesAtual,
-                aoVoltarMes = aoVoltarMes,
-                aoAvancarMes = aoAvancarMes,
-                aoBloquearDatas = aoBloquearDatas,
-            )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -123,6 +128,7 @@ fun TelaDoCalendario(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CabecalhoDoCalendario(
     mesAtual: YearMonth,
@@ -131,28 +137,51 @@ private fun CabecalhoDoCalendario(
     aoBloquearDatas: () -> Unit,
 ) {
     val estilo = estiloDaBarraSuperior(TemaDoApp.cores)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(estilo.fundo)
-            .padding(horizontal = Espacamento.pequeno, vertical = Espacamento.pequeno),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LogoDoApp(modifier = Modifier.padding(start = Espacamento.pequeno))
-        SeletorDeMes(
-            mes = mesAtual,
-            aoVoltarMes = aoVoltarMes,
-            aoAvancarMes = aoAvancarMes,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = aoBloquearDatas) {
-            Icon(
-                imageVector = IconesDoApp.Cadeado,
-                contentDescription = "Bloquear datas",
-                tint = estilo.conteudo,
-            )
-        }
-    }
+    CenterAlignedTopAppBar(
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = aoVoltarMes) {
+                    Icon(
+                        imageVector = IconesDoApp.SetaEsquerda,
+                        contentDescription = "Mês anterior",
+                        tint = estilo.conteudo,
+                    )
+                }
+                Text(
+                    text = FormatadorDeExibicao.mesEAno(mesAtual),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = estilo.conteudo,
+                )
+                IconButton(onClick = aoAvancarMes) {
+                    Icon(
+                        imageVector = IconesDoApp.SetaDireita,
+                        contentDescription = "Próximo mês",
+                        tint = estilo.conteudo,
+                    )
+                }
+            }
+        },
+        navigationIcon = {
+            LogoDoApp(modifier = Modifier.padding(start = Espacamento.medio))
+        },
+        actions = {
+            IconButton(onClick = aoBloquearDatas) {
+                Icon(
+                    imageVector = IconesDoApp.Cadeado,
+                    contentDescription = "Bloquear datas",
+                    tint = estilo.conteudo,
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = estilo.fundo,
+            scrolledContainerColor = estilo.fundo,
+            navigationIconContentColor = estilo.conteudo,
+            titleContentColor = estilo.conteudo,
+            actionIconContentColor = estilo.conteudo,
+        ),
+    )
 }
 
 @Composable
