@@ -242,7 +242,7 @@ private fun CartaoFinanceiro(reserva: DadosDaReserva) {
         LinhaDeValor(
             rotulo = "Valor recebido",
             valor = reserva.valorRecebido?.let(FormatadorDeExibicao::moeda) ?: "—",
-            corValor = if (reserva.valorRecebido != null) cores.reservadoTexto else cores.textoSecundario,
+            corValor = if (reserva.valorRecebido != null) cores.pagoTexto else cores.textoSecundario,
         )
         reserva.saldo?.let { saldo ->
             Spacer(modifier = Modifier.height(10.dp))
@@ -325,8 +325,8 @@ private fun AcoesDaReserva(
                 onClick = aoExcluir,
                 modifier = Modifier.weight(1f),
                 shape = formas.media,
-                border = BorderStroke(1.dp, cores.bloqueadoTexto),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.bloqueadoTexto),
+                border = BorderStroke(1.dp, cores.erroTexto),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.erroTexto),
             ) {
                 Icon(
                     imageVector = IconesDoApp.Excluir,

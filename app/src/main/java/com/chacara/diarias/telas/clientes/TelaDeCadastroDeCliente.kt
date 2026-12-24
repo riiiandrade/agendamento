@@ -159,8 +159,8 @@ private fun BotaoDeExcluirCliente(aoClicar: () -> Unit) {
     OutlinedButton(
         onClick = aoClicar,
         shape = TemaDoApp.formas.media,
-        border = BorderStroke(1.dp, cores.bloqueadoTexto),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.bloqueadoTexto),
+        border = BorderStroke(1.dp, cores.erroTexto),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.erroTexto),
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
@@ -205,7 +205,7 @@ private fun DialogoDeConfirmacaoDeExclusao(
                 onClick = aoConfirmar,
                 shape = TemaDoApp.formas.media,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = cores.bloqueadoTexto,
+                    containerColor = cores.erroTexto,
                     contentColor = cores.sobrePrimaria,
                 ),
             ) {

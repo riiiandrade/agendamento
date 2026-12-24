@@ -93,8 +93,8 @@ fun BarraInferiorDeNavegacao(
                     selectedIconColor = cores.primaria,
                     selectedTextColor = cores.primaria,
                     indicatorColor = cores.primariaSuave,
-                    unselectedIconColor = cores.textoSecundario,
-                    unselectedTextColor = cores.textoSecundario,
+                    unselectedIconColor = cores.prata,
+                    unselectedTextColor = cores.prata,
                 ),
             )
         }
@@ -185,13 +185,13 @@ fun FaixaDeErro(
         modifier = modifier
             .fillMaxWidth()
             .clip(TemaDoApp.formas.media)
-            .background(cores.bloqueadoFundo)
+            .background(cores.erroFundo)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
             text = mensagem,
             style = MaterialTheme.typography.bodyMedium,
-            color = cores.bloqueadoTexto,
+            color = cores.erroTexto,
         )
     }
 }
@@ -200,7 +200,7 @@ private fun visualDeStatus(
     status: StatusDePagamento,
     cores: CoresDoTema,
 ): Triple<String, Color, Color> = when (status) {
-    StatusDePagamento.PAGO -> Triple("Pago", cores.reservadoFundo, cores.reservadoTexto)
+    StatusDePagamento.PAGO -> Triple("Pago", cores.pagoFundo, cores.pagoTexto)
     StatusDePagamento.PENDENTE -> Triple("Pendente", cores.pendenteFundo, cores.pendenteTexto)
     StatusDePagamento.SEM_INFORMACAO -> Triple("Sem informação", cores.semInformacaoFundo, cores.semInformacaoTexto)
 }

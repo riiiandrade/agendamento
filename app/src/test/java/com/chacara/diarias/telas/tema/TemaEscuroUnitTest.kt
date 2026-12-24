@@ -1,6 +1,6 @@
 package com.chacara.diarias.telas.tema
 
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,24 +8,47 @@ import org.junit.Test
 class TemaEscuroUnitTest {
 
     @Test
-    fun paletaEscuraDefineFundoAzulMarinhoBotaoRoxoEStatusCorretos() {
-        assertTrue(PaletaEscura.fundoTela.luminance() < 0.12f)
-        assertTrue(PaletaEscura.fundoTela.blue > PaletaEscura.fundoTela.red)
-        assertTrue(PaletaEscura.primaria.blue > PaletaEscura.primaria.green)
-        assertTrue(PaletaEscura.primaria.red > 0.3f)
-        assertTrue(PaletaEscura.textoPrincipal.luminance() > 0.8f)
-        assertTrue(PaletaEscura.textoSecundario.luminance() > 0.35f)
-        assertTrue(PaletaEscura.reservadoTexto.green > PaletaEscura.reservadoTexto.red)
-        assertTrue(PaletaEscura.bloqueadoTexto.red > PaletaEscura.bloqueadoTexto.green)
-        assertTrue(PaletaEscura.livreFundo.luminance() < 0.25f)
+    fun paletaClaraUsaTokensOficiaisDaIdentidadeGremio() {
+        assertEquals(Color(0xFFF5F7F9), PaletaClara.fundoTela)
+        assertEquals(Color(0xFFFFFFFF), PaletaClara.superficieCartao)
+        assertEquals(Color(0xFFEEF2F5), PaletaClara.superficieSecundaria)
+        assertEquals(Color(0xFF17212B), PaletaClara.textoPrincipal)
+        assertEquals(Color(0xFF667482), PaletaClara.textoSecundario)
+        assertEquals(Color(0xFFDCE3E8), PaletaClara.bordaSuave)
+        assertEquals(Color(0xFF0D80BF), PaletaClara.primaria)
+        assertEquals(Color(0xFFFFFFFF), PaletaClara.sobrePrimaria)
+        assertEquals(Color(0xFFDDF2FC), PaletaClara.primariaSuave)
+        assertEquals(Color(0xFFABAAAA), PaletaClara.prata)
+        assertTrue(PaletaClara.pagoTexto.green > PaletaClara.pagoTexto.red)
     }
 
     @Test
-    fun esquemaMaterialEscuroUsaCoresDaPaletaCentralizada() {
-        val esquema = esquemaDeCoresDe(PaletaEscura)
-        assertEquals(PaletaEscura.fundoTela, esquema.background)
-        assertEquals(PaletaEscura.superficieCartao, esquema.surface)
-        assertEquals(PaletaEscura.primaria, esquema.primary)
-        assertEquals(PaletaEscura.textoPrincipal, esquema.onBackground)
+    fun paletaEscuraUsaTokensOficiaisDaIdentidadeGremio() {
+        assertEquals(Color(0xFF07131D), PaletaEscura.fundoTela)
+        assertEquals(Color(0xFF101F2B), PaletaEscura.superficieCartao)
+        assertEquals(Color(0xFF172A38), PaletaEscura.superficieSecundaria)
+        assertEquals(Color(0xFFFFFFFF), PaletaEscura.textoPrincipal)
+        assertEquals(Color(0xFFABAAAA), PaletaEscura.textoSecundario)
+        assertEquals(Color(0xFF2A3D4B), PaletaEscura.bordaSuave)
+        assertEquals(Color(0xFF0D80BF), PaletaEscura.primaria)
+        assertEquals(Color(0xFF1599D8), PaletaEscura.primariaPressionada)
+        assertEquals(Color(0xFF123D56), PaletaEscura.primariaSuave)
+        assertEquals(Color(0xFFF8C300), PaletaEscura.bloqueadoTexto)
+        assertTrue(PaletaEscura.pagoTexto.green > PaletaEscura.pagoTexto.red)
+    }
+
+    @Test
+    fun esquemasMaterialClaroEEscuroUsamPaletasCentralizadas() {
+        val esquemaClaro = esquemaDeCoresDe(PaletaClara, temaEscuro = false)
+        assertEquals(PaletaClara.fundoTela, esquemaClaro.background)
+        assertEquals(PaletaClara.superficieCartao, esquemaClaro.surface)
+        assertEquals(PaletaClara.primaria, esquemaClaro.primary)
+        assertEquals(PaletaClara.textoPrincipal, esquemaClaro.onBackground)
+
+        val esquemaEscuro = esquemaDeCoresDe(PaletaEscura, temaEscuro = true)
+        assertEquals(PaletaEscura.fundoTela, esquemaEscuro.background)
+        assertEquals(PaletaEscura.superficieCartao, esquemaEscuro.surface)
+        assertEquals(PaletaEscura.primaria, esquemaEscuro.primary)
+        assertEquals(PaletaEscura.textoPrincipal, esquemaEscuro.onBackground)
     }
 }

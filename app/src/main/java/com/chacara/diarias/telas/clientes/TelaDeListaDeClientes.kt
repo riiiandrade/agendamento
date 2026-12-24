@@ -101,8 +101,8 @@ private fun CampoDeBuscaDeCliente(
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = cores.textoPrincipal,
             unfocusedTextColor = cores.textoPrincipal,
-            focusedContainerColor = cores.superficieCartao,
-            unfocusedContainerColor = cores.superficieCartao,
+            focusedContainerColor = cores.superficieSecundaria,
+            unfocusedContainerColor = cores.superficieSecundaria,
             focusedBorderColor = cores.primaria,
             unfocusedBorderColor = cores.bordaSuave,
             focusedPlaceholderColor = cores.textoSecundario,

@@ -64,7 +64,7 @@ fun TelaDoResumoFinanceiro(
                 CartaoDeIndicador(
                     titulo = "Total Recebido",
                     valor = FormatadorDeExibicao.moeda(estado.resumo.totalRecebido),
-                    corDoValor = cores.reservadoTexto,
+                    corDoValor = cores.pagoTexto,
                 )
             }
             item {
@@ -196,7 +196,7 @@ private fun CartaoDeReservaDoMes(
 private fun corDoValorPorStatus(status: StatusDePagamento): Color {
     val cores = TemaDoApp.cores
     return when (status) {
-        StatusDePagamento.PAGO -> cores.reservadoTexto
+        StatusDePagamento.PAGO -> cores.pagoTexto
         StatusDePagamento.PENDENTE -> cores.pendenteTexto
         StatusDePagamento.SEM_INFORMACAO -> cores.semInformacaoTexto
     }

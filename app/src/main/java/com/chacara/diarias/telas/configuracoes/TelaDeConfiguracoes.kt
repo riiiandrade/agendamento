@@ -111,13 +111,13 @@ private fun FaixaDeFeedback(mensagem: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(TemaDoApp.formas.media)
-            .background(cores.reservadoFundo)
+            .background(cores.pagoFundo)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
             text = mensagem,
             style = MaterialTheme.typography.bodyMedium,
-            color = cores.reservadoTexto,
+            color = cores.pagoTexto,
         )
     }
 }
