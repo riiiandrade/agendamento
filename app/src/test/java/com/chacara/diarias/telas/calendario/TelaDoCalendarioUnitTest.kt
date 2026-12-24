@@ -5,10 +5,12 @@ import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.tema.PaletaClara
 import com.chacara.diarias.telas.tema.PaletaEscura
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class TelaDoCalendarioUnitTest {
 
@@ -73,5 +75,15 @@ class TelaDoCalendarioUnitTest {
         assertEquals(Color(0xFFF8C300), hojeEscuro.corDaBorda)
         assertEquals(PaletaEscura.livreFundo, hojeEscuro.corFundo)
         assertNotEquals(Color(0xFFF8C300), hojeEscuro.corFundo)
+    }
+
+    @Test
+    fun tituloEEstiloDaListaDeReservasSeguemRegrasSemCaixa() {
+        assertEquals("Reservas do mês", tituloDaListaDeReservas(null))
+        assertEquals("Reservas do dia 24/12", tituloDaListaDeReservas(LocalDate.of(2026, 12, 24)))
+
+        val estilo = estiloDaListaDeReservasDoCalendario()
+        assertFalse(estilo.temCaixa)
+        assertFalse(estilo.temFundo)
     }
 }

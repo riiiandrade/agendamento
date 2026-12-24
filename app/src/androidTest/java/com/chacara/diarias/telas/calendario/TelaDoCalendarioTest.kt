@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.chacara.diarias.estado.calendario.EstadoDoCalendario
+import com.chacara.diarias.estado.calendario.ItemDeReservaDoCalendario
 import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.tema.AgendamentoTheme
 import com.chacara.diarias.telas.tema.PaletaClara
@@ -117,5 +118,95 @@ class TelaDoCalendarioTest {
         assertEquals(Color(0xFFF8C300), estiloHojeClaro.corDaBorda)
         assertNotEquals(Color(0xFFF8C300), estiloHojeClaro.corFundo)
         assertEquals(PaletaClara.livreFundo, estiloHojeClaro.corFundo)
+    }
+
+    @Test
+    fun exibeListaDeReservasDoMesSemCaixaComNomeEPeriodo() {
+        val dezembro = YearMonth.of(2026, 12)
+        val reservas = listOf(
+            ItemDeReservaDoCalendario(1L, "Mariana Silva", "24/12 a 25/12"),
+            ItemDeReservaDoCalendario(2L, "Carlos Souza", "28/12 a 30/12"),
+        )
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = false) {
+                TelaDoCalendario(
+                    estado = EstadoDoCalendario(
+                        mesAtual = dezembro,
+                        reservasExibidas = reservas,
+                    ),
+                    aoVoltarMes = {},
+                    aoAvancarMes = {},
+                    aoSelecionarDia = {},
+                    aoNovaReserva = {},
+                    aoBloquearDatas = {},
+                )
+            }
+        }
+
+        regraCompose.onNodeWithTag("lista_reservas_calendario").assertIsDisplayed()
+        regraCompose.onNodeWithText("Reservas do mês").assertIsDisplayed()
+        regraCompose.onNodeWithText("Mariana Silva").assertIsDisplayed()
+        regraCompose.onNodeWithText("24/12 a 25/12").assertIsDisplayed()
+        regraCompose.onNodeWithText("Carlos Souza").assertIsDisplayed()
+        regraCompose.onNodeWithText("28/12 a 30/12").assertIsDisplayed()
+
+        val estiloLista = estiloDaListaDeReservasDoCalendario()
+        assertEquals(false, estiloLista.temCaixa)
+        assertEquals(false, estiloLista.temFundo)
+    }
+
+    @Test
+    fun exibeTituloDoDiaSelecionadoQuandoHaDiaSelecionado() {
+        val dezembro = YearMonth.of(2026, 12)
+        val dia = LocalDate.of(2026, 12, 24)
+        val reservas = listOf(
+            ItemDeReservaDoCalendario(1L, "Mariana Silva", "24/12 a 25/12"),
+        )
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                TelaDoCalendario(
+                    estado = EstadoDoCalendario(
+                        mesAtual = dezembro,
+                        diaSelecionado = dia,
+                        reservasExibidas = reservas,
+                    ),
+                    aoVoltarMes = {},
+                    aoAvancarMes = {},
+                    aoSelecionarDia = {},
+                    aoNovaReserva = {},
+                    aoBloquearDatas = {},
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Reservas do dia 24/12").assertIsDisplayed()
+        regraCompose.onNodeWithText("Mariana Silva").assertIsDisplayed()
+        regraCompose.onNodeWithText("24/12 a 25/12").assertIsDisplayed()
+    }
+
+    @Test
+    fun exibeMensagemVaziaQuandoMesNaoTemReservas() {
+        val dezembro = YearMonth.of(2026, 12)
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = false) {
+                TelaDoCalendario(
+                    estado = EstadoDoCalendario(
+                        mesAtual = dezembro,
+                        reservasExibidas = emptyList(),
+                    ),
+                    aoVoltarMes = {},
+                    aoAvancarMes = {},
+                    aoSelecionarDia = {},
+                    aoNovaReserva = {},
+                    aoBloquearDatas = {},
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Reservas do mês").assertIsDisplayed()
+        regraCompose.onNodeWithText("Nenhuma reserva neste mês").assertIsDisplayed()
     }
 }

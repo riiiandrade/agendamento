@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.calendario.EstadoDoCalendario
+import com.chacara.diarias.estado.calendario.ItemDeReservaDoCalendario
 import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
@@ -49,9 +50,11 @@ import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 private val INICIAIS_DIAS_DA_SEMANA = listOf("D", "S", "T", "Q", "Q", "S", "S")
 private const val DIAS_POR_SEMANA = 7
+private val FORMATADOR_DIA_MES: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
 
 @Composable
 fun TelaDoCalendario(
@@ -127,6 +130,12 @@ fun TelaDoCalendario(
                     )
                 }
                 LegendaDoCalendario()
+                Spacer(modifier = Modifier.height(Espacamento.pequeno))
+                ListaDeReservasDoCalendario(
+                    diaSelecionado = estado.diaSelecionado,
+                    reservas = estado.reservasExibidas,
+                )
+                Spacer(modifier = Modifier.height(72.dp))
             }
         }
     }
@@ -417,6 +426,86 @@ fun estiloDaLegendaBloqueado(cores: CoresDoTema): EstiloDaLegendaBloqueado =
         corDoIcone = cores.bloqueadoTexto,
         exibirCadeado = true,
     )
+
+data class EstiloDaListaDeReservas(
+    val temCaixa: Boolean,
+    val temFundo: Boolean,
+)
+
+fun estiloDaListaDeReservasDoCalendario(): EstiloDaListaDeReservas =
+    EstiloDaListaDeReservas(
+        temCaixa = false,
+        temFundo = false,
+    )
+
+fun tituloDaListaDeReservas(diaSelecionado: LocalDate?): String {
+    if (diaSelecionado != null) {
+        return "Reservas do dia ${FORMATADOR_DIA_MES.format(diaSelecionado)}"
+    }
+    return "Reservas do mês"
+}
+
+@Composable
+private fun ListaDeReservasDoCalendario(
+    diaSelecionado: LocalDate?,
+    reservas: List<ItemDeReservaDoCalendario>,
+) {
+    val cores = TemaDoApp.cores
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("lista_reservas_calendario"),
+        verticalArrangement = Arrangement.spacedBy(Espacamento.medio),
+    ) {
+        Text(
+            text = tituloDaListaDeReservas(diaSelecionado),
+            style = MaterialTheme.typography.titleSmall,
+            color = cores.textoPrincipal,
+        )
+        if (reservas.isEmpty()) {
+            val mensagemVazia = if (diaSelecionado != null) {
+                "Nenhuma reserva neste dia"
+            } else {
+                "Nenhuma reserva neste mês"
+            }
+            Text(
+                text = mensagemVazia,
+                style = MaterialTheme.typography.bodySmall,
+                color = cores.textoSecundario,
+            )
+            return
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Espacamento.medio),
+        ) {
+            reservas.forEach { reserva ->
+                LinhaDeReservaDoCalendario(reserva = reserva)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinhaDeReservaDoCalendario(reserva: ItemDeReservaDoCalendario) {
+    val cores = TemaDoApp.cores
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Espacamento.extraPequeno),
+    ) {
+        Text(
+            text = reserva.nomeDoCliente,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = cores.textoPrincipal,
+        )
+        Text(
+            text = reserva.periodoTexto,
+            style = MaterialTheme.typography.bodySmall,
+            color = cores.textoSecundario,
+        )
+    }
+}
 
 private fun coresDoDia(
     situacao: SituacaoDoDia,

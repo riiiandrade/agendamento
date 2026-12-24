@@ -206,7 +206,11 @@ fun AppDeDiarias(
     navegador: NavegadorDoApp = remember { NavegadorDoApp() },
 ) {
     val calendarioViewModel = remember(dependencias) {
-        CalendarioViewModel(dependencias.calendarioDoMes)
+        CalendarioViewModel(
+            calendarioDoMes = dependencias.calendarioDoMes,
+            repositorioDeReservas = dependencias.repositorioDeReservas,
+            repositorioDeClientes = dependencias.repositorioDeClientes,
+        )
     }
     val clientesViewModel = remember(dependencias) {
         ListaDeClientesViewModel(dependencias.cadastroDeClientes)
