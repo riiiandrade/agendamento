@@ -2,15 +2,21 @@ package com.chacara.diarias.telas.componentes
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.chacara.diarias.estado.calendario.EstadoDoCalendario
 import com.chacara.diarias.estado.clientes.EstadoDaListaDeClientes
+import com.chacara.diarias.estado.clientes.EstadoDoCadastroDeCliente
 import com.chacara.diarias.estado.configuracoes.EstadoDasConfiguracoes
+import com.chacara.diarias.estado.reserva.EstadoDoFormularioDeReserva
 import com.chacara.diarias.estado.resumo.EstadoDoResumoFinanceiro
 import com.chacara.diarias.telas.calendario.TelaDoCalendario
+import com.chacara.diarias.telas.clientes.TelaDeCadastroDeCliente
 import com.chacara.diarias.telas.clientes.TelaDeListaDeClientes
 import com.chacara.diarias.telas.configuracoes.AcoesDasConfiguracoes
 import com.chacara.diarias.telas.configuracoes.TelaDeConfiguracoes
+import com.chacara.diarias.telas.reserva.AcoesDoFormularioDeReserva
+import com.chacara.diarias.telas.reserva.TelaDoFormularioDeReserva
 import com.chacara.diarias.telas.resumo.TelaDoResumoFinanceiro
 import com.chacara.diarias.telas.tema.AgendamentoTheme
 import com.chacara.diarias.telas.tema.PaletaClara
@@ -51,6 +57,7 @@ class BarraSuperiorDeTelaTest {
         }
 
         regraCompose.onNodeWithText("Janeiro 2027").assertIsDisplayed()
+        regraCompose.onNodeWithContentDescription("Logo do app").assertIsDisplayed()
     }
 
     @Test
@@ -66,6 +73,7 @@ class BarraSuperiorDeTelaTest {
             }
         }
         regraCompose.onNodeWithText("Clientes").assertIsDisplayed()
+        regraCompose.onNodeWithContentDescription("Logo do app").assertIsDisplayed()
     }
 
     @Test
@@ -81,6 +89,7 @@ class BarraSuperiorDeTelaTest {
             }
         }
         regraCompose.onNodeWithText("Resumo financeiro").assertIsDisplayed()
+        regraCompose.onNodeWithContentDescription("Logo do app").assertIsDisplayed()
     }
 
     @Test
@@ -102,5 +111,47 @@ class BarraSuperiorDeTelaTest {
             }
         }
         regraCompose.onNodeWithText("Configurações").assertIsDisplayed()
+        regraCompose.onNodeWithContentDescription("Logo do app").assertIsDisplayed()
+    }
+
+    @Test
+    fun exibeLogoNoTopoDosFormulariosDeReservaECliente() {
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                TelaDoFormularioDeReserva(
+                    estado = EstadoDoFormularioDeReserva(),
+                    acoes = AcoesDoFormularioDeReserva(
+                        aoAtualizarBuscaDeCliente = {},
+                        aoSelecionarCliente = {},
+                        aoCadastrarNovoCliente = {},
+                        aoAtualizarEntrada = { _, _ -> },
+                        aoAtualizarSaida = { _, _ -> },
+                        aoAtualizarValorTotal = {},
+                        aoRestaurarCalculoAutomatico = {},
+                        aoAtualizarValorRecebido = {},
+                        aoSalvar = {},
+                        aoCancelar = {},
+                    ),
+                )
+            }
+        }
+        regraCompose.onNodeWithContentDescription("Logo do app").assertIsDisplayed()
+    }
+
+    @Test
+    fun exibeLogoNoTopoDoFormularioDeCliente() {
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = false) {
+                TelaDeCadastroDeCliente(
+                    estado = EstadoDoCadastroDeCliente(),
+                    aoAtualizarNome = {},
+                    aoAtualizarTelefone = {},
+                    aoAtualizarCpf = {},
+                    aoSalvar = {},
+                    aoCancelar = {},
+                )
+            }
+        }
+        regraCompose.onNodeWithContentDescription("Logo do app").assertIsDisplayed()
     }
 }

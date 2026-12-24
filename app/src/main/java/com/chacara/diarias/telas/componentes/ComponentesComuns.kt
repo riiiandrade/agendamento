@@ -1,6 +1,7 @@
 package com.chacara.diarias.telas.componentes
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -27,10 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.chacara.diarias.R
 import com.chacara.diarias.regras.pagamento.StatusDePagamento
 import com.chacara.diarias.telas.tema.CoresDoTema
+import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.YearMonth
 
@@ -51,6 +57,18 @@ fun estiloDaBarraSuperior(cores: CoresDoTema): EstiloDaBarraSuperior = EstiloDaB
     conteudo = cores.textoPrincipal,
 )
 
+@Composable
+fun LogoDoApp(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(id = R.drawable.logo_app),
+        contentDescription = "Logo do app",
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .size(32.dp)
+            .clip(TemaDoApp.formas.padrao),
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CabecalhoDeTela(
@@ -69,14 +87,19 @@ fun CabecalhoDeTela(
             )
         },
         navigationIcon = {
-            if (aoVoltar != null) {
-                IconButton(onClick = aoVoltar) {
-                    Icon(
-                        imageVector = IconesDoApp.SetaEsquerda,
-                        contentDescription = "Voltar",
-                        tint = estilo.conteudo,
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (aoVoltar != null) {
+                    IconButton(onClick = aoVoltar) {
+                        Icon(
+                            imageVector = IconesDoApp.SetaEsquerda,
+                            contentDescription = "Voltar",
+                            tint = estilo.conteudo,
+                        )
+                    }
+                    LogoDoApp()
+                    return@Row
                 }
+                LogoDoApp(modifier = Modifier.padding(start = Espacamento.medio))
             }
         },
         actions = { acoes() },

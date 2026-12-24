@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.calendario.EstadoDoCalendario
 import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.componentes.CartaoPadrao
+import com.chacara.diarias.telas.componentes.LogoDoApp
 import com.chacara.diarias.telas.componentes.SeletorDeMes
 import com.chacara.diarias.telas.componentes.estiloDaBarraSuperior
 import com.chacara.diarias.telas.tema.CoresDoTema
@@ -134,9 +135,10 @@ private fun CabecalhoDoCalendario(
         modifier = Modifier
             .fillMaxWidth()
             .background(estilo.fundo)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = Espacamento.pequeno, vertical = Espacamento.pequeno),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        LogoDoApp(modifier = Modifier.padding(start = Espacamento.pequeno))
         SeletorDeMes(
             mes = mesAtual,
             aoVoltarMes = aoVoltarMes,
