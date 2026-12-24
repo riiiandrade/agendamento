@@ -32,6 +32,8 @@ private const val DURACAO_PULINHO_MS = 250
 private const val DURACAO_SUBIDA_PULINHO_MS = 100
 private const val ATRASO_BARRAS_FINANCEIRO_MS = 120
 private const val DURACAO_BARRA_FINANCEIRO_MS = 250
+private const val ANGULO_GIRO_ENGRENAGEM = 360f
+private const val DURACAO_GIRO_ENGRENAGEM_MS = 400
 
 data class EspecificacaoDeVirarPagina(
     val ativa: Boolean,
@@ -49,6 +51,12 @@ data class EspecificacaoDeBarrasFinanceiro(
     val ativa: Boolean,
     val atrasoEntreBarrasMs: Int,
     val duracaoPorBarraMs: Int,
+)
+
+data class EspecificacaoDeGiroEngrenagem(
+    val ativa: Boolean,
+    val anguloTotalGraus: Float,
+    val duracaoMs: Int,
 )
 
 fun especificacaoDeVirarPagina(reduzirAnimacoes: Boolean): EspecificacaoDeVirarPagina {
@@ -88,6 +96,17 @@ fun especificacaoDeBarrasFinanceiro(reduzirAnimacoes: Boolean): EspecificacaoDeB
     )
 }
 
+fun especificacaoDeGiroEngrenagem(reduzirAnimacoes: Boolean): EspecificacaoDeGiroEngrenagem {
+    if (reduzirAnimacoes) {
+        return EspecificacaoDeGiroEngrenagem(ativa = false, anguloTotalGraus = 0f, duracaoMs = 0)
+    }
+    return EspecificacaoDeGiroEngrenagem(
+        ativa = true,
+        anguloTotalGraus = ANGULO_GIRO_ENGRENAGEM,
+        duracaoMs = DURACAO_GIRO_ENGRENAGEM_MS,
+    )
+}
+
 @Composable
 fun IconeAnimadoDaAba(
     aba: AbaPrincipal,
@@ -111,10 +130,10 @@ fun IconeAnimadoDaAba(
             cor = cor,
             reduzirAnimacoes = reduzirAnimacoes,
         )
-        else -> Icon(
-            imageVector = aba.icone,
-            contentDescription = aba.rotulo,
-            tint = cor,
+        AbaPrincipal.CONFIGURACOES -> IconeDeConfiguracoesAnimado(
+            gatilho = gatilho,
+            cor = cor,
+            reduzirAnimacoes = reduzirAnimacoes,
         )
     }
 }
@@ -235,4 +254,32 @@ private fun IconeDeFinanceiroAnimado(
             )
         }
     }
+}
+
+@Composable
+private fun IconeDeConfiguracoesAnimado(
+    gatilho: Int,
+    cor: Color,
+    reduzirAnimacoes: Boolean,
+) {
+    val especificacao = especificacaoDeGiroEngrenagem(reduzirAnimacoes)
+    val angulo = remember { Animatable(0f) }
+
+    LaunchedEffect(gatilho, especificacao.ativa) {
+        if (gatilho == 0 || !especificacao.ativa) return@LaunchedEffect
+        angulo.snapTo(0f)
+        angulo.animateTo(
+            targetValue = especificacao.anguloTotalGraus,
+            animationSpec = tween(especificacao.duracaoMs, easing = FastOutSlowInEasing),
+        )
+    }
+
+    Icon(
+        imageVector = AbaPrincipal.CONFIGURACOES.icone,
+        contentDescription = AbaPrincipal.CONFIGURACOES.rotulo,
+        tint = cor,
+        modifier = Modifier.graphicsLayer {
+            rotationZ = angulo.value
+        },
+    )
 }

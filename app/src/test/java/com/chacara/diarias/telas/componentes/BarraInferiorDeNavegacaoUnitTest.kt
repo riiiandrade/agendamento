@@ -60,4 +60,16 @@ class BarraInferiorDeNavegacaoUnitTest {
         assertFalse(reduzida.ativa)
         assertEquals(0, reduzida.duracaoPorBarraMs)
     }
+
+    @Test
+    fun especificacaoDeGiroEngrenagemDefine360GrausEm400msERespeitaReducao() {
+        val normal = especificacaoDeGiroEngrenagem(reduzirAnimacoes = false)
+        assertTrue(normal.ativa)
+        assertEquals(360f, normal.anguloTotalGraus)
+        assertEquals(400, normal.duracaoMs)
+
+        val reduzida = especificacaoDeGiroEngrenagem(reduzirAnimacoes = true)
+        assertFalse(reduzida.ativa)
+        assertEquals(0, reduzida.duracaoMs)
+    }
 }
