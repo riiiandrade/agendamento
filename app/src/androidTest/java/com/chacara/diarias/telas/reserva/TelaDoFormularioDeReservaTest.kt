@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -113,7 +114,7 @@ class TelaDoFormularioDeReservaTest {
         regraCompose.onNodeWithText("Valor total")
             .performScrollTo()
             .assertIsDisplayed()
-        regraCompose.onNodeWithText("Valor recebido (opcional)")
+        regraCompose.onNodeWithTag("campo_valor_recebido")
             .performScrollTo()
             .performClick()
             .assertIsDisplayed()
@@ -160,7 +161,7 @@ class TelaDoFormularioDeReservaTest {
             }
         }
 
-        regraCompose.onNodeWithText("Valor total")
+        regraCompose.onNodeWithTag("campo_valor_total")
             .performScrollTo()
             .performClick()
             .assertIsDisplayed()
@@ -247,5 +248,52 @@ class TelaDoFormularioDeReservaTest {
         regraCompose.onNodeWithText("Confirmar").performClick()
         regraCompose.onNodeWithTag("dialogo_seletor_hora").assertDoesNotExist()
         assertEquals(LocalTime.of(12, 0), horaSaidaAtualizada)
+    }
+
+    @Test
+    fun rotuloValorTotalEValorRecebidoFicamAcimaDaCaixaSemCortarBorda() {
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                TelaDoFormularioDeReserva(
+                    estado = EstadoDoFormularioDeReserva(
+                        valorTotalTexto = "0,00",
+                        valorCalculadoAutomaticamente = true,
+                        valorRecebidoTexto = "",
+                    ),
+                    acoes = AcoesDoFormularioDeReserva(
+                        aoAtualizarBuscaDeCliente = {},
+                        aoSelecionarCliente = {},
+                        aoCadastrarNovoCliente = {},
+                        aoAtualizarEntrada = { _, _ -> },
+                        aoAtualizarSaida = { _, _ -> },
+                        aoAtualizarValorTotal = {},
+                        aoRestaurarCalculoAutomatico = {},
+                        aoAtualizarValorRecebido = {},
+                        aoSalvar = {},
+                        aoCancelar = {},
+                    ),
+                )
+            }
+        }
+
+        val rotuloTotal = regraCompose.onNodeWithText("Valor total")
+            .performScrollTo()
+            .getUnclippedBoundsInRoot()
+        val campoTotal = regraCompose.onNodeWithTag("campo_valor_total")
+            .performScrollTo()
+            .getUnclippedBoundsInRoot()
+        val indicadorAutomatico = regraCompose.onNodeWithText("Calculado automaticamente")
+            .performScrollTo()
+            .getUnclippedBoundsInRoot()
+        assertTrue(rotuloTotal.bottom <= campoTotal.top)
+        assertTrue(campoTotal.bottom <= indicadorAutomatico.top)
+
+        val rotuloRecebido = regraCompose.onNodeWithText("Valor recebido (opcional)")
+            .performScrollTo()
+            .getUnclippedBoundsInRoot()
+        val campoRecebido = regraCompose.onNodeWithTag("campo_valor_recebido")
+            .performScrollTo()
+            .getUnclippedBoundsInRoot()
+        assertTrue(rotuloRecebido.bottom <= campoRecebido.top)
     }
 }

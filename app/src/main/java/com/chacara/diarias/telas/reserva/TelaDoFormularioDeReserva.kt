@@ -576,7 +576,6 @@ private fun CartaoDeValores(
     acoes: AcoesDoFormularioDeReserva,
 ) {
     val cores = TemaDoApp.cores
-    val formas = TemaDoApp.formas
     CartaoPadrao {
         Text(
             text = "Valores",
@@ -584,36 +583,62 @@ private fun CartaoDeValores(
             fontWeight = FontWeight.SemiBold,
             color = cores.textoPrincipal,
         )
-        Spacer(modifier = Modifier.height(12.dp))
-        OutlinedTextField(
-            value = estado.valorTotalTexto,
-            onValueChange = acoes.aoAtualizarValorTotal,
-            modifier = Modifier
-                .fillMaxWidth()
-                .manterVisivelAoFocar(),
-            label = { Text("Valor total") },
-            prefix = { Text("R$ ") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = formas.media,
-            colors = coresDeCampo(),
+        Spacer(modifier = Modifier.height(Espacamento.medio))
+        CampoDeValorComRotuloAcima(
+            rotulo = "Valor total",
+            valor = estado.valorTotalTexto,
+            aoAlterar = acoes.aoAtualizarValorTotal,
+            dica = "0,00",
+            tagDoCampo = "campo_valor_total",
         )
         IndicadorDeCalculoAutomatico(
             automatico = estado.valorCalculadoAutomaticamente,
             aoRestaurar = acoes.aoRestaurarCalculoAutomatico,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Espacamento.medio))
+        CampoDeValorComRotuloAcima(
+            rotulo = "Valor recebido (opcional)",
+            valor = estado.valorRecebidoTexto,
+            aoAlterar = acoes.aoAtualizarValorRecebido,
+            dica = "0,00",
+            tagDoCampo = "campo_valor_recebido",
+        )
+    }
+}
+
+@Composable
+private fun CampoDeValorComRotuloAcima(
+    rotulo: String,
+    valor: String,
+    aoAlterar: (String) -> Unit,
+    dica: String,
+    tagDoCampo: String,
+) {
+    val cores = TemaDoApp.cores
+    val estiloValor = MaterialTheme.typography.bodyLarge.copy(
+        fontWeight = FontWeight.SemiBold,
+        color = cores.textoPrincipal,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(Espacamento.extraPequeno)) {
+        Text(
+            text = rotulo,
+            style = MaterialTheme.typography.bodySmall,
+            color = cores.textoSecundario,
+        )
         OutlinedTextField(
-            value = estado.valorRecebidoTexto,
-            onValueChange = acoes.aoAtualizarValorRecebido,
+            value = valor,
+            onValueChange = aoAlterar,
             modifier = Modifier
                 .fillMaxWidth()
-                .manterVisivelAoFocar(),
-            label = { Text("Valor recebido (opcional)") },
-            prefix = { Text("R$ ") },
+                .defaultMinSize(minHeight = Espacamento.alturaMinimaToque)
+                .manterVisivelAoFocar()
+                .testTag(tagDoCampo),
+            prefix = { Text(text = "R$ ", style = estiloValor) },
+            placeholder = { Text(text = dica, color = cores.textoSecundario) },
+            textStyle = estiloValor,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            shape = formas.media,
+            shape = TemaDoApp.formas.padrao,
             colors = coresDeCampo(),
         )
     }
