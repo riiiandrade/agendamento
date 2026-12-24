@@ -1,13 +1,21 @@
 package com.chacara.diarias.telas.componentes
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.chacara.diarias.telas.tema.AgendamentoTheme
 import com.chacara.diarias.telas.tema.PaletaClara
 import com.chacara.diarias.telas.tema.PaletaEscura
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -59,5 +67,39 @@ class BarraInferiorDeNavegacaoTest {
         regraCompose.onNodeWithText("Calendário").assertIsNotSelected()
         regraCompose.onNodeWithText("Clientes").assertIsNotSelected()
         regraCompose.onNodeWithText("Configurações").assertIsNotSelected()
+    }
+
+    @Test
+    fun capsulaDeslizaParaNovaAbaERespeitaReducaoDeAnimacoes() {
+        val normal = configuracaoDaCapsula(reduzirAnimacoes = false)
+        assertTrue(normal.animada)
+        assertEquals(250, normal.duracaoDeslizeMs)
+        assertTrue(normal.exibirOndaDeToque)
+
+        val reduzida = configuracaoDaCapsula(reduzirAnimacoes = true)
+        assertFalse(reduzida.animada)
+        assertEquals(0, reduzida.duracaoDeslizeMs)
+        assertFalse(reduzida.exibirOndaDeToque)
+
+        var abaAtual by mutableStateOf(AbaPrincipal.CALENDARIO)
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                BarraInferiorDeNavegacao(
+                    abaAtual = abaAtual,
+                    aoSelecionarAba = { abaAtual = it },
+                    reduzirAnimacoes = false,
+                )
+            }
+        }
+
+        val posicaoInicial = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+        regraCompose.onNodeWithText("Financeiro").performClick()
+        regraCompose.waitForIdle()
+
+        val posicaoNova = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+        assertTrue(posicaoNova.left > posicaoInicial.left)
+        regraCompose.onNodeWithText("Financeiro").assertIsSelected()
+        regraCompose.onNodeWithText("Calendário").assertIsNotSelected()
+        assertEquals(PaletaEscura.fundoTela, estiloDaBarraInferior(PaletaEscura).fundo)
     }
 }

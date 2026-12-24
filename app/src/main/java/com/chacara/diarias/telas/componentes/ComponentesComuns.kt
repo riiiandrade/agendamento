@@ -1,16 +1,31 @@
 package com.chacara.diarias.telas.componentes
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -18,23 +33,29 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chacara.diarias.R
 import com.chacara.diarias.regras.pagamento.StatusDePagamento
+import com.chacara.diarias.telas.navegacao.animacoesReduzidasNoSistema
 import com.chacara.diarias.telas.tema.CoresDoTema
 import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
@@ -127,30 +148,159 @@ fun estiloDaBarraInferior(cores: CoresDoTema): EstiloDaBarraInferior = EstiloDaB
     conteudoNaoSelecionado = cores.textoSecundario,
 )
 
+private const val DURACAO_DESLIZE_CAPSULA_MS = 250
+
+data class ConfiguracaoDaCapsula(
+    val animada: Boolean,
+    val duracaoDeslizeMs: Int,
+    val exibirOndaDeToque: Boolean,
+)
+
+fun configuracaoDaCapsula(reduzirAnimacoes: Boolean): ConfiguracaoDaCapsula {
+    if (reduzirAnimacoes) {
+        return ConfiguracaoDaCapsula(
+            animada = false,
+            duracaoDeslizeMs = 0,
+            exibirOndaDeToque = false,
+        )
+    }
+    return ConfiguracaoDaCapsula(
+        animada = true,
+        duracaoDeslizeMs = DURACAO_DESLIZE_CAPSULA_MS,
+        exibirOndaDeToque = true,
+    )
+}
+
 @Composable
 fun BarraInferiorDeNavegacao(
     abaAtual: AbaPrincipal,
     aoSelecionarAba: (AbaPrincipal) -> Unit,
+    reduzirAnimacoes: Boolean = animacoesReduzidasNoSistema(LocalContext.current),
 ) {
     val estilo = estiloDaBarraInferior(TemaDoApp.cores)
-    NavigationBar(containerColor = estilo.fundo, tonalElevation = 0.dp) {
-        AbaPrincipal.entries.forEach { aba ->
-            NavigationBarItem(
-                selected = aba == abaAtual,
-                onClick = { aoSelecionarAba(aba) },
-                icon = { Icon(imageVector = aba.icone, contentDescription = aba.rotulo) },
-                label = { Text(text = aba.rotulo, style = MaterialTheme.typography.labelSmall) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = estilo.conteudoSelecionado,
-                    selectedTextColor = estilo.conteudoSelecionado,
-                    indicatorColor = estilo.destaqueSelecionado,
-                    unselectedIconColor = estilo.conteudoNaoSelecionado,
-                    unselectedTextColor = estilo.conteudoNaoSelecionado,
-                ),
+    val configuracao = configuracaoDaCapsula(reduzirAnimacoes)
+    val abas = AbaPrincipal.entries
+    val indiceSelecionado = abas.indexOf(abaAtual).coerceAtLeast(0)
+
+    Surface(
+        color = estilo.fundo,
+        tonalElevation = 0.dp,
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .height(80.dp),
+        ) {
+            val larguraDaAba = maxWidth / abas.size
+            val larguraDaCapsula = 64.dp
+            val deslocamentoAlvo = (larguraDaAba * indiceSelecionado) + ((larguraDaAba - larguraDaCapsula) / 2)
+            val deslocamentoX by animateDpAsState(
+                targetValue = deslocamentoAlvo,
+                animationSpec = especificacaoDeDeslize(configuracao),
+                label = "deslocamentoCapsula",
             )
+
+            Box(
+                modifier = Modifier
+                    .offset(x = deslocamentoX, y = 12.dp)
+                    .width(larguraDaCapsula)
+                    .height(32.dp)
+                    .clip(CircleShape)
+                    .background(estilo.destaqueSelecionado)
+                    .testTag("capsula_aba_selecionada"),
+            )
+
+            Row(modifier = Modifier.fillMaxSize()) {
+                abas.forEach { aba ->
+                    ItemDaBarraInferior(
+                        aba = aba,
+                        selecionada = aba == abaAtual,
+                        estilo = estilo,
+                        configuracao = configuracao,
+                        aoSelecionar = { aoSelecionarAba(aba) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }
+
+@Composable
+private fun ItemDaBarraInferior(
+    aba: AbaPrincipal,
+    selecionada: Boolean,
+    estilo: EstiloDaBarraInferior,
+    configuracao: ConfiguracaoDaCapsula,
+    aoSelecionar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val corConteudo by animateColorAsState(
+        targetValue = if (selecionada) estilo.conteudoSelecionado else estilo.conteudoNaoSelecionado,
+        animationSpec = especificacaoDeCor(configuracao),
+        label = "corItemBarraInferior",
+    )
+    val fonteDeInteracao = remember { MutableInteractionSource() }
+    val indicacao = if (configuracao.exibirOndaDeToque) {
+        ripple(bounded = false, radius = 32.dp, color = estilo.conteudoSelecionado)
+    } else {
+        null
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .selectable(
+                selected = selecionada,
+                onClick = aoSelecionar,
+                role = Role.Tab,
+                interactionSource = fonteDeInteracao,
+                indication = indicacao,
+            )
+            .padding(top = 12.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top,
+    ) {
+        Box(
+            modifier = Modifier.height(32.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = aba.icone,
+                contentDescription = aba.rotulo,
+                tint = corConteudo,
+            )
+        }
+        Spacer(modifier = Modifier.height(Espacamento.extraPequeno))
+        Text(
+            text = aba.rotulo,
+            style = MaterialTheme.typography.labelSmall,
+            color = corConteudo,
+            maxLines = 1,
+        )
+    }
+}
+
+private fun especificacaoDeDeslize(configuracao: ConfiguracaoDaCapsula) =
+    if (configuracao.animada) {
+        tween<androidx.compose.ui.unit.Dp>(
+            durationMillis = configuracao.duracaoDeslizeMs,
+            easing = FastOutSlowInEasing,
+        )
+    } else {
+        snap()
+    }
+
+private fun especificacaoDeCor(configuracao: ConfiguracaoDaCapsula) =
+    if (configuracao.animada) {
+        tween<Color>(
+            durationMillis = configuracao.duracaoDeslizeMs,
+            easing = FastOutSlowInEasing,
+        )
+    } else {
+        snap()
+    }
 
 @Composable
 fun CartaoPadrao(
