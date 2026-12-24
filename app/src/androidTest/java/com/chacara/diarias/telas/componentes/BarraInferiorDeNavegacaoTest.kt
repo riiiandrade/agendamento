@@ -102,4 +102,37 @@ class BarraInferiorDeNavegacaoTest {
         regraCompose.onNodeWithText("Agendamentos").assertIsNotSelected()
         assertEquals(PaletaEscura.fundoTela, estiloDaBarraInferior(PaletaEscura).fundo)
     }
+
+    @Test
+    fun tocarEmAgendamentosDisparaVirarPaginaSemMoverTextoOuCapsula() {
+        val ativa = especificacaoDeVirarPagina(reduzirAnimacoes = false)
+        assertTrue(ativa.ativa)
+        assertEquals(15f, ativa.anguloMaximoGraus)
+        assertEquals(300, ativa.duracaoMs)
+
+        val reduzida = especificacaoDeVirarPagina(reduzirAnimacoes = true)
+        assertFalse(reduzida.ativa)
+        assertEquals(0, reduzida.duracaoMs)
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                BarraInferiorDeNavegacao(
+                    abaAtual = AbaPrincipal.CALENDARIO,
+                    aoSelecionarAba = {},
+                    reduzirAnimacoes = false,
+                )
+            }
+        }
+
+        val textoAntes = regraCompose.onNodeWithText("Agendamentos").getUnclippedBoundsInRoot()
+        val capsulaAntes = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+
+        regraCompose.onNodeWithText("Agendamentos").performClick()
+        regraCompose.waitForIdle()
+
+        val textoDepois = regraCompose.onNodeWithText("Agendamentos").getUnclippedBoundsInRoot()
+        val capsulaDepois = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+        assertEquals(textoAntes, textoDepois)
+        assertEquals(capsulaAntes, capsulaDepois)
+    }
 }

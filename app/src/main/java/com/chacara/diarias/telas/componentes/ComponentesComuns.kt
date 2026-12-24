@@ -39,7 +39,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -241,13 +243,17 @@ private fun ItemDaBarraInferior(
         label = "corItemBarraInferior",
     )
     val fonteDeInteracao = remember { MutableInteractionSource() }
+    var contadorDeToques by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .selectable(
                 selected = selecionada,
-                onClick = aoSelecionar,
+                onClick = {
+                    contadorDeToques += 1
+                    aoSelecionar()
+                },
                 role = Role.Tab,
                 interactionSource = fonteDeInteracao,
                 indication = null,
@@ -260,10 +266,11 @@ private fun ItemDaBarraInferior(
             modifier = Modifier.height(32.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = aba.icone,
-                contentDescription = aba.rotulo,
-                tint = corConteudo,
+            IconeAnimadoDaAba(
+                aba = aba,
+                gatilho = contadorDeToques,
+                cor = corConteudo,
+                reduzirAnimacoes = !configuracao.animada,
             )
         }
         Spacer(modifier = Modifier.height(Espacamento.extraPequeno))

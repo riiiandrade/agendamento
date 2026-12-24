@@ -24,4 +24,16 @@ class BarraInferiorDeNavegacaoUnitTest {
     fun primeiraAbaExibeRotuloAgendamentos() {
         assertEquals("Agendamentos", AbaPrincipal.CALENDARIO.rotulo)
     }
+
+    @Test
+    fun especificacaoDeVirarPaginaDefine15GrausEm300msERespeitaReducao() {
+        val normal = especificacaoDeVirarPagina(reduzirAnimacoes = false)
+        assertTrue(normal.ativa)
+        assertEquals(15f, normal.anguloMaximoGraus)
+        assertEquals(300, normal.duracaoMs)
+
+        val reduzida = especificacaoDeVirarPagina(reduzirAnimacoes = true)
+        assertFalse(reduzida.ativa)
+        assertEquals(0, reduzida.duracaoMs)
+    }
 }
