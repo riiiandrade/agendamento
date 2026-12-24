@@ -1,6 +1,7 @@
 package com.chacara.diarias.telas.reserva
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -65,5 +66,48 @@ class TelaDoDetalheDaReservaTest {
 
         regraCompose.onNodeWithText("Excluir").performClick()
         assertTrue(excluiu)
+    }
+
+    @Test
+    fun exibeBotaoWhatsAppDesabilitadoSemTelefoneEMostraErroQuandoNaoAbre() {
+        var clicouWhatsApp = false
+        val periodo = Periodo(LocalDateTime.of(2027, 1, 23, 14, 0), LocalDateTime.of(2027, 1, 25, 12, 0))
+        val reserva = DadosDaReserva(
+            id = 1L,
+            idDoCliente = 1L,
+            periodo = periodo,
+            valorTotal = Valor.deReais("450"),
+            valorRecebido = Valor.deReais("200"),
+            status = StatusDePagamento.PENDENTE,
+            saldo = Valor.deReais("250"),
+        )
+        val clienteSemTelefone = DadosDoCliente(1L, "Mariana Silva", "", null)
+
+        regraCompose.setContent {
+            AgendamentoTheme {
+                TelaDoDetalheDaReserva(
+                    estado = EstadoDoDetalheDaReserva(
+                        reserva = reserva,
+                        cliente = clienteSemTelefone,
+                        erroWhatsApp = "Não foi possível abrir o WhatsApp.",
+                    ),
+                    acoes = AcoesDoDetalheDaReserva(
+                        aoVoltar = {},
+                        aoEditar = {},
+                        aoExcluir = {},
+                        aoAbrirPagamento = {},
+                        aoFecharPagamento = {},
+                        aoAtualizarValorPagamento = {},
+                        aoConfirmarPagamento = {},
+                        aoEnviarWhatsApp = { clicouWhatsApp = true },
+                    ),
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Enviar mensagem no WhatsApp").assertIsNotEnabled()
+        regraCompose.onNodeWithText("Cliente sem telefone cadastrado").assertIsDisplayed()
+        regraCompose.onNodeWithText("Não foi possível abrir o WhatsApp.").assertIsDisplayed()
+        assertTrue(!clicouWhatsApp)
     }
 }

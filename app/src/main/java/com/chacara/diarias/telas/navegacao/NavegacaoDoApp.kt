@@ -1,6 +1,7 @@
 package com.chacara.diarias.telas.navegacao
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,6 +34,7 @@ import com.chacara.diarias.estado.configuracoes.ConfiguracoesViewModel
 import com.chacara.diarias.estado.dia.DetalheDoDiaViewModel
 import com.chacara.diarias.estado.reserva.DetalheDaReservaViewModel
 import com.chacara.diarias.estado.reserva.FormularioDeReservaViewModel
+import com.chacara.diarias.estado.reserva.montarLinkDoWhatsApp
 import com.chacara.diarias.estado.resumo.ResumoFinanceiroViewModel
 import com.chacara.diarias.composicao.ComposicaoDoApp
 import com.chacara.diarias.regras.backup.ResultadoDaImportacao
@@ -465,12 +467,16 @@ private fun SecaoDoDetalheDaReserva(
     dependencias: DependenciasDoFrontEnd,
     navegador: NavegadorDoApp,
 ) {
+    val contexto = LocalContext.current
     val viewModel = remember(idDaReserva, dependencias) {
         DetalheDaReservaViewModel(
             idDaReserva,
             dependencias.repositorioDeReservas,
             dependencias.repositorioDeClientes,
             dependencias.agendamentoDeReservas,
+            dependencias.mensagemPadraoDoWhatsApp::lerMensagemPadraoDoWhatsApp,
+            dependencias.mensagemPadraoDoWhatsApp::preencherMensagemPadraoDoWhatsApp,
+            acaoDeAbrirWhatsApp = { telefone, texto -> abrirLinkNoWhatsApp(contexto, telefone, texto) },
         )
     }
     val estado by viewModel.estado.collectAsState()
@@ -487,8 +493,15 @@ private fun SecaoDoDetalheDaReserva(
             aoFecharPagamento = viewModel::fecharRegistroDePagamento,
             aoAtualizarValorPagamento = viewModel::atualizarValorDoPagamento,
             aoConfirmarPagamento = viewModel::confirmarPagamento,
+            aoEnviarWhatsApp = viewModel::enviarMensagemNoWhatsApp,
         ),
     )
+}
+
+private fun abrirLinkNoWhatsApp(contexto: Context, telefone: String, texto: String): Boolean {
+    val link = montarLinkDoWhatsApp(telefone, texto)
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+    return runCatching { contexto.startActivity(intent) }.isSuccess
 }
 
 @Composable

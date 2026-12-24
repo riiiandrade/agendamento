@@ -279,6 +279,28 @@ object IconesDoApp {
         }
     }
 
+    val WhatsApp: ImageVector by lazy {
+        criarIcone("WhatsApp") {
+            moveTo(20f, 2f)
+            horizontalLineTo(4f)
+            curveTo(2.9f, 2f, 2f, 2.9f, 2f, 4f)
+            verticalLineTo(22f)
+            lineTo(6f, 18f)
+            horizontalLineTo(20f)
+            curveTo(21.1f, 18f, 22f, 17.1f, 22f, 16f)
+            verticalLineTo(4f)
+            curveTo(22f, 2.9f, 21.1f, 2f, 20f, 2f)
+            close()
+            moveTo(20f, 16f)
+            horizontalLineTo(5.17f)
+            lineTo(4f, 17.17f)
+            verticalLineTo(4f)
+            horizontalLineTo(20f)
+            verticalLineTo(16f)
+            close()
+        }
+    }
+
     private fun criarIcone(
         nome: String,
         construir: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit,

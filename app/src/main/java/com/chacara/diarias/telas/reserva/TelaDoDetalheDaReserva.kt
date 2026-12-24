@@ -53,6 +53,7 @@ data class AcoesDoDetalheDaReserva(
     val aoFecharPagamento: () -> Unit,
     val aoAtualizarValorPagamento: (String) -> Unit,
     val aoConfirmarPagamento: () -> Unit,
+    val aoEnviarWhatsApp: () -> Unit = {},
 )
 
 @Composable
@@ -104,7 +105,10 @@ fun TelaDoDetalheDaReserva(
                 FaixaDeErro(mensagem = mensagem)
             }
             AcoesDaReserva(
+                telefoneDoCliente = estado.cliente?.telefone,
+                erroWhatsApp = estado.erroWhatsApp,
                 aoAbrirPagamento = acoes.aoAbrirPagamento,
+                aoEnviarWhatsApp = acoes.aoEnviarWhatsApp,
                 aoEditar = acoes.aoEditar,
                 aoExcluir = acoes.aoExcluir,
             )
@@ -284,12 +288,16 @@ private fun LinhaDeValor(
 
 @Composable
 private fun AcoesDaReserva(
+    telefoneDoCliente: String?,
+    erroWhatsApp: String?,
     aoAbrirPagamento: () -> Unit,
+    aoEnviarWhatsApp: () -> Unit,
     aoEditar: () -> Unit,
     aoExcluir: () -> Unit,
 ) {
     val cores = TemaDoApp.cores
     val formas = TemaDoApp.formas
+    val temTelefone = !telefoneDoCliente.isNullOrBlank()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Button(
             onClick = aoAbrirPagamento,
@@ -301,6 +309,36 @@ private fun AcoesDaReserva(
             ),
         ) {
             Text(text = "Registrar pagamento")
+        }
+        OutlinedButton(
+            onClick = aoEnviarWhatsApp,
+            enabled = temTelefone,
+            modifier = Modifier.fillMaxWidth(),
+            shape = formas.media,
+            border = BorderStroke(1.dp, cores.bordaSuave),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = cores.textoPrincipal,
+                disabledContentColor = cores.textoSecundario,
+            ),
+        ) {
+            Icon(
+                imageVector = IconesDoApp.WhatsApp,
+                contentDescription = null,
+                tint = cores.textoSecundario,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = "Enviar mensagem no WhatsApp")
+        }
+        if (!temTelefone) {
+            Text(
+                text = "Cliente sem telefone cadastrado",
+                style = MaterialTheme.typography.bodySmall,
+                color = cores.textoSecundario,
+            )
+        }
+        erroWhatsApp?.let { erro ->
+            FaixaDeErro(mensagem = erro)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
