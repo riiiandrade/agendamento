@@ -36,4 +36,16 @@ class BarraInferiorDeNavegacaoUnitTest {
         assertFalse(reduzida.ativa)
         assertEquals(0, reduzida.duracaoMs)
     }
+
+    @Test
+    fun especificacaoDePulinhoDefine4dpEm250msERespeitaReducao() {
+        val normal = especificacaoDePulinho(reduzirAnimacoes = false)
+        assertTrue(normal.ativa)
+        assertEquals(4f, normal.alturaDp)
+        assertEquals(250, normal.duracaoMs)
+
+        val reduzida = especificacaoDePulinho(reduzirAnimacoes = true)
+        assertFalse(reduzida.ativa)
+        assertEquals(0, reduzida.duracaoMs)
+    }
 }

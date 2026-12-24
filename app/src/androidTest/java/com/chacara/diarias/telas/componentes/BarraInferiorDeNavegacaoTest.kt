@@ -135,4 +135,37 @@ class BarraInferiorDeNavegacaoTest {
         assertEquals(textoAntes, textoDepois)
         assertEquals(capsulaAntes, capsulaDepois)
     }
+
+    @Test
+    fun tocarEmClientesDisparaPulinhoSemMoverTextoOuCapsula() {
+        val ativa = especificacaoDePulinho(reduzirAnimacoes = false)
+        assertTrue(ativa.ativa)
+        assertEquals(4f, ativa.alturaDp)
+        assertEquals(250, ativa.duracaoMs)
+
+        val reduzida = especificacaoDePulinho(reduzirAnimacoes = true)
+        assertFalse(reduzida.ativa)
+        assertEquals(0, reduzida.duracaoMs)
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                BarraInferiorDeNavegacao(
+                    abaAtual = AbaPrincipal.CLIENTES,
+                    aoSelecionarAba = {},
+                    reduzirAnimacoes = false,
+                )
+            }
+        }
+
+        val textoAntes = regraCompose.onNodeWithText("Clientes").getUnclippedBoundsInRoot()
+        val capsulaAntes = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+
+        regraCompose.onNodeWithText("Clientes").performClick()
+        regraCompose.waitForIdle()
+
+        val textoDepois = regraCompose.onNodeWithText("Clientes").getUnclippedBoundsInRoot()
+        val capsulaDepois = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+        assertEquals(textoAntes, textoDepois)
+        assertEquals(capsulaAntes, capsulaDepois)
+    }
 }

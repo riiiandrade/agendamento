@@ -2,6 +2,8 @@ package com.chacara.diarias.telas.componentes
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -11,15 +13,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 
 private const val ANGULO_VIRAR_PAGINA = 15f
 private const val DURACAO_VIRAR_PAGINA_MS = 300
 private const val DURACAO_IDA_VIRAR_PAGINA_MS = 90
 private const val DURACAO_VOLTA_VIRAR_PAGINA_MS = 210
+private const val ALTURA_PULINHO_DP = 4f
+private const val DURACAO_PULINHO_MS = 250
+private const val DURACAO_SUBIDA_PULINHO_MS = 100
 
 data class EspecificacaoDeVirarPagina(
     val ativa: Boolean,
     val anguloMaximoGraus: Float,
+    val duracaoMs: Int,
+)
+
+data class EspecificacaoDePulinho(
+    val ativa: Boolean,
+    val alturaDp: Float,
     val duracaoMs: Int,
 )
 
@@ -34,6 +46,17 @@ fun especificacaoDeVirarPagina(reduzirAnimacoes: Boolean): EspecificacaoDeVirarP
     )
 }
 
+fun especificacaoDePulinho(reduzirAnimacoes: Boolean): EspecificacaoDePulinho {
+    if (reduzirAnimacoes) {
+        return EspecificacaoDePulinho(ativa = false, alturaDp = 0f, duracaoMs = 0)
+    }
+    return EspecificacaoDePulinho(
+        ativa = true,
+        alturaDp = ALTURA_PULINHO_DP,
+        duracaoMs = DURACAO_PULINHO_MS,
+    )
+}
+
 @Composable
 fun IconeAnimadoDaAba(
     aba: AbaPrincipal,
@@ -43,6 +66,11 @@ fun IconeAnimadoDaAba(
 ) {
     when (aba) {
         AbaPrincipal.CALENDARIO -> IconeDeAgendamentosAnimado(
+            gatilho = gatilho,
+            cor = cor,
+            reduzirAnimacoes = reduzirAnimacoes,
+        )
+        AbaPrincipal.CLIENTES -> IconeDeClientesAnimado(
             gatilho = gatilho,
             cor = cor,
             reduzirAnimacoes = reduzirAnimacoes,
@@ -84,6 +112,41 @@ private fun IconeDeAgendamentosAnimado(
         modifier = Modifier.graphicsLayer {
             rotationX = angulo.value
             transformOrigin = TransformOrigin(0.5f, 0f)
+        },
+    )
+}
+
+@Composable
+private fun IconeDeClientesAnimado(
+    gatilho: Int,
+    cor: Color,
+    reduzirAnimacoes: Boolean,
+) {
+    val especificacao = especificacaoDePulinho(reduzirAnimacoes)
+    val deslocamentoDp = remember { Animatable(0f) }
+
+    LaunchedEffect(gatilho, especificacao.ativa) {
+        if (gatilho == 0 || !especificacao.ativa) return@LaunchedEffect
+        deslocamentoDp.snapTo(0f)
+        deslocamentoDp.animateTo(
+            targetValue = -especificacao.alturaDp,
+            animationSpec = tween(DURACAO_SUBIDA_PULINHO_MS, easing = FastOutSlowInEasing),
+        )
+        deslocamentoDp.animateTo(
+            targetValue = 0f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium,
+            ),
+        )
+    }
+
+    Icon(
+        imageVector = AbaPrincipal.CLIENTES.icone,
+        contentDescription = AbaPrincipal.CLIENTES.rotulo,
+        tint = cor,
+        modifier = Modifier.graphicsLayer {
+            translationY = deslocamentoDp.value.dp.toPx()
         },
     )
 }
