@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -104,7 +105,7 @@ class BarraInferiorDeNavegacaoTest {
     }
 
     @Test
-    fun tocarEmAgendamentosDisparaTrocaDeFolhaSemMoverTextoOuCapsula() {
+    fun tocarEmAgendamentosDisparaQuedaDaFolhaEMudaNumeroApenasQuandoODiaMuda() {
         val ativa = especificacaoDeTrocaDeFolha(reduzirAnimacoes = false)
         assertTrue(ativa.ativa)
         assertEquals(90f, ativa.anguloFinalGraus)
@@ -114,18 +115,21 @@ class BarraInferiorDeNavegacaoTest {
         assertFalse(reduzida.ativa)
         assertEquals(0, reduzida.duracaoMs)
 
+        var diaAtualDoAparelho = 24
         regraCompose.setContent {
             AgendamentoTheme(temaEscuro = true) {
                 BarraInferiorDeNavegacao(
                     abaAtual = AbaPrincipal.CALENDARIO,
                     aoSelecionarAba = {},
                     reduzirAnimacoes = false,
+                    obterDiaAtual = { diaAtualDoAparelho },
                 )
             }
         }
 
         val textoAntes = regraCompose.onNodeWithText("Agendamentos").getUnclippedBoundsInRoot()
         val capsulaAntes = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
+        regraCompose.onNodeWithTag("numero_folha_agendamentos", useUnmergedTree = true).assertTextEquals("24")
 
         regraCompose.onNodeWithText("Agendamentos").performClick()
         regraCompose.waitForIdle()
@@ -134,6 +138,13 @@ class BarraInferiorDeNavegacaoTest {
         val capsulaDepois = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
         assertEquals(textoAntes, textoDepois)
         assertEquals(capsulaAntes, capsulaDepois)
+        regraCompose.onNodeWithTag("numero_folha_agendamentos", useUnmergedTree = true).assertTextEquals("24")
+
+        diaAtualDoAparelho = 25
+        regraCompose.onNodeWithText("Agendamentos").performClick()
+        regraCompose.waitForIdle()
+
+        regraCompose.onNodeWithTag("numero_folha_agendamentos", useUnmergedTree = true).assertTextEquals("25")
     }
 
     @Test

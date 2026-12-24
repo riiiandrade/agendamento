@@ -177,6 +177,7 @@ fun BarraInferiorDeNavegacao(
     abaAtual: AbaPrincipal,
     aoSelecionarAba: (AbaPrincipal) -> Unit,
     reduzirAnimacoes: Boolean = animacoesReduzidasNoSistema(LocalContext.current),
+    obterDiaAtual: () -> Int = { java.time.LocalDate.now().dayOfMonth },
 ) {
     val estilo = estiloDaBarraInferior(TemaDoApp.cores)
     val configuracao = configuracaoDaCapsula(reduzirAnimacoes)
@@ -219,6 +220,7 @@ fun BarraInferiorDeNavegacao(
                         selecionada = aba == abaAtual,
                         estilo = estilo,
                         configuracao = configuracao,
+                        obterDiaAtual = obterDiaAtual,
                         aoSelecionar = { aoSelecionarAba(aba) },
                         modifier = Modifier.weight(1f),
                     )
@@ -234,6 +236,7 @@ private fun ItemDaBarraInferior(
     selecionada: Boolean,
     estilo: EstiloDaBarraInferior,
     configuracao: ConfiguracaoDaCapsula,
+    obterDiaAtual: () -> Int,
     aoSelecionar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -271,6 +274,7 @@ private fun ItemDaBarraInferior(
                 gatilho = contadorDeToques,
                 cor = corConteudo,
                 reduzirAnimacoes = !configuracao.animada,
+                obterDiaAtual = obterDiaAtual,
             )
         }
         Spacer(modifier = Modifier.height(Espacamento.extraPequeno))

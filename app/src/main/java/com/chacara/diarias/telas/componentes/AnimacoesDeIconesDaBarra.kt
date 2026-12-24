@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +38,6 @@ import kotlinx.coroutines.launch
 
 private const val ANGULO_TROCA_DE_FOLHA = 90f
 private const val DURACAO_TROCA_DE_FOLHA_MS = 250
-private const val ULTIMO_DIA_DO_MES = 31
 private const val ALTURA_PULINHO_DP = 4f
 private const val DURACAO_PULINHO_MS = 250
 private const val DURACAO_SUBIDA_PULINHO_MS = 100
@@ -81,10 +81,9 @@ fun especificacaoDeTrocaDeFolha(reduzirAnimacoes: Boolean): EspecificacaoDeTroca
     )
 }
 
-fun proximoNumeroDaFolha(numeroAtual: Int): Int {
-    if (numeroAtual >= ULTIMO_DIA_DO_MES) return 1
-    return numeroAtual + 1
-}
+fun proximoNumeroDaFolha(diaAtualDoAparelho: Int): Int = diaAtualDoAparelho
+
+fun numeroDaFolhaDeAgendamentos(dia: Int): String = dia.toString()
 
 fun especificacaoDePulinho(reduzirAnimacoes: Boolean): EspecificacaoDePulinho {
     if (reduzirAnimacoes) {
@@ -129,12 +128,14 @@ fun IconeAnimadoDaAba(
     gatilho: Int,
     cor: Color,
     reduzirAnimacoes: Boolean,
+    obterDiaAtual: () -> Int = { LocalDate.now().dayOfMonth },
 ) {
     when (aba) {
         AbaPrincipal.CALENDARIO -> IconeDeAgendamentosAnimado(
             gatilho = gatilho,
             cor = cor,
             reduzirAnimacoes = reduzirAnimacoes,
+            obterDiaAtual = obterDiaAtual,
         )
         AbaPrincipal.CLIENTES -> IconeDeClientesAnimado(
             gatilho = gatilho,
@@ -159,25 +160,34 @@ private fun IconeDeAgendamentosAnimado(
     gatilho: Int,
     cor: Color,
     reduzirAnimacoes: Boolean,
+    obterDiaAtual: () -> Int,
 ) {
     val especificacao = especificacaoDeTrocaDeFolha(reduzirAnimacoes)
-    var numeroAtual by remember { mutableIntStateOf(LocalDate.now().dayOfMonth) }
+    var diaExibido by remember { mutableIntStateOf(obterDiaAtual()) }
+    var diaDaFolhaDeTras by remember { mutableIntStateOf(diaExibido) }
     var trocandoFolha by remember { mutableStateOf(false) }
     val angulo = remember { Animatable(0f) }
 
     LaunchedEffect(gatilho, especificacao.ativa) {
-        if (gatilho == 0) return@LaunchedEffect
-        if (!especificacao.ativa) {
-            numeroAtual = proximoNumeroDaFolha(numeroAtual)
+        val diaAtual = proximoNumeroDaFolha(obterDiaAtual())
+        if (gatilho == 0) {
+            diaExibido = diaAtual
+            diaDaFolhaDeTras = diaAtual
             return@LaunchedEffect
         }
+        if (!especificacao.ativa) {
+            diaExibido = diaAtual
+            diaDaFolhaDeTras = diaAtual
+            return@LaunchedEffect
+        }
+        diaDaFolhaDeTras = diaAtual
         trocandoFolha = true
         angulo.snapTo(0f)
         angulo.animateTo(
             targetValue = especificacao.anguloFinalGraus,
             animationSpec = tween(especificacao.duracaoMs, easing = FastOutLinearInEasing),
         )
-        numeroAtual = proximoNumeroDaFolha(numeroAtual)
+        diaExibido = diaAtual
         trocandoFolha = false
         angulo.snapTo(0f)
     }
@@ -190,12 +200,13 @@ private fun IconeDeAgendamentosAnimado(
     ) {
         if (trocandoFolha) {
             FolhaDoCalendario(
-                numero = proximoNumeroDaFolha(numeroAtual),
+                numero = diaDaFolhaDeTras,
                 cor = cor,
+                tagDoNumero = "numero_folha_agendamentos",
             )
             val progresso = (angulo.value / especificacao.anguloFinalGraus.coerceAtLeast(1f)).coerceIn(0f, 1f)
             FolhaDoCalendario(
-                numero = numeroAtual,
+                numero = diaExibido,
                 cor = cor,
                 modifier = Modifier.graphicsLayer {
                     rotationX = -angulo.value
@@ -206,8 +217,9 @@ private fun IconeDeAgendamentosAnimado(
             return@Box
         }
         FolhaDoCalendario(
-            numero = numeroAtual,
+            numero = diaExibido,
             cor = cor,
+            tagDoNumero = "numero_folha_agendamentos",
         )
     }
 }
@@ -217,7 +229,9 @@ private fun FolhaDoCalendario(
     numero: Int,
     cor: Color,
     modifier: Modifier = Modifier,
+    tagDoNumero: String? = null,
 ) {
+    val modificadorNumero = tagDoNumero?.let { Modifier.testTag(it) } ?: Modifier
     Box(
         modifier = modifier.size(24.dp),
         contentAlignment = Alignment.Center,
@@ -228,12 +242,16 @@ private fun FolhaDoCalendario(
             tint = cor,
         )
         Text(
-            text = numero.toString(),
+            text = numeroDaFolhaDeAgendamentos(numero),
             fontSize = 8.sp,
             lineHeight = 8.sp,
             fontWeight = FontWeight.Bold,
             color = cor,
-            modifier = Modifier.padding(top = 6.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .then(modificadorNumero),
         )
     }
 }

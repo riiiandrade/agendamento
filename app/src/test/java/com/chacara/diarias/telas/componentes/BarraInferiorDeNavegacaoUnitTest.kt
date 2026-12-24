@@ -26,7 +26,7 @@ class BarraInferiorDeNavegacaoUnitTest {
     }
 
     @Test
-    fun especificacaoDeTrocaDeFolhaDefine90GrausEm250msERespeitaReducao() {
+    fun especificacaoDeTrocaDeFolhaDefine90GrausEm250msERespeitaReducaoEDiaAtual() {
         val normal = especificacaoDeTrocaDeFolha(reduzirAnimacoes = false)
         assertTrue(normal.ativa)
         assertEquals(90f, normal.anguloFinalGraus)
@@ -36,8 +36,10 @@ class BarraInferiorDeNavegacaoUnitTest {
         assertFalse(reduzida.ativa)
         assertEquals(0, reduzida.duracaoMs)
 
-        assertEquals(2, proximoNumeroDaFolha(1))
-        assertEquals(1, proximoNumeroDaFolha(31))
+        assertEquals("5", numeroDaFolhaDeAgendamentos(5))
+        assertEquals("24", numeroDaFolhaDeAgendamentos(24))
+        assertEquals(24, proximoNumeroDaFolha(diaAtualDoAparelho = 24))
+        assertEquals(25, proximoNumeroDaFolha(diaAtualDoAparelho = 25))
     }
 
     @Test
