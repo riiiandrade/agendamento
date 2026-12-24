@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -48,8 +48,19 @@ import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.IconesDoApp
+import com.chacara.diarias.telas.tema.CoresDoTema
 import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
+
+data class EstiloDasConfiguracoes(
+    val fundo: Color,
+    val exibeDivisoresEntreSecoes: Boolean = false,
+)
+
+fun estiloDasConfiguracoes(cores: CoresDoTema): EstiloDasConfiguracoes = EstiloDasConfiguracoes(
+    fundo = cores.fundoTela,
+    exibeDivisoresEntreSecoes = false,
+)
 
 data class AcoesDasConfiguracoes(
     val aoSelecionarNoDiaDaEntrada: () -> Unit,
@@ -67,11 +78,11 @@ fun TelaDeConfiguracoes(
     acoes: AcoesDasConfiguracoes,
     modifier: Modifier = Modifier,
 ) {
-    val cores = TemaDoApp.cores
+    val estilo = estiloDasConfiguracoes(TemaDoApp.cores)
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(cores.fundoTela)
+            .background(estilo.fundo)
             .imePadding(),
     ) {
         CabecalhoDeTela(titulo = "Configurações")
@@ -93,7 +104,6 @@ fun TelaDeConfiguracoes(
                 aoSelecionarNoDiaDaEntrada = acoes.aoSelecionarNoDiaDaEntrada,
                 aoSalvarHorasAntes = acoes.aoSalvarHorasAntes,
             )
-            HorizontalDivider(color = cores.bordaSuave)
             SecaoDeTabelaDePrecos(
                 valorDiaDeSemana = estado.valorDiaDeSemanaTexto,
                 valorFimDeSemana = estado.valorFimDeSemanaTexto,
@@ -101,12 +111,10 @@ fun TelaDeConfiguracoes(
                 aoAtualizarValorFimDeSemana = acoes.aoAtualizarValorFimDeSemana,
                 aoSalvarTabelaDePrecos = acoes.aoSalvarTabelaDePrecos,
             )
-            HorizontalDivider(color = cores.bordaSuave)
             SecaoDeAcesso(
                 bloqueioAoAbrir = estado.bloqueioAoAbrir,
                 aoAlternarBloqueioAoAbrir = acoes.aoAlternarBloqueioAoAbrir,
             )
-            HorizontalDivider(color = cores.bordaSuave)
             SecaoDeBackup(aoExportarBackup = acoes.aoExportarBackup)
         }
     }
