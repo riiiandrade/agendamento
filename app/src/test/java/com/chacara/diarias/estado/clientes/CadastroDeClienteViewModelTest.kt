@@ -7,6 +7,7 @@ import com.chacara.diarias.regras.clientes.Nome
 import com.chacara.diarias.regras.clientes.Telefone
 import com.chacara.diarias.regras.reservas.Reserva
 import com.chacara.diarias.regras.servicos.CadastroDeClientes
+import com.chacara.diarias.regras.servicos.HistoricoDeReservas
 import com.chacara.diarias.regras.servicos.RepositorioDeClientesEmMemoria
 import com.chacara.diarias.regras.servicos.RepositorioDeReservasEmMemoria
 import com.chacara.diarias.regras.valores.Periodo
@@ -104,5 +105,34 @@ class CadastroDeClienteViewModelTest {
             viewModel.estado.value.mensagemDeErro,
         )
         assertNotNull(repositorioDeClientes.buscarPorId(idCliente))
+    }
+
+    @Test
+    fun carregaHistoricoDoClienteNaEdicaoNaOrdemRecebidaComTotais() = runTest {
+        val repositorioDeClientes = RepositorioDeClientesEmMemoria()
+        val repositorioDeReservas = RepositorioDeReservasEmMemoria()
+        val idCliente = repositorioDeClientes.salvar(
+            Cliente(IdDoCliente.NOVO, Nome("Mariana Silva"), Telefone("11987654321"), null),
+        )
+        val periodoAntigo = Periodo(LocalDateTime.of(2027, 1, 5, 14, 0), LocalDateTime.of(2027, 1, 6, 12, 0))
+        val periodoRecente = Periodo(LocalDateTime.of(2027, 2, 10, 14, 0), LocalDateTime.of(2027, 2, 12, 12, 0))
+        val idAntigo = repositorioDeReservas.salvar(Reserva.nova(idCliente, periodoAntigo, Valor.deReais("300"), Valor.deReais("100")))
+        val idRecente = repositorioDeReservas.salvar(Reserva.nova(idCliente, periodoRecente, Valor.deReais("600"), Valor.deReais("600")))
+
+        val cadastro = CadastroDeClientes(repositorioDeClientes, repositorioDeReservas)
+        val historico = HistoricoDeReservas(repositorioDeClientes, repositorioDeReservas)
+        val viewModel = CadastroDeClienteViewModel(
+            cadastroDeClientes = cadastro,
+            repositorioDeClientes = repositorioDeClientes,
+            idDoCliente = idCliente,
+            acaoDeCarregarHistorico = historico::historicoDoCliente,
+        )
+        advanceUntilIdle()
+
+        assertEquals(Valor.deReais("700"), viewModel.estado.value.totalPago)
+        assertEquals(Valor.deReais("200"), viewModel.estado.value.totalEmAberto)
+        assertEquals(2, viewModel.estado.value.historico.size)
+        assertEquals(idRecente.valor, viewModel.estado.value.historico[0].idDaReserva)
+        assertEquals(idAntigo.valor, viewModel.estado.value.historico[1].idDaReserva)
     }
 }

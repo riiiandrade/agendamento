@@ -2,6 +2,7 @@ package com.chacara.diarias.telas.clientes
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -32,10 +35,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.chacara.diarias.estado.clientes.EstadoDoCadastroDeCliente
+import com.chacara.diarias.estado.clientes.ItemDoHistoricoDoCliente
 import com.chacara.diarias.regras.clientes.IdDoCliente
+import com.chacara.diarias.regras.pagamento.StatusDePagamento
+import com.chacara.diarias.regras.valores.Valor
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.FaixaDeErro
+import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
 import com.chacara.diarias.telas.componentes.IconesDoApp
 import com.chacara.diarias.telas.componentes.estiloDaBarraSuperior
 import com.chacara.diarias.telas.tema.CoresDoTema
@@ -70,6 +77,7 @@ fun TelaDeCadastroDeCliente(
     aoSolicitarExclusao: () -> Unit = {},
     aoCancelarExclusao: () -> Unit = {},
     aoConfirmarExclusao: () -> Unit = {},
+    aoAbrirReserva: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val cores = TemaDoApp.cores
@@ -101,6 +109,12 @@ fun TelaDeCadastroDeCliente(
                 FaixaDeErro(mensagem = erro)
             }
             if (estado.idEmEdicao != IdDoCliente.NOVO) {
+                SecaoDeHistoricoDoCliente(
+                    totalPago = estado.totalPago,
+                    totalEmAberto = estado.totalEmAberto,
+                    itens = estado.historico,
+                    aoAbrirReserva = aoAbrirReserva,
+                )
                 BotaoDeExcluirCliente(
                     fundo = estilo.fundoAreaExclusao,
                     aoClicar = aoSolicitarExclusao,
@@ -179,6 +193,120 @@ private fun CampoDoFormulario(
         ),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+private fun SecaoDeHistoricoDoCliente(
+    totalPago: Valor,
+    totalEmAberto: Valor,
+    itens: List<ItemDoHistoricoDoCliente>,
+    aoAbrirReserva: (Long) -> Unit,
+) {
+    val cores = TemaDoApp.cores
+    CartaoPadrao {
+        Column(verticalArrangement = Arrangement.spacedBy(Espacamento.medio)) {
+            Text(
+                text = "Histórico",
+                style = MaterialTheme.typography.titleMedium,
+                color = cores.textoPrincipal,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Espacamento.medio),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Total pago",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cores.textoSecundario,
+                    )
+                    Text(
+                        text = FormatadorDeExibicao.moeda(totalPago),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = cores.pagoTexto,
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Em aberto",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cores.textoSecundario,
+                    )
+                    Text(
+                        text = FormatadorDeExibicao.moeda(totalEmAberto),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = cores.pendenteTexto,
+                    )
+                }
+            }
+            if (itens.isEmpty()) {
+                Text(
+                    text = "Nenhuma reserva ainda",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cores.textoSecundario,
+                )
+            }
+            itens.forEachIndexed { indice, item ->
+                if (indice > 0) {
+                    HorizontalDivider(color = cores.bordaSuave)
+                }
+                LinhaDoHistoricoDoCliente(
+                    item = item,
+                    aoClicar = { item.idDaReserva?.let(aoAbrirReserva) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinhaDoHistoricoDoCliente(
+    item: ItemDoHistoricoDoCliente,
+    aoClicar: () -> Unit,
+) {
+    val cores = TemaDoApp.cores
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = item.idDaReserva != null, onClick = aoClicar)
+            .padding(vertical = Espacamento.pequeno),
+        verticalArrangement = Arrangement.spacedBy(Espacamento.extraPequeno),
+    ) {
+        Text(
+            text = "${FormatadorDeExibicao.dataHora(item.entrada)} – ${FormatadorDeExibicao.dataHora(item.saida)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = cores.textoPrincipal,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = FormatadorDeExibicao.moeda(item.valorTotal),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = cores.textoPrincipal,
+            )
+            Text(
+                text = situacaoDoHistorico(item.status),
+                style = MaterialTheme.typography.bodySmall,
+                color = corDaSituacaoNoHistorico(item.status),
+            )
+        }
+    }
+}
+
+private fun situacaoDoHistorico(status: StatusDePagamento): String = when (status) {
+    StatusDePagamento.PAGO -> "Pago"
+    StatusDePagamento.PENDENTE -> "Parcial"
+    StatusDePagamento.SEM_INFORMACAO -> "Sem informação"
+}
+
+@Composable
+private fun corDaSituacaoNoHistorico(status: StatusDePagamento): Color = when (status) {
+    StatusDePagamento.PAGO -> TemaDoApp.cores.pagoTexto
+    StatusDePagamento.PENDENTE -> TemaDoApp.cores.pendenteTexto
+    StatusDePagamento.SEM_INFORMACAO -> TemaDoApp.cores.textoSecundario
 }
 
 @Composable

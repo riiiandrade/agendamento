@@ -515,6 +515,7 @@ private fun SecaoDeCadastroDeCliente(
             dependencias.cadastroDeClientes,
             dependencias.repositorioDeClientes,
             rota.idDoCliente,
+            dependencias.historicoDeReservas::historicoDoCliente,
         )
     }
     val estado by viewModel.estado.collectAsState()
@@ -543,6 +544,7 @@ private fun SecaoDeCadastroDeCliente(
         aoSolicitarExclusao = viewModel::solicitarExclusao,
         aoCancelarExclusao = viewModel::cancelarExclusao,
         aoConfirmarExclusao = viewModel::confirmarExclusao,
+        aoAbrirReserva = { id -> navegador.abrir(RotaDoApp.DetalheDaReserva(IdDaReserva(id))) },
     )
 }
 
