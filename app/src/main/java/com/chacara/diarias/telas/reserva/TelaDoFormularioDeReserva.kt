@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.chacara.diarias.telas.componentes.IconesDoApp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
@@ -36,7 +37,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -334,6 +338,7 @@ private fun SeletorDeDataEHora(
     aoAlterar: (LocalDate, LocalTime) -> Unit,
 ) {
     var exibindoCalendario by remember { mutableStateOf(false) }
+    var exibindoRelogio by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -354,6 +359,7 @@ private fun SeletorDeDataEHora(
             CampoDeExibicaoHora(
                 hora = hora,
                 modifier = Modifier.weight(1f),
+                aoClicar = { exibindoRelogio = true },
             )
         }
         BotoesDeAjusteDeDataEHora(
@@ -369,6 +375,17 @@ private fun SeletorDeDataEHora(
             aoConfirmar = { novaData ->
                 exibindoCalendario = false
                 aoAlterar(novaData, hora)
+            },
+        )
+    }
+
+    if (exibindoRelogio) {
+        DialogoDeHora(
+            horaAtual = hora,
+            aoFechar = { exibindoRelogio = false },
+            aoConfirmar = { novaHora ->
+                exibindoRelogio = false
+                aoAlterar(data, novaHora)
             },
         )
     }
@@ -411,10 +428,11 @@ private fun CampoDeExibicaoData(
 private fun CampoDeExibicaoHora(
     hora: LocalTime,
     modifier: Modifier = Modifier,
+    aoClicar: () -> Unit,
 ) {
     val cores = TemaDoApp.cores
     Surface(
-        modifier = modifier,
+        modifier = modifier.clickable(onClick = aoClicar),
         shape = TemaDoApp.formas.media,
         color = cores.fundoTela,
         border = BorderStroke(1.dp, cores.bordaSuave),
@@ -507,6 +525,49 @@ private fun DialogoDeData(
     ) {
         DatePicker(state = estadoDoSeletor)
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DialogoDeHora(
+    horaAtual: LocalTime,
+    aoFechar: () -> Unit,
+    aoConfirmar: (LocalTime) -> Unit,
+) {
+    val estadoDoSeletor = rememberTimePickerState(
+        initialHour = horaAtual.hour,
+        initialMinute = horaAtual.minute,
+        is24Hour = true,
+    )
+
+    AlertDialog(
+        onDismissRequest = aoFechar,
+        modifier = Modifier.testTag("dialogo_seletor_hora"),
+        containerColor = TemaDoApp.cores.superficieCartao,
+        title = {
+            Text(
+                text = "Selecionar hora",
+                color = TemaDoApp.cores.textoPrincipal,
+            )
+        },
+        text = {
+            TimePicker(state = estadoDoSeletor)
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    aoConfirmar(LocalTime.of(estadoDoSeletor.hour, estadoDoSeletor.minute))
+                },
+            ) {
+                Text("Confirmar")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = aoFechar) {
+                Text("Cancelar")
+            }
+        },
+    )
 }
 
 @Composable

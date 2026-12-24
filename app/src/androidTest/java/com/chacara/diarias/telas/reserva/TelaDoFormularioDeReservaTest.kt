@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -201,5 +203,49 @@ class TelaDoFormularioDeReservaTest {
 
         regraCompose.onNodeWithText("Nova reserva").assertIsDisplayed()
         regraCompose.onNodeWithText("Salvar reserva").assertIsDisplayed()
+    }
+
+    @Test
+    fun seletorDeHoraAbreAoTocarNoCampoConfirmaECancela() {
+        var horaEntradaAtualizada: LocalTime? = null
+        var horaSaidaAtualizada: LocalTime? = null
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                TelaDoFormularioDeReserva(
+                    estado = EstadoDoFormularioDeReserva(
+                        dataEntrada = LocalDate.of(2027, 1, 23),
+                        horaEntrada = LocalTime.of(14, 0),
+                        dataSaida = LocalDate.of(2027, 1, 25),
+                        horaSaida = LocalTime.of(12, 0),
+                    ),
+                    acoes = AcoesDoFormularioDeReserva(
+                        aoAtualizarBuscaDeCliente = {},
+                        aoSelecionarCliente = {},
+                        aoCadastrarNovoCliente = {},
+                        aoAtualizarEntrada = { _, hora -> horaEntradaAtualizada = hora },
+                        aoAtualizarSaida = { _, hora -> horaSaidaAtualizada = hora },
+                        aoAtualizarValorTotal = {},
+                        aoRestaurarCalculoAutomatico = {},
+                        aoAtualizarValorRecebido = {},
+                        aoSalvar = {},
+                        aoCancelar = {},
+                    ),
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("14:00").performClick()
+        regraCompose.onNodeWithTag("dialogo_seletor_hora").assertIsDisplayed()
+        regraCompose.onAllNodesWithText("Cancelar")[0].performClick()
+        regraCompose.onNodeWithTag("dialogo_seletor_hora").assertDoesNotExist()
+        assertEquals(null, horaEntradaAtualizada)
+        regraCompose.onNodeWithText("14:00").assertIsDisplayed()
+
+        regraCompose.onNodeWithText("12:00").performClick()
+        regraCompose.onNodeWithTag("dialogo_seletor_hora").assertIsDisplayed()
+        regraCompose.onNodeWithText("Confirmar").performClick()
+        regraCompose.onNodeWithTag("dialogo_seletor_hora").assertDoesNotExist()
+        assertEquals(LocalTime.of(12, 0), horaSaidaAtualizada)
     }
 }
