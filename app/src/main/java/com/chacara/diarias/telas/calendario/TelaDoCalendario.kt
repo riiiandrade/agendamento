@@ -37,6 +37,7 @@ import com.chacara.diarias.estado.calendario.EstadoDoCalendario
 import com.chacara.diarias.regras.servicos.SituacaoDoDia
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.SeletorDeMes
+import com.chacara.diarias.telas.componentes.estiloDaBarraSuperior
 import com.chacara.diarias.telas.tema.CoresDoTema
 import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
@@ -128,11 +129,11 @@ private fun CabecalhoDoCalendario(
     aoAvancarMes: () -> Unit,
     aoBloquearDatas: () -> Unit,
 ) {
-    val cores = TemaDoApp.cores
+    val estilo = estiloDaBarraSuperior(TemaDoApp.cores)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(cores.superficieCartao)
+            .background(estilo.fundo)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -146,7 +147,7 @@ private fun CabecalhoDoCalendario(
             Icon(
                 imageVector = IconesDoApp.Cadeado,
                 contentDescription = "Bloquear datas",
-                tint = cores.textoPrincipal,
+                tint = estilo.conteudo,
             )
         }
     }

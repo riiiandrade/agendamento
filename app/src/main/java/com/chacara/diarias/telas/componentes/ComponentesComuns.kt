@@ -41,6 +41,16 @@ enum class AbaPrincipal(val rotulo: String, val icone: ImageVector) {
     CONFIGURACOES("Configurações", IconesDoApp.Configuracoes),
 }
 
+data class EstiloDaBarraSuperior(
+    val fundo: Color,
+    val conteudo: Color,
+)
+
+fun estiloDaBarraSuperior(cores: CoresDoTema): EstiloDaBarraSuperior = EstiloDaBarraSuperior(
+    fundo = cores.fundoTela,
+    conteudo = cores.textoPrincipal,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CabecalhoDeTela(
@@ -48,14 +58,14 @@ fun CabecalhoDeTela(
     aoVoltar: (() -> Unit)? = null,
     acoes: @Composable () -> Unit = {},
 ) {
-    val cores = TemaDoApp.cores
+    val estilo = estiloDaBarraSuperior(TemaDoApp.cores)
     CenterAlignedTopAppBar(
         title = {
             Text(
                 text = titulo,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = cores.textoPrincipal,
+                color = estilo.conteudo,
             )
         },
         navigationIcon = {
@@ -64,14 +74,18 @@ fun CabecalhoDeTela(
                     Icon(
                         imageVector = IconesDoApp.SetaEsquerda,
                         contentDescription = "Voltar",
-                        tint = cores.textoPrincipal,
+                        tint = estilo.conteudo,
                     )
                 }
             }
         },
         actions = { acoes() },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = cores.superficieCartao,
+            containerColor = estilo.fundo,
+            scrolledContainerColor = estilo.fundo,
+            navigationIconContentColor = estilo.conteudo,
+            titleContentColor = estilo.conteudo,
+            actionIconContentColor = estilo.conteudo,
         ),
     )
 }
