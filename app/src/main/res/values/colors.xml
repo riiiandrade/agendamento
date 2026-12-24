@@ -9,4 +9,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="splash_fundo_claro">#FFF5F7F9</color>
     <color name="splash_fundo_escuro">#FF07131D</color>
+    <color name="widget_fundo">#FFFFFFFF</color>
+    <color name="widget_texto_principal">#FF17212B</color>
+    <color name="widget_texto_secundario">#FF667482</color>
 </resources>

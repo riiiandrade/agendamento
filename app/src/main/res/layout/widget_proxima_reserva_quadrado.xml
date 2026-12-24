@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/fundo_widget_proxima_reserva"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/widget_titulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/inter_regular"
+        android:maxLines="1"
+        android:text="@string/widget_titulo_padrao"
+        android:textColor="@color/widget_texto_secundario"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/widget_nome"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:gravity="center_vertical"
+        android:lineSpacingMultiplier="1.05"
+        android:maxLines="2"
+        android:text="@string/widget_sem_reserva"
+        android:textColor="@color/widget_texto_principal"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_periodo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/inter_regular"
+        android:lineSpacingMultiplier="1.15"
+        android:maxLines="2"
+        android:textColor="@color/widget_texto_secundario"
+        android:textSize="12sp"
+        android:visibility="gone" />
+</LinearLayout>

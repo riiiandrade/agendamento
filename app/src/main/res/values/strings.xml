@@ -2,4 +2,10 @@
     <string name="app_name">agendamento</string>
     <string name="acesso_titulo">Desbloquear o app</string>
     <string name="acesso_subtitulo">Use a biometria ou a senha do aparelho</string>
+    <string name="widget_retangular_rotulo">Próxima reserva (2×1)</string>
+    <string name="widget_retangular_descricao">Mostra a próxima reserva em formato retangular</string>
+    <string name="widget_quadrado_rotulo">Próxima reserva (2×2)</string>
+    <string name="widget_quadrado_descricao">Mostra a próxima reserva em formato quadrado</string>
+    <string name="widget_titulo_padrao">Próxima reserva</string>
+    <string name="widget_sem_reserva">Nenhuma reserva próxima</string>
 </resources>

@@ -37,6 +37,28 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".widget.WidgetProximaReservaRetangular"
+            android:exported="false"
+            android:label="@string/widget_retangular_rotulo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_proxima_reserva_retangular" />
+        </receiver>
+        <receiver
+            android:name=".widget.WidgetProximaReservaQuadrado"
+            android:exported="false"
+            android:label="@string/widget_quadrado_rotulo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_proxima_reserva_quadrado" />
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.arquivos"
