@@ -80,7 +80,7 @@ fun AgendamentoTheme(
         MaterialTheme(
             colorScheme = esquemaDeCoresDe(cores, temaEscuro),
             shapes = FormasMaterial,
-            typography = Typography,
+            typography = tipografiaPara(cores),
             content = content,
         )
     }

@@ -1,6 +1,7 @@
 package com.chacara.diarias.telas.tema
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,5 +63,23 @@ class TemaEscuroUnitTest {
         assertEquals(16f, Espacamento.medio.value)
         assertEquals(24f, Espacamento.grande.value)
         assertTrue(Espacamento.alturaMinimaToque.value >= 48f)
+    }
+
+    @Test
+    fun tipografiaUsaPlusJakartaSansParaDestaqueETituloEInterParaOResto() {
+        val tipografiaClara = tipografiaPara(PaletaClara)
+        assertEquals(FontePlusJakartaSans, tipografiaClara.headlineSmall.fontFamily)
+        assertEquals(FontWeight.Bold, tipografiaClara.headlineSmall.fontWeight)
+        assertEquals(FontePlusJakartaSans, tipografiaClara.titleLarge.fontFamily)
+        assertEquals(FontWeight.SemiBold, tipografiaClara.titleLarge.fontWeight)
+        assertEquals(FonteInter, tipografiaClara.labelLarge.fontFamily)
+        assertEquals(FontWeight.SemiBold, tipografiaClara.labelLarge.fontWeight)
+        assertEquals(FonteInter, tipografiaClara.bodyMedium.fontFamily)
+        assertEquals(FontWeight.Normal, tipografiaClara.bodyMedium.fontWeight)
+        assertEquals(FonteInter, tipografiaClara.bodySmall.fontFamily)
+        assertEquals(PaletaClara.textoSecundario, tipografiaClara.bodySmall.color)
+
+        val tipografiaEscura = tipografiaPara(PaletaEscura)
+        assertEquals(PaletaEscura.textoSecundario, tipografiaEscura.bodySmall.color)
     }
 }
