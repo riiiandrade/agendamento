@@ -1,5 +1,6 @@
 package com.chacara.diarias.telas.resumo
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +15,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,6 +32,7 @@ import com.chacara.diarias.regras.pagamento.StatusDePagamento
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.CartaoPadrao
 import com.chacara.diarias.telas.componentes.EtiquetaDeStatus
+import com.chacara.diarias.telas.componentes.FaixaDeErro
 import com.chacara.diarias.telas.componentes.FormatadorDeExibicao
 import com.chacara.diarias.telas.componentes.SeletorDeMes
 import com.chacara.diarias.telas.tema.Espacamento
@@ -40,6 +44,7 @@ fun TelaDoResumoFinanceiro(
     aoVoltarMes: () -> Unit,
     aoAvancarMes: () -> Unit,
     aoAbrirReserva: (Long) -> Unit,
+    aoGerarRelatorio: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val cores = TemaDoApp.cores
@@ -81,6 +86,28 @@ fun TelaDoResumoFinanceiro(
                     valor = "${estado.resumo.diasAlugados} dias",
                     corDoValor = cores.primaria,
                 )
+            }
+            item {
+                OutlinedButton(
+                    onClick = aoGerarRelatorio,
+                    enabled = !estado.gerandoRelatorio,
+                    shape = TemaDoApp.formas.padrao,
+                    border = BorderStroke(1.dp, cores.bordaSuave),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cores.primaria),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(Espacamento.alturaMinimaToque),
+                ) {
+                    Text(
+                        text = if (estado.gerandoRelatorio) "Gerando relatório..." else "Gerar relatório do mês",
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            estado.erroRelatorio?.let { erro ->
+                item {
+                    FaixaDeErro(mensagem = erro)
+                }
             }
             if (estado.resumo.reservasSemInformacao > 0) {
                 item {

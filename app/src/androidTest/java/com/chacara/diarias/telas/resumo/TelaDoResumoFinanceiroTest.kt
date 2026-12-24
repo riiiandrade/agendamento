@@ -58,4 +58,28 @@ class TelaDoResumoFinanceiroTest {
         regraCompose.onNodeWithText("Carlos Andrade").performClick()
         assertEquals(7L, reservaAberta)
     }
+
+    @Test
+    fun exibeBotaoGerarRelatorioDoMesEAcionaAcao() {
+        var gerouRelatorio = false
+
+        regraCompose.setContent {
+            AgendamentoTheme {
+                TelaDoResumoFinanceiro(
+                    estado = EstadoDoResumoFinanceiro(
+                        mesAtual = YearMonth.of(2027, 1),
+                        erroRelatorio = "Não foi possível gerar o relatório em PDF.",
+                    ),
+                    aoVoltarMes = {},
+                    aoAvancarMes = {},
+                    aoAbrirReserva = {},
+                    aoGerarRelatorio = { gerouRelatorio = true },
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Não foi possível gerar o relatório em PDF.").assertIsDisplayed()
+        regraCompose.onNodeWithText("Gerar relatório do mês").assertIsDisplayed().performClick()
+        org.junit.Assert.assertTrue(gerouRelatorio)
+    }
 }

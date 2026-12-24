@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chacara.diarias.regras.clientes.Clientes
 import com.chacara.diarias.regras.pagamento.StatusDePagamento
+import com.chacara.diarias.regras.relatorio.DadosDoRelatorioMensal
+import com.chacara.diarias.regras.relatorio.ResultadoDoRelatorioMensal
 import com.chacara.diarias.regras.repositorios.RepositorioDeClientes
 import com.chacara.diarias.regras.repositorios.RepositorioDeReservas
 import com.chacara.diarias.regras.reservas.Reserva
@@ -33,6 +35,8 @@ data class EstadoDoResumoFinanceiro(
     val mesAtual: YearMonth,
     val resumo: ResumoDoMes = ResumoDoMes(Valor.ZERO, Valor.ZERO, 0, 0),
     val reservasDoMes: List<ItemDeReservaDoResumo> = emptyList(),
+    val gerandoRelatorio: Boolean = false,
+    val erroRelatorio: String? = null,
 )
 
 class ResumoFinanceiroViewModel(
@@ -40,6 +44,10 @@ class ResumoFinanceiroViewModel(
     private val repositorioDeReservas: RepositorioDeReservas,
     private val repositorioDeClientes: RepositorioDeClientes,
     mesInicial: YearMonth = YearMonth.now(),
+    private val acaoDeBuscarDadosDoRelatorio: suspend (Int, Int) -> ResultadoDoRelatorioMensal = { _, _ ->
+        ResultadoDoRelatorioMensal.MesInvalido
+    },
+    private val acaoDeGerarECompartilharPdf: suspend (YearMonth, DadosDoRelatorioMensal) -> Unit = { _, _ -> },
 ) : ViewModel() {
 
     private val estadoInterno = MutableStateFlow(EstadoDoResumoFinanceiro(mesAtual = mesInicial))
@@ -59,6 +67,30 @@ class ResumoFinanceiroViewModel(
         trocarMes(estadoInterno.value.mesAtual.minusMonths(1))
     }
 
+    fun gerarRelatorioDoMes() {
+        val mes = estadoInterno.value.mesAtual
+        estadoInterno.update { it.copy(gerandoRelatorio = true, erroRelatorio = null) }
+        viewModelScope.launch {
+            val resultado = acaoDeBuscarDadosDoRelatorio(mes.monthValue, mes.year)
+            if (resultado !is ResultadoDoRelatorioMensal.RelatorioGerado) {
+                estadoInterno.update {
+                    it.copy(
+                        gerandoRelatorio = false,
+                        erroRelatorio = "Não foi possível gerar o relatório em PDF.",
+                    )
+                }
+                return@launch
+            }
+            val compartilhado = runCatching { acaoDeGerarECompartilharPdf(mes, resultado.dados) }
+            estadoInterno.update {
+                it.copy(
+                    gerandoRelatorio = false,
+                    erroRelatorio = if (compartilhado.isFailure) "Não foi possível gerar o relatório em PDF." else null,
+                )
+            }
+        }
+    }
+
     private fun trocarMes(novoMes: YearMonth) {
         estadoInterno.update { it.copy(mesAtual = novoMes) }
         observarMes(novoMes)
@@ -72,14 +104,14 @@ class ResumoFinanceiroViewModel(
                 repositorioDeReservas.observarTodas(),
                 repositorioDeClientes.observarPorNome(""),
             ) { resumo, reservas, clientes ->
-                EstadoDoResumoFinanceiro(
-                    mesAtual = mes,
-                    resumo = resumo,
-                    reservasDoMes = montarItens(mes, reservas, clientes),
-                )
-            }.collect { novoEstado ->
-                estadoInterno.value = novoEstado
-            }
+                estadoInterno.update { atual ->
+                    atual.copy(
+                        mesAtual = mes,
+                        resumo = resumo,
+                        reservasDoMes = montarItens(mes, reservas, clientes),
+                    )
+                }
+            }.collect { }
         }
     }
 

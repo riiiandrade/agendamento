@@ -68,6 +68,7 @@ import com.chacara.diarias.telas.reserva.AcoesDoDetalheDaReserva
 import com.chacara.diarias.telas.reserva.AcoesDoFormularioDeReserva
 import com.chacara.diarias.telas.reserva.TelaDoDetalheDaReserva
 import com.chacara.diarias.telas.reserva.TelaDoFormularioDeReserva
+import com.chacara.diarias.telas.resumo.ExportadorDeRelatorioPdf
 import com.chacara.diarias.telas.resumo.TelaDoResumoFinanceiro
 import java.time.LocalDate
 import java.time.YearMonth
@@ -210,11 +211,18 @@ fun AppDeDiarias(
     val clientesViewModel = remember(dependencias) {
         ListaDeClientesViewModel(dependencias.cadastroDeClientes)
     }
-    val resumoViewModel = remember(dependencias) {
+    val contexto = LocalContext.current
+    val resumoViewModel = remember(dependencias, contexto) {
+        val exportadorPdf = ExportadorDeRelatorioPdf(contexto)
         ResumoFinanceiroViewModel(
             dependencias.resumoFinanceiro,
             dependencias.repositorioDeReservas,
             dependencias.repositorioDeClientes,
+            acaoDeBuscarDadosDoRelatorio = dependencias.relatorioMensal::dadosDoRelatorioMensal,
+            acaoDeGerarECompartilharPdf = { mes, dados ->
+                val intent = exportadorPdf.gerarECompartilhar(mes, dados)
+                contexto.startActivity(intent)
+            },
         )
     }
     val configuracoesViewModel = remember(dependencias) {
@@ -346,6 +354,7 @@ private fun SecaoDeResumoFinanceiro(viewModel: ResumoFinanceiroViewModel, navega
         aoVoltarMes = viewModel::voltarMes,
         aoAvancarMes = viewModel::avancarMes,
         aoAbrirReserva = { id -> navegador.abrir(RotaDoApp.DetalheDaReserva(IdDaReserva(id))) },
+        aoGerarRelatorio = viewModel::gerarRelatorioDoMes,
     )
 }
 
