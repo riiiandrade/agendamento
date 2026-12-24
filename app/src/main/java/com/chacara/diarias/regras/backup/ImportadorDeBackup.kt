@@ -32,11 +32,14 @@ class ImportadorDeBackup(
 
     /** Os dados já foram trocados: uma falha aqui não pode ser informada como "nada mudou". */
     private suspend fun trocarLembretes(antigas: Reservas, novas: Reservas) = try {
-        antigas.forEach { lembretes.cancelar(it.id) }
+        cancelarTodos(antigas)
         lembretes.reagendarTodos(novas)
     } catch (cancelamento: CancellationException) {
         throw cancelamento
     } catch (_: Exception) {
         // Os lembretes voltam a ser agendados quando o aparelho reinicia ou a antecedência muda.
     }
+
+    private suspend fun cancelarTodos(reservasAntigas: Reservas) =
+        reservasAntigas.forEach { lembretes.cancelar(it.id) }
 }
