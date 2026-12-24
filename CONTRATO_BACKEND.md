@@ -44,6 +44,12 @@ val composicao = (application as AplicacaoDiarias).composicao   // com.chacara.d
 - `HistoricoDoCliente`: `reservas: List<ReservaDoHistorico>` (da entrada mais recente para a mais antiga), `totalPago: Valor`, `totalEmAberto: Valor`. Sem reservas: lista vazia e totais zerados.
 - `ReservaDoHistorico`: `entrada`, `saida` (`LocalDateTime`), `valorTotal: Valor`, `valorRecebido: Valor?`, `saldoAReceber: Valor?`, `status: StatusDePagamento`. Com `SEM_INFORMACAO`, recebido e saldo são nulos e ficam fora dos totais.
 
+**`relatorioMensal: RelatorioMensal`**
+- `suspend dadosDoRelatorioMensal(mes: Int, ano: Int): ResultadoDoRelatorioMensal` (selado): `RelatorioGerado(dados: DadosDoRelatorioMensal)`, `MesInvalido` (mês fora de 1 a 12)
+- `DadosDoRelatorioMensal`: `reservas: List<ReservaDoRelatorio>` (só as que começam no mês, em ordem de entrada), `totalRecebido: Valor`, `totalAReceber: Valor`, `quantidadeDeDiasAlugados: Int`. Mês sem reservas: lista vazia e totais zerados.
+- `ReservaDoRelatorio`: `cliente: DadosDoCliente`, `entrada`, `saida` (`LocalDateTime`), `valorTotal: Valor`, `valorRecebido: Valor?`, `saldoAReceber: Valor?`, `status: StatusDePagamento`. Com `SEM_INFORMACAO`, recebido e saldo são nulos e ficam fora dos totais.
+- `quantidadeDeDiasAlugados` conta pernoites e pode diferir de `ResumoDoMes.diasAlugados`, que conta dias ocupados (inclui o dia da saída).
+
 **`mensagemPadraoDoWhatsApp: MensagemPadraoDoWhatsApp`**
 - `suspend lerMensagemPadraoDoWhatsApp(): String` (sem nada salvo, devolve o texto padrão)
 - `suspend salvarMensagemPadraoDoWhatsApp(texto: String): ResultadoDaMensagemPadrao` (selado): `MensagemSalva`, `TextoVazio` (vazio ou só espaços; o texto anterior foi mantido)

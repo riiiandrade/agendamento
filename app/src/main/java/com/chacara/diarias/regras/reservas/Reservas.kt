@@ -32,6 +32,13 @@ class Reservas(private val itens: List<Reserva>) : Iterable<Reserva> {
     fun daMaisRecenteParaAMaisAntiga(): Reservas =
         Reservas(itens.sortedByDescending { it.periodo.entrada })
 
+    fun daMaisAntigaParaAMaisRecente(): Reservas =
+        Reservas(itens.sortedBy { it.periodo.entrada })
+
+    /** Cada noite cobrada conta um dia; uso no mesmo dia também. Datas repetidas contam uma vez. */
+    fun quantidadeDeDiasAlugados(): Int =
+        itens.flatMap { it.periodo.diariasCobradas() }.distinct().size
+
     /** Soma só as reservas com valor recebido informado. */
     fun totalRecebido(): Valor = somar { it.paraExibicao().valorRecebido }
 
