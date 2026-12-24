@@ -5,6 +5,7 @@ import com.chacara.diarias.estado.RegraDeDispatcherPrincipal
 import com.chacara.diarias.regras.backup.ResultadoDaImportacao
 import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
+import com.chacara.diarias.regras.mensagens.ResultadoDaMensagemPadrao
 import com.chacara.diarias.regras.servicos.AgendadorDeLembretesEmMemoria
 import com.chacara.diarias.regras.servicos.AgendamentoDeReservas
 import com.chacara.diarias.regras.servicos.LembretesDeReservas
@@ -129,5 +130,54 @@ class ConfiguracoesViewModelTest {
         viewModel.confirmarImportacao()
         advanceUntilIdle()
         assertEquals("Arquivo de backup inválido.", viewModel.estado.value.mensagemDeErro)
+    }
+
+    @Test
+    fun carregaESalvaMensagemPadraoDoWhatsAppERecusaTextoVazio() = runTest {
+        val preferenciaAntecedencia = PreferenciaDeAntecedenciaEmMemoria()
+        val preferenciaBloqueio = PreferenciaDeBloqueioEmMemoria(true)
+        val preferenciaTabela = PreferenciaDeTabelaEmMemoria()
+        val agendamento = AgendamentoDeReservas(
+            RepositorioDeReservasEmMemoria(),
+            RepositorioDeDatasBloqueadasEmMemoria(),
+            SugestaoDePreco(preferenciaTabela),
+            LembretesDeReservas(
+                RepositorioDeClientesEmMemoria(),
+                preferenciaAntecedencia,
+                AgendadorDeLembretesEmMemoria(),
+                Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC),
+            ),
+        )
+        var mensagemSalva = "Mensagem inicial {nome}"
+        val viewModel = ConfiguracoesViewModel(
+            preferenciaDeAntecedencia = preferenciaAntecedencia,
+            preferenciaDeBloqueio = preferenciaBloqueio,
+            preferenciaDeTabela = preferenciaTabela,
+            agendamento = agendamento,
+            acaoDeExportarBackup = {},
+            acaoDeLerMensagemWhatsApp = { mensagemSalva },
+            acaoDeSalvarMensagemWhatsApp = { texto ->
+                if (texto.isBlank()) {
+                    ResultadoDaMensagemPadrao.TextoVazio
+                } else {
+                    mensagemSalva = texto
+                    ResultadoDaMensagemPadrao.MensagemSalva
+                }
+            },
+        )
+        advanceUntilIdle()
+        assertEquals("Mensagem inicial {nome}", viewModel.estado.value.mensagemPadraoWhatsApp)
+
+        viewModel.atualizarMensagemWhatsApp("   ")
+        viewModel.salvarMensagemWhatsApp()
+        advanceUntilIdle()
+        assertEquals("Escreva uma mensagem antes de salvar.", viewModel.estado.value.erroMensagemWhatsApp)
+        assertEquals("Mensagem inicial {nome}", mensagemSalva)
+
+        viewModel.atualizarMensagemWhatsApp("Oi {nome}, entrada {entrada} e saída {saida}")
+        viewModel.salvarMensagemWhatsApp()
+        advanceUntilIdle()
+        assertEquals("Oi {nome}, entrada {entrada} e saída {saida}", mensagemSalva)
+        assertEquals("Mensagem salva.", viewModel.estado.value.mensagemDeFeedback)
     }
 }

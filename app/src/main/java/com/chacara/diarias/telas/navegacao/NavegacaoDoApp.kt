@@ -47,6 +47,9 @@ import com.chacara.diarias.regras.servicos.AgendamentoDeReservas
 import com.chacara.diarias.regras.servicos.BloqueioDeDatas
 import com.chacara.diarias.regras.servicos.CadastroDeClientes
 import com.chacara.diarias.regras.servicos.CalendarioDoMes
+import com.chacara.diarias.regras.servicos.HistoricoDeReservas
+import com.chacara.diarias.regras.servicos.MensagemPadraoDoWhatsApp
+import com.chacara.diarias.regras.servicos.RelatorioMensal
 import com.chacara.diarias.regras.servicos.ResumoFinanceiro
 import com.chacara.diarias.telas.bloqueio.TelaDeBloqueioDeDatas
 import com.chacara.diarias.telas.calendario.TelaDoCalendario
@@ -101,6 +104,9 @@ data class DependenciasDoFrontEnd(
     val preferenciaDeTabela: PreferenciaDeTabelaDePrecos,
     val exportarBackup: suspend () -> Unit,
     val importarBackup: suspend (String) -> ResultadoDaImportacao,
+    val mensagemPadraoDoWhatsApp: MensagemPadraoDoWhatsApp,
+    val historicoDeReservas: HistoricoDeReservas,
+    val relatorioMensal: RelatorioMensal,
 ) {
     companion object {
         fun de(
@@ -122,6 +128,9 @@ data class DependenciasDoFrontEnd(
                 aoCompartilharBackup(intent)
             },
             importarBackup = composicao.importadorDeBackup::importar,
+            mensagemPadraoDoWhatsApp = composicao.mensagemPadraoDoWhatsApp,
+            historicoDeReservas = composicao.historicoDeReservas,
+            relatorioMensal = composicao.relatorioMensal,
         )
     }
 }
@@ -214,6 +223,8 @@ fun AppDeDiarias(
             dependencias.agendamentoDeReservas,
             dependencias.exportarBackup,
             dependencias.importarBackup,
+            dependencias.mensagemPadraoDoWhatsApp::lerMensagemPadraoDoWhatsApp,
+            dependencias.mensagemPadraoDoWhatsApp::salvarMensagemPadraoDoWhatsApp,
         )
     }
 
@@ -367,6 +378,8 @@ private fun SecaoDeConfiguracoes(viewModel: ConfiguracoesViewModel) {
             aoImportarBackup = { seletorDeArquivo.launch(arrayOf("application/json")) },
             aoCancelarImportacao = viewModel::cancelarImportacao,
             aoConfirmarImportacao = viewModel::confirmarImportacao,
+            aoAtualizarMensagemWhatsApp = viewModel::atualizarMensagemWhatsApp,
+            aoSalvarMensagemWhatsApp = viewModel::salvarMensagemWhatsApp,
         ),
     )
 }

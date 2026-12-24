@@ -6,6 +6,7 @@ import com.chacara.diarias.regras.backup.ResultadoDaImportacao
 import com.chacara.diarias.regras.lembretes.AntecedenciaDoLembrete
 import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
+import com.chacara.diarias.regras.mensagens.ResultadoDaMensagemPadrao
 import com.chacara.diarias.regras.preco.TabelaDePrecos
 import com.chacara.diarias.regras.preferencias.PreferenciaDeAntecedenciaDoLembrete
 import com.chacara.diarias.regras.preferencias.PreferenciaDeBloqueioAoAbrir
@@ -28,6 +29,8 @@ data class EstadoDasConfiguracoes(
     val mensagemDeFeedback: String? = null,
     val mensagemDeErro: String? = null,
     val exibindoConfirmacaoDeImportacao: Boolean = false,
+    val mensagemPadraoWhatsApp: String = "",
+    val erroMensagemWhatsApp: String? = null,
 )
 
 class ConfiguracoesViewModel(
@@ -39,6 +42,10 @@ class ConfiguracoesViewModel(
     private val acaoDeImportarBackup: suspend (String) -> ResultadoDaImportacao = {
         ResultadoDaImportacao.FalhaAoRestaurar
     },
+    private val acaoDeLerMensagemWhatsApp: suspend () -> String = { "" },
+    private val acaoDeSalvarMensagemWhatsApp: suspend (String) -> ResultadoDaMensagemPadrao = {
+        ResultadoDaMensagemPadrao.MensagemSalva
+    },
 ) : ViewModel() {
 
     private val estadoInterno = MutableStateFlow(EstadoDasConfiguracoes())
@@ -48,6 +55,7 @@ class ConfiguracoesViewModel(
 
     init {
         observarPreferencias()
+        carregarMensagemPadraoWhatsApp()
     }
 
     fun selecionarNoDiaDaEntrada() {
@@ -130,6 +138,41 @@ class ConfiguracoesViewModel(
             val resultado = runCatching { acaoDeImportarBackup(conteudo) }
                 .getOrDefault(ResultadoDaImportacao.FalhaAoRestaurar)
             aplicarResultadoDaImportacao(resultado)
+        }
+    }
+
+    fun atualizarMensagemWhatsApp(texto: String) {
+        estadoInterno.update {
+            it.copy(mensagemPadraoWhatsApp = texto, erroMensagemWhatsApp = null)
+        }
+    }
+
+    fun salvarMensagemWhatsApp() {
+        val texto = estadoInterno.value.mensagemPadraoWhatsApp
+        viewModelScope.launch {
+            aplicarResultadoDaMensagemWhatsApp(acaoDeSalvarMensagemWhatsApp(texto))
+        }
+    }
+
+    private fun carregarMensagemPadraoWhatsApp() {
+        viewModelScope.launch {
+            val mensagemAtual = acaoDeLerMensagemWhatsApp()
+            estadoInterno.update { it.copy(mensagemPadraoWhatsApp = mensagemAtual) }
+        }
+    }
+
+    private fun aplicarResultadoDaMensagemWhatsApp(resultado: ResultadoDaMensagemPadrao) {
+        when (resultado) {
+            ResultadoDaMensagemPadrao.MensagemSalva -> estadoInterno.update {
+                it.copy(
+                    erroMensagemWhatsApp = null,
+                    mensagemDeFeedback = "Mensagem salva.",
+                    mensagemDeErro = null,
+                )
+            }
+            ResultadoDaMensagemPadrao.TextoVazio -> estadoInterno.update {
+                it.copy(erroMensagemWhatsApp = "Escreva uma mensagem antes de salvar.")
+            }
         }
     }
 

@@ -199,4 +199,39 @@ class TelaDeConfiguracoesTest {
         regraCompose.onNode(hasText("Fim de semana (R$)") and dentroDoBloco).assertIsDisplayed()
         regraCompose.onNode(hasText("Salvar preços") and dentroDoBloco).assertIsDisplayed()
     }
+
+    @Test
+    fun exibeMensagemPadraoDoWhatsAppSalvaEValidaCampoVazio() {
+        var salvouMensagem = false
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = false) {
+                TelaDeConfiguracoes(
+                    estado = EstadoDasConfiguracoes(
+                        mensagemPadraoWhatsApp = "Olá {nome}, sua reserva é de {entrada} até {saida}.",
+                        erroMensagemWhatsApp = "Escreva uma mensagem antes de salvar.",
+                    ),
+                    acoes = AcoesDasConfiguracoes(
+                        aoSelecionarNoDiaDaEntrada = {},
+                        aoSalvarHorasAntes = {},
+                        aoAlternarBloqueioAoAbrir = {},
+                        aoAtualizarValorDiaDeSemana = {},
+                        aoAtualizarValorFimDeSemana = {},
+                        aoSalvarTabelaDePrecos = {},
+                        aoExportarBackup = {},
+                        aoSalvarMensagemWhatsApp = { salvouMensagem = true },
+                    ),
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Mensagem do WhatsApp").assertIsDisplayed()
+        regraCompose.onNodeWithText("Olá {nome}, sua reserva é de {entrada} até {saida}.").assertIsDisplayed()
+        regraCompose
+            .onNodeWithText("Use {nome}, {entrada} e {saida} para preencher com os dados da reserva.")
+            .assertIsDisplayed()
+        regraCompose.onNodeWithText("Escreva uma mensagem antes de salvar.").assertIsDisplayed()
+        regraCompose.onNodeWithText("Salvar mensagem").performClick()
+        assertTrue(salvouMensagem)
+    }
 }

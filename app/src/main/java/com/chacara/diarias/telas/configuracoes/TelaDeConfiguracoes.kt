@@ -75,6 +75,8 @@ data class AcoesDasConfiguracoes(
     val aoImportarBackup: () -> Unit = {},
     val aoCancelarImportacao: () -> Unit = {},
     val aoConfirmarImportacao: () -> Unit = {},
+    val aoAtualizarMensagemWhatsApp: (String) -> Unit = {},
+    val aoSalvarMensagemWhatsApp: () -> Unit = {},
 )
 
 @Composable
@@ -119,6 +121,12 @@ fun TelaDeConfiguracoes(
             SecaoDeAcesso(
                 bloqueioAoAbrir = estado.bloqueioAoAbrir,
                 aoAlternarBloqueioAoAbrir = acoes.aoAlternarBloqueioAoAbrir,
+            )
+            SecaoDeMensagemDoWhatsApp(
+                mensagem = estado.mensagemPadraoWhatsApp,
+                erro = estado.erroMensagemWhatsApp,
+                aoAtualizarMensagem = acoes.aoAtualizarMensagemWhatsApp,
+                aoSalvarMensagem = acoes.aoSalvarMensagemWhatsApp,
             )
             SecaoDeBackup(
                 aoExportarBackup = acoes.aoExportarBackup,
@@ -339,6 +347,52 @@ private fun SecaoDeAcesso(
                     uncheckedTrackColor = cores.superficieSecundaria,
                     uncheckedBorderColor = cores.bordaSuave,
                 ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SecaoDeMensagemDoWhatsApp(
+    mensagem: String,
+    erro: String?,
+    aoAtualizarMensagem: (String) -> Unit,
+    aoSalvarMensagem: () -> Unit,
+) {
+    val cores = TemaDoApp.cores
+    Column(verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno)) {
+        TituloDaSecao(texto = "Mensagem do WhatsApp")
+        OutlinedTextField(
+            value = mensagem,
+            onValueChange = aoAtualizarMensagem,
+            minLines = 3,
+            maxLines = 5,
+            shape = TemaDoApp.formas.padrao,
+            colors = coresDeCampoDeConfiguracao(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = "Use {nome}, {entrada} e {saida} para preencher com os dados da reserva.",
+            style = MaterialTheme.typography.bodySmall,
+            color = cores.textoSecundario,
+        )
+        erro?.let { mensagemDeErro ->
+            FaixaDeErro(mensagem = mensagemDeErro)
+        }
+        Button(
+            onClick = aoSalvarMensagem,
+            shape = TemaDoApp.formas.padrao,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = cores.primaria,
+                contentColor = cores.sobrePrimaria,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(Espacamento.alturaMinimaToque),
+        ) {
+            Text(
+                text = "Salvar mensagem",
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
