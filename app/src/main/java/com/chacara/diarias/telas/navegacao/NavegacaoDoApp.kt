@@ -1,7 +1,9 @@
 package com.chacara.diarias.telas.navegacao
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -9,7 +11,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.chacara.diarias.estado.bloqueio.BloqueioDeDatasViewModel
 import com.chacara.diarias.estado.calendario.CalendarioViewModel
@@ -43,6 +47,7 @@ import com.chacara.diarias.telas.componentes.AbaPrincipal
 import com.chacara.diarias.telas.componentes.BarraInferiorDeNavegacao
 import com.chacara.diarias.telas.configuracoes.AcoesDasConfiguracoes
 import com.chacara.diarias.telas.configuracoes.TelaDeConfiguracoes
+import com.chacara.diarias.telas.dia.PainelAnimadoDoDia
 import com.chacara.diarias.telas.dia.TelaDoDetalheDoDia
 import com.chacara.diarias.telas.reserva.AcoesDoDetalheDaReserva
 import com.chacara.diarias.telas.reserva.AcoesDoFormularioDeReserva
@@ -243,7 +248,7 @@ private fun ConteudoDaRota(
     configuracoesViewModel: ConfiguracoesViewModel,
 ) {
     when (rota) {
-        RotaDoApp.Calendario -> SecaoDoCalendario(calendarioViewModel, navegador)
+        RotaDoApp.Calendario -> SecaoDoCalendario(calendarioViewModel, dependencias, navegador)
         RotaDoApp.ListaDeClientes -> SecaoDeListaDeClientes(clientesViewModel, navegador)
         RotaDoApp.ResumoFinanceiro -> SecaoDeResumoFinanceiro(resumoViewModel, navegador)
         RotaDoApp.Configuracoes -> SecaoDeConfiguracoes(configuracoesViewModel)
@@ -257,19 +262,43 @@ private fun ConteudoDaRota(
 }
 
 @Composable
-private fun SecaoDoCalendario(viewModel: CalendarioViewModel, navegador: NavegadorDoApp) {
+private fun SecaoDoCalendario(
+    viewModel: CalendarioViewModel,
+    dependencias: DependenciasDoFrontEnd,
+    navegador: NavegadorDoApp,
+) {
     val estado by viewModel.estado.collectAsState()
-    TelaDoCalendario(
-        estado = estado,
-        aoVoltarMes = viewModel::voltarMes,
-        aoAvancarMes = viewModel::avancarMes,
-        aoSelecionarDia = { data ->
-            viewModel.selecionarDia(data)
-            navegador.abrir(RotaDoApp.DetalheDoDia(data))
-        },
-        aoNovaReserva = { navegador.abrir(RotaDoApp.FormularioDeReserva()) },
-        aoBloquearDatas = { navegador.abrir(RotaDoApp.BloqueioDeDatas()) },
-    )
+    var diaAbertoNoPainel by remember { mutableStateOf<LocalDate?>(null) }
+
+    BackHandler(enabled = diaAbertoNoPainel != null) {
+        diaAbertoNoPainel = null
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        TelaDoCalendario(
+            estado = estado,
+            aoVoltarMes = viewModel::voltarMes,
+            aoAvancarMes = viewModel::avancarMes,
+            aoSelecionarDia = { data ->
+                viewModel.selecionarDia(data)
+                diaAbertoNoPainel = data
+            },
+            aoNovaReserva = { navegador.abrir(RotaDoApp.FormularioDeReserva()) },
+            aoBloquearDatas = { navegador.abrir(RotaDoApp.BloqueioDeDatas()) },
+        )
+        PainelAnimadoDoDia(
+            visivel = diaAbertoNoPainel != null,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            val dataDoPainel = diaAbertoNoPainel ?: estado.diaSelecionado ?: LocalDate.now()
+            SecaoDoDetalheDoDia(
+                data = dataDoPainel,
+                dependencias = dependencias,
+                navegador = navegador,
+                aoFechar = { diaAbertoNoPainel = null },
+            )
+        }
+    }
 }
 
 @Composable
@@ -316,6 +345,7 @@ private fun SecaoDoDetalheDoDia(
     data: LocalDate,
     dependencias: DependenciasDoFrontEnd,
     navegador: NavegadorDoApp,
+    aoFechar: () -> Unit = { navegador.voltar() },
 ) {
     val viewModel = remember(data, dependencias) {
         DetalheDoDiaViewModel(
@@ -328,7 +358,7 @@ private fun SecaoDoDetalheDoDia(
     val estado by viewModel.estado.collectAsState()
     TelaDoDetalheDoDia(
         estado = estado,
-        aoVoltar = { navegador.voltar() },
+        aoVoltar = aoFechar,
         aoAbrirReserva = { id -> navegador.abrir(RotaDoApp.DetalheDaReserva(IdDaReserva(id))) },
         aoNovaReserva = { navegador.abrir(RotaDoApp.FormularioDeReserva(dataInicial = data)) },
         aoBloquearDia = { navegador.abrir(RotaDoApp.BloqueioDeDatas(dataInicial = data)) },
