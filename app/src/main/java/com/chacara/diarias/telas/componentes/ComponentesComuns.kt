@@ -61,7 +61,7 @@ import com.chacara.diarias.telas.tema.TemaDoApp
 import java.time.YearMonth
 
 enum class AbaPrincipal(val rotulo: String, val icone: ImageVector) {
-    CALENDARIO("Calendário", IconesDoApp.Calendario),
+    CALENDARIO("Agendamentos", IconesDoApp.Calendario),
     CLIENTES("Clientes", IconesDoApp.Pessoa),
     FINANCEIRO("Financeiro", IconesDoApp.Financeiro),
     CONFIGURACOES("Configurações", IconesDoApp.Configuracoes),

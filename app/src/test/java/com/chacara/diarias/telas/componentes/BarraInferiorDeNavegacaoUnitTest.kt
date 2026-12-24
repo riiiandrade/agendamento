@@ -19,4 +19,9 @@ class BarraInferiorDeNavegacaoUnitTest {
         assertEquals(0, reduzida.duracaoDeslizeMs)
         assertFalse(reduzida.exibirOndaDeToque)
     }
+
+    @Test
+    fun primeiraAbaExibeRotuloAgendamentos() {
+        assertEquals("Agendamentos", AbaPrincipal.CALENDARIO.rotulo)
+    }
 }

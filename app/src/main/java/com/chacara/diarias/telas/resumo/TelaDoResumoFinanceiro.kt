@@ -99,7 +99,7 @@ fun TelaDoResumoFinanceiro(
             if (estado.reservasDoMes.isEmpty()) {
                 item {
                     Text(
-                        text = "Nenhuma reserva neste mês. Toque em Nova reserva no calendário para cadastrar.",
+                        text = "Nenhuma reserva neste mês. Toque em Nova reserva em Agendamentos para cadastrar.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = cores.textoSecundario,
                     )

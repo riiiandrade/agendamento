@@ -2,7 +2,7 @@
 
 Este documento serve de base para gerar as imagens das telas.
 
-## 1. Calendário mensal (tela principal)
+## 1. Agendamentos (tela principal)
 - Cabeçalho com mês e ano, com setas para trocar de mês.
 - Grade de dias da semana e dias do mês.
 - Dias com reserva: marcados em uma cor.
@@ -62,8 +62,8 @@ Este documento serve de base para gerar as imagens das telas.
 - Acesso: ativar ou desativar o bloqueio do celular ao abrir o app.
 
 ## Fluxos principais
-- **Nova reserva:** calendário > novo > busca cliente (ou cadastra) > datas > valores > salvar.
-- **Conferir um dia:** calendário > toque no dia > lista de reservas.
-- **Bloquear datas:** configurações ou calendário > bloqueio > escolher dias > salvar.
+- **Nova reserva:** Agendamentos > novo > busca cliente (ou cadastra) > datas > valores > salvar.
+- **Conferir um dia:** Agendamentos > toque no dia > lista de reservas.
+- **Bloquear datas:** Configurações ou Agendamentos > bloqueio > escolher dias > salvar.
 - **Fechar o mês:** menu > resumo financeiro > escolher mês.
 - **Backup:** configurações > exportar > escolher onde guardar.

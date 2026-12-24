@@ -41,7 +41,7 @@ class BarraInferiorDeNavegacaoTest {
         }
 
         regraCompose.onNodeWithText("Clientes").assertIsSelected()
-        regraCompose.onNodeWithText("Calendário").assertIsNotSelected()
+        regraCompose.onNodeWithText("Agendamentos").assertIsNotSelected()
         regraCompose.onNodeWithText("Financeiro").assertIsNotSelected()
         regraCompose.onNodeWithText("Configurações").assertIsNotSelected()
     }
@@ -64,7 +64,7 @@ class BarraInferiorDeNavegacaoTest {
         }
 
         regraCompose.onNodeWithText("Financeiro").assertIsSelected()
-        regraCompose.onNodeWithText("Calendário").assertIsNotSelected()
+        regraCompose.onNodeWithText("Agendamentos").assertIsNotSelected()
         regraCompose.onNodeWithText("Clientes").assertIsNotSelected()
         regraCompose.onNodeWithText("Configurações").assertIsNotSelected()
     }
@@ -99,7 +99,7 @@ class BarraInferiorDeNavegacaoTest {
         val posicaoNova = regraCompose.onNodeWithTag("capsula_aba_selecionada").getUnclippedBoundsInRoot()
         assertTrue(posicaoNova.left > posicaoInicial.left)
         regraCompose.onNodeWithText("Financeiro").assertIsSelected()
-        regraCompose.onNodeWithText("Calendário").assertIsNotSelected()
+        regraCompose.onNodeWithText("Agendamentos").assertIsNotSelected()
         assertEquals(PaletaEscura.fundoTela, estiloDaBarraInferior(PaletaEscura).fundo)
     }
 }
