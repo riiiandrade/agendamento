@@ -20,7 +20,7 @@ data class DadosDoRelatorioMensal(
             reservas = reservasDoMes.daMaisAntigaParaAMaisRecente().map { ReservaDoRelatorio.de(it, clientes) },
             totalRecebido = reservasDoMes.totalRecebido(),
             totalAReceber = reservasDoMes.totalAReceber(),
-            quantidadeDeDiasAlugados = reservasDoMes.quantidadeDeDiasAlugados(),
+            quantidadeDeDiasAlugados = reservasDoMes.quantidadeDeDiasAlugados().emNumero(),
         )
     }
 }

@@ -2,6 +2,7 @@ package com.chacara.diarias.regras.resumo
 
 import com.chacara.diarias.regras.pagamento.StatusDePagamento
 import com.chacara.diarias.regras.reservas.Reservas
+import com.chacara.diarias.regras.valores.QuantidadeDeDias
 import java.time.YearMonth
 
 class CalculadoraDoResumoMensal(private val mes: YearMonth) {
@@ -11,15 +12,13 @@ class CalculadoraDoResumoMensal(private val mes: YearMonth) {
         return ResumoDoMes(
             totalRecebido = doMes.totalRecebido(),
             saldoAReceber = doMes.totalAReceber(),
-            diasAlugados = contarDiasAlugados(reservas),
+            diasAlugados = diasAlugados(reservas).emNumero(),
             reservasSemInformacao = doMes.count { it.status() == StatusDePagamento.SEM_INFORMACAO },
         )
     }
 
-    private fun contarDiasAlugados(reservas: Reservas): Int =
-        reservas
-            .flatMap { it.periodo.diasOcupados() }
-            .filter { YearMonth.from(it) == mes }
-            .distinct()
-            .size
+    private fun diasAlugados(reservas: Reservas): QuantidadeDeDias {
+        val datasOcupadas = reservas.flatMap { it.periodo.diasOcupados() }
+        return QuantidadeDeDias.dasDatas(datasOcupadas.filter { YearMonth.from(it) == mes })
+    }
 }

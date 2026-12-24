@@ -2,6 +2,7 @@ package com.chacara.diarias.regras.reservas
 
 import com.chacara.diarias.regras.clientes.IdDoCliente
 import com.chacara.diarias.regras.valores.Periodo
+import com.chacara.diarias.regras.valores.QuantidadeDeDias
 import com.chacara.diarias.regras.valores.Valor
 import java.time.LocalDate
 import java.time.YearMonth
@@ -36,8 +37,8 @@ class Reservas(private val itens: List<Reserva>) : Iterable<Reserva> {
         Reservas(itens.sortedBy { it.periodo.entrada })
 
     /** Cada noite cobrada conta um dia; uso no mesmo dia também. Datas repetidas contam uma vez. */
-    fun quantidadeDeDiasAlugados(): Int =
-        itens.flatMap { it.periodo.diariasCobradas() }.distinct().size
+    fun quantidadeDeDiasAlugados(): QuantidadeDeDias =
+        QuantidadeDeDias.dasDatas(itens.flatMap { it.periodo.diariasCobradas() })
 
     /** Soma só as reservas com valor recebido informado. */
     fun totalRecebido(): Valor = somar { it.paraExibicao().valorRecebido }
