@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +30,7 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +48,6 @@ import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
 import com.chacara.diarias.telas.componentes.CabecalhoDeTela
 import com.chacara.diarias.telas.componentes.FaixaDeErro
-import com.chacara.diarias.telas.componentes.IconesDoApp
 import com.chacara.diarias.telas.tema.CoresDoTema
 import com.chacara.diarias.telas.tema.Espacamento
 import com.chacara.diarias.telas.tema.TemaDoApp
@@ -70,6 +70,9 @@ data class AcoesDasConfiguracoes(
     val aoAtualizarValorFimDeSemana: (String) -> Unit,
     val aoSalvarTabelaDePrecos: () -> Unit,
     val aoExportarBackup: () -> Unit,
+    val aoImportarBackup: () -> Unit = {},
+    val aoCancelarImportacao: () -> Unit = {},
+    val aoConfirmarImportacao: () -> Unit = {},
 )
 
 @Composable
@@ -115,8 +118,18 @@ fun TelaDeConfiguracoes(
                 bloqueioAoAbrir = estado.bloqueioAoAbrir,
                 aoAlternarBloqueioAoAbrir = acoes.aoAlternarBloqueioAoAbrir,
             )
-            SecaoDeBackup(aoExportarBackup = acoes.aoExportarBackup)
+            SecaoDeBackup(
+                aoExportarBackup = acoes.aoExportarBackup,
+                aoImportarBackup = acoes.aoImportarBackup,
+            )
         }
+    }
+
+    if (estado.exibindoConfirmacaoDeImportacao) {
+        DialogoDeConfirmacaoDeImportacao(
+            aoCancelar = acoes.aoCancelarImportacao,
+            aoConfirmar = acoes.aoConfirmarImportacao,
+        )
     }
 }
 
@@ -297,7 +310,10 @@ private fun SecaoDeAcesso(
 }
 
 @Composable
-private fun SecaoDeBackup(aoExportarBackup: () -> Unit) {
+private fun SecaoDeBackup(
+    aoExportarBackup: () -> Unit,
+    aoImportarBackup: () -> Unit,
+) {
     val cores = TemaDoApp.cores
     Column(verticalArrangement = Arrangement.spacedBy(Espacamento.pequeno)) {
         TituloDaSecao(texto = "Backup")
@@ -306,27 +322,82 @@ private fun SecaoDeBackup(aoExportarBackup: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = cores.textoSecundario,
         )
-        OutlinedButton(
-            onClick = aoExportarBackup,
-            shape = TemaDoApp.formas.padrao,
-            border = BorderStroke(1.dp, cores.bordaSuave),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(Espacamento.alturaMinimaToque),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Espacamento.pequeno),
         ) {
-            Icon(
-                imageVector = IconesDoApp.Compartilhar,
-                contentDescription = null,
-                tint = cores.primaria,
-            )
-            Spacer(modifier = Modifier.width(Espacamento.pequeno))
-            Text(
-                text = "Exportar backup",
-                color = cores.primaria,
-                fontWeight = FontWeight.SemiBold,
-            )
+            OutlinedButton(
+                onClick = aoExportarBackup,
+                shape = TemaDoApp.formas.padrao,
+                border = BorderStroke(1.dp, cores.bordaSuave),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(Espacamento.alturaMinimaToque),
+            ) {
+                Text(
+                    text = "Exportar backup",
+                    color = cores.primaria,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            OutlinedButton(
+                onClick = aoImportarBackup,
+                shape = TemaDoApp.formas.padrao,
+                border = BorderStroke(1.dp, cores.bordaSuave),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(Espacamento.alturaMinimaToque),
+            ) {
+                Text(
+                    text = "Importar backup",
+                    color = cores.primaria,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun DialogoDeConfirmacaoDeImportacao(
+    aoCancelar: () -> Unit,
+    aoConfirmar: () -> Unit,
+) {
+    val cores = TemaDoApp.cores
+    AlertDialog(
+        onDismissRequest = aoCancelar,
+        containerColor = cores.superficieCartao,
+        title = {
+            Text(
+                text = "Importar backup",
+                color = cores.textoPrincipal,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+        text = {
+            Text(
+                text = "Os clientes, os agendamentos e os pagamentos atuais serão substituídos pelos do arquivo. Deseja continuar?",
+                color = cores.textoSecundario,
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = aoConfirmar,
+                shape = TemaDoApp.formas.padrao,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = cores.primaria,
+                    contentColor = cores.sobrePrimaria,
+                ),
+            ) {
+                Text(text = "Confirmar")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = aoCancelar) {
+                Text(text = "Cancelar", color = cores.textoSecundario)
+            }
+        },
+    )
 }
 
 @Composable

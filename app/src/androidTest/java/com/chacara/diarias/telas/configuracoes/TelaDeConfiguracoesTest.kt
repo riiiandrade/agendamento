@@ -87,4 +87,65 @@ class TelaDeConfiguracoesTest {
         regraCompose.onNodeWithText("Acesso").assertIsDisplayed()
         regraCompose.onNodeWithText("Backup").assertIsDisplayed()
     }
+
+    @Test
+    fun exibeBotaoImportarAoLadoDeExportarESoImportaAposConfirmacao() {
+        var solicitouArquivo = false
+        var confirmouImportacao = false
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = false) {
+                TelaDeConfiguracoes(
+                    estado = EstadoDasConfiguracoes(),
+                    acoes = AcoesDasConfiguracoes(
+                        aoSelecionarNoDiaDaEntrada = {},
+                        aoSalvarHorasAntes = {},
+                        aoAlternarBloqueioAoAbrir = {},
+                        aoAtualizarValorDiaDeSemana = {},
+                        aoAtualizarValorFimDeSemana = {},
+                        aoSalvarTabelaDePrecos = {},
+                        aoExportarBackup = {},
+                        aoImportarBackup = { solicitouArquivo = true },
+                        aoConfirmarImportacao = { confirmouImportacao = true },
+                    ),
+                )
+            }
+        }
+
+        regraCompose.onNodeWithText("Exportar backup").assertIsDisplayed()
+        regraCompose.onNodeWithText("Importar backup").assertIsDisplayed().performClick()
+        assertTrue(solicitouArquivo)
+        assertFalse(confirmouImportacao)
+    }
+
+    @Test
+    fun exibeAvisoDeConfirmacaoAntesDeSubstituirDadosNaImportacao() {
+        var confirmouImportacao = false
+
+        regraCompose.setContent {
+            AgendamentoTheme(temaEscuro = true) {
+                TelaDeConfiguracoes(
+                    estado = EstadoDasConfiguracoes(exibindoConfirmacaoDeImportacao = true),
+                    acoes = AcoesDasConfiguracoes(
+                        aoSelecionarNoDiaDaEntrada = {},
+                        aoSalvarHorasAntes = {},
+                        aoAlternarBloqueioAoAbrir = {},
+                        aoAtualizarValorDiaDeSemana = {},
+                        aoAtualizarValorFimDeSemana = {},
+                        aoSalvarTabelaDePrecos = {},
+                        aoExportarBackup = {},
+                        aoConfirmarImportacao = { confirmouImportacao = true },
+                    ),
+                )
+            }
+        }
+
+        regraCompose
+            .onNodeWithText("Os clientes, os agendamentos e os pagamentos atuais serão substituídos pelos do arquivo.", substring = true)
+            .assertIsDisplayed()
+        assertFalse(confirmouImportacao)
+
+        regraCompose.onNodeWithText("Confirmar").performClick()
+        assertTrue(confirmouImportacao)
+    }
 }

@@ -2,6 +2,7 @@ package com.chacara.diarias.estado.configuracoes
 
 import com.chacara.diarias.estado.PreferenciaDeBloqueioEmMemoria
 import com.chacara.diarias.estado.RegraDeDispatcherPrincipal
+import com.chacara.diarias.regras.backup.ResultadoDaImportacao
 import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
 import com.chacara.diarias.regras.servicos.AgendadorDeLembretesEmMemoria
@@ -80,5 +81,53 @@ class ConfiguracoesViewModelTest {
         viewModel.exportarBackup()
         advanceUntilIdle()
         assertTrue(backupExportado)
+    }
+
+    @Test
+    fun soImportaBackupAposConfirmacaoEExibeSucessoOuErro() = runTest {
+        val preferenciaAntecedencia = PreferenciaDeAntecedenciaEmMemoria()
+        val preferenciaBloqueio = PreferenciaDeBloqueioEmMemoria(true)
+        val preferenciaTabela = PreferenciaDeTabelaEmMemoria()
+        val agendamento = AgendamentoDeReservas(
+            RepositorioDeReservasEmMemoria(),
+            RepositorioDeDatasBloqueadasEmMemoria(),
+            SugestaoDePreco(preferenciaTabela),
+            LembretesDeReservas(
+                RepositorioDeClientesEmMemoria(),
+                preferenciaAntecedencia,
+                AgendadorDeLembretesEmMemoria(),
+                Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC),
+            ),
+        )
+        var conteudoImportado: String? = null
+        var proximoResultado: ResultadoDaImportacao = ResultadoDaImportacao.Importado
+        val viewModel = ConfiguracoesViewModel(
+            preferenciaDeAntecedencia = preferenciaAntecedencia,
+            preferenciaDeBloqueio = preferenciaBloqueio,
+            preferenciaDeTabela = preferenciaTabela,
+            agendamento = agendamento,
+            acaoDeExportarBackup = {},
+            acaoDeImportarBackup = { texto ->
+                conteudoImportado = texto
+                proximoResultado
+            },
+        )
+        advanceUntilIdle()
+
+        viewModel.solicitarConfirmacaoDeImportacao("""{"versao":1}""")
+        assertTrue(viewModel.estado.value.exibindoConfirmacaoDeImportacao)
+        assertEquals(null, conteudoImportado)
+
+        viewModel.confirmarImportacao()
+        advanceUntilIdle()
+        assertFalse(viewModel.estado.value.exibindoConfirmacaoDeImportacao)
+        assertEquals("""{"versao":1}""", conteudoImportado)
+        assertEquals("Backup importado com sucesso.", viewModel.estado.value.mensagemDeFeedback)
+
+        proximoResultado = ResultadoDaImportacao.ArquivoInvalido
+        viewModel.solicitarConfirmacaoDeImportacao("invalido")
+        viewModel.confirmarImportacao()
+        advanceUntilIdle()
+        assertEquals("Arquivo de backup inválido.", viewModel.estado.value.mensagemDeErro)
     }
 }

@@ -2,6 +2,7 @@ package com.chacara.diarias.estado.configuracoes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chacara.diarias.regras.backup.ResultadoDaImportacao
 import com.chacara.diarias.regras.lembretes.AntecedenciaDoLembrete
 import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.lembretes.NoDiaDaEntrada
@@ -26,6 +27,7 @@ data class EstadoDasConfiguracoes(
     val valorFimDeSemanaTexto: String = "",
     val mensagemDeFeedback: String? = null,
     val mensagemDeErro: String? = null,
+    val exibindoConfirmacaoDeImportacao: Boolean = false,
 )
 
 class ConfiguracoesViewModel(
@@ -34,10 +36,15 @@ class ConfiguracoesViewModel(
     private val preferenciaDeTabela: PreferenciaDeTabelaDePrecos,
     private val agendamento: AgendamentoDeReservas,
     private val acaoDeExportarBackup: suspend () -> Unit,
+    private val acaoDeImportarBackup: suspend (String) -> ResultadoDaImportacao = {
+        ResultadoDaImportacao.FalhaAoRestaurar
+    },
 ) : ViewModel() {
 
     private val estadoInterno = MutableStateFlow(EstadoDasConfiguracoes())
     val estado: StateFlow<EstadoDasConfiguracoes> = estadoInterno.asStateFlow()
+
+    private var conteudoDeBackupPendente: String? = null
 
     init {
         observarPreferencias()
@@ -85,6 +92,53 @@ class ConfiguracoesViewModel(
             runCatching { acaoDeExportarBackup() }
                 .onSuccess { definirFeedback("Backup pronto para compartilhar.") }
                 .onFailure { definirErro("Não foi possível exportar o backup.") }
+        }
+    }
+
+    fun solicitarConfirmacaoDeImportacao(conteudo: String) {
+        conteudoDeBackupPendente = conteudo
+        estadoInterno.update {
+            it.copy(
+                exibindoConfirmacaoDeImportacao = true,
+                mensagemDeFeedback = null,
+                mensagemDeErro = null,
+            )
+        }
+    }
+
+    fun cancelarImportacao() {
+        conteudoDeBackupPendente = null
+        estadoInterno.update { it.copy(exibindoConfirmacaoDeImportacao = false) }
+    }
+
+    fun registrarErroDeLeituraDoBackup() {
+        conteudoDeBackupPendente = null
+        estadoInterno.update {
+            it.copy(
+                exibindoConfirmacaoDeImportacao = false,
+                mensagemDeFeedback = null,
+                mensagemDeErro = "Não foi possível ler o arquivo selecionado.",
+            )
+        }
+    }
+
+    fun confirmarImportacao() {
+        val conteudo = conteudoDeBackupPendente ?: return
+        conteudoDeBackupPendente = null
+        estadoInterno.update { it.copy(exibindoConfirmacaoDeImportacao = false) }
+        viewModelScope.launch {
+            val resultado = runCatching { acaoDeImportarBackup(conteudo) }
+                .getOrDefault(ResultadoDaImportacao.FalhaAoRestaurar)
+            aplicarResultadoDaImportacao(resultado)
+        }
+    }
+
+    private fun aplicarResultadoDaImportacao(resultado: ResultadoDaImportacao) {
+        when (resultado) {
+            ResultadoDaImportacao.Importado -> definirFeedback("Backup importado com sucesso.")
+            ResultadoDaImportacao.ArquivoInvalido -> definirErro("Arquivo de backup inválido.")
+            ResultadoDaImportacao.VersaoNaoSuportada -> definirErro("Versão de backup não suportada.")
+            ResultadoDaImportacao.FalhaAoRestaurar -> definirErro("Não foi possível importar o backup.")
         }
     }
 

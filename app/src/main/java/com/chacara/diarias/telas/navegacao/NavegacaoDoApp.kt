@@ -1,6 +1,10 @@
 package com.chacara.diarias.telas.navegacao
 
+import android.content.Context
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,8 +17,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.chacara.diarias.estado.bloqueio.BloqueioDeDatasViewModel
 import com.chacara.diarias.estado.calendario.CalendarioViewModel
 import com.chacara.diarias.estado.clientes.CadastroDeClienteViewModel
@@ -26,6 +35,7 @@ import com.chacara.diarias.estado.reserva.DetalheDaReservaViewModel
 import com.chacara.diarias.estado.reserva.FormularioDeReservaViewModel
 import com.chacara.diarias.estado.resumo.ResumoFinanceiroViewModel
 import com.chacara.diarias.composicao.ComposicaoDoApp
+import com.chacara.diarias.regras.backup.ResultadoDaImportacao
 import com.chacara.diarias.regras.clientes.IdDoCliente
 import com.chacara.diarias.regras.preferencias.PreferenciaDeAntecedenciaDoLembrete
 import com.chacara.diarias.regras.preferencias.PreferenciaDeBloqueioAoAbrir
@@ -90,6 +100,7 @@ data class DependenciasDoFrontEnd(
     val preferenciaDeBloqueio: PreferenciaDeBloqueioAoAbrir,
     val preferenciaDeTabela: PreferenciaDeTabelaDePrecos,
     val exportarBackup: suspend () -> Unit,
+    val importarBackup: suspend (String) -> ResultadoDaImportacao,
 ) {
     companion object {
         fun de(
@@ -110,6 +121,7 @@ data class DependenciasDoFrontEnd(
                 val intent = composicao.exportadorDeBackup.exportar()
                 aoCompartilharBackup(intent)
             },
+            importarBackup = composicao.importadorDeBackup::importar,
         )
     }
 }
@@ -201,6 +213,7 @@ fun AppDeDiarias(
             dependencias.preferenciaDeTabela,
             dependencias.agendamentoDeReservas,
             dependencias.exportarBackup,
+            dependencias.importarBackup,
         )
     }
 
@@ -326,6 +339,21 @@ private fun SecaoDeResumoFinanceiro(viewModel: ResumoFinanceiroViewModel, navega
 @Composable
 private fun SecaoDeConfiguracoes(viewModel: ConfiguracoesViewModel) {
     val estado by viewModel.estado.collectAsState()
+    val contexto = LocalContext.current
+    val escopo = rememberCoroutineScope()
+    val seletorDeArquivo = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        escopo.launch {
+            val conteudo = lerTextoDoArquivo(contexto, uri)
+            if (conteudo == null) {
+                viewModel.registrarErroDeLeituraDoBackup()
+                return@launch
+            }
+            viewModel.solicitarConfirmacaoDeImportacao(conteudo)
+        }
+    }
     TelaDeConfiguracoes(
         estado = estado,
         acoes = AcoesDasConfiguracoes(
@@ -336,9 +364,19 @@ private fun SecaoDeConfiguracoes(viewModel: ConfiguracoesViewModel) {
             aoAtualizarValorFimDeSemana = viewModel::atualizarValorFimDeSemana,
             aoSalvarTabelaDePrecos = viewModel::salvarTabelaDePrecos,
             aoExportarBackup = viewModel::exportarBackup,
+            aoImportarBackup = { seletorDeArquivo.launch(arrayOf("application/json")) },
+            aoCancelarImportacao = viewModel::cancelarImportacao,
+            aoConfirmarImportacao = viewModel::confirmarImportacao,
         ),
     )
 }
+
+private suspend fun lerTextoDoArquivo(contexto: Context, uri: Uri): String? =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            contexto.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }.getOrNull()
+    }
 
 @Composable
 private fun SecaoDoDetalheDoDia(
