@@ -34,4 +34,43 @@ class NavegadorDoAppTest {
         navegador.abrir(RotaDoApp.FichaDoCliente(IdDoCliente(2)))
         assertEquals(AbaPrincipal.CLIENTES, navegador.abaAtual)
     }
+
+    @Test
+    fun escolheTransicoesCorretasERespeitaReducaoDeAnimacoes() {
+        val entreAbas = escolherTransicaoDeTela(
+            origem = RotaDoApp.Calendario,
+            destino = RotaDoApp.Configuracoes,
+            voltando = false,
+            reduzirAnimacoes = false,
+        )
+        assertEquals(TipoDeTransicaoDeTela.DESVANECER, entreAbas.tipo)
+        assertEquals(200, entreAbas.duracaoEmMilissegundos)
+
+        val abrirSobreposta = escolherTransicaoDeTela(
+            origem = RotaDoApp.ListaDeClientes,
+            destino = RotaDoApp.CadastroDeCliente(),
+            voltando = false,
+            reduzirAnimacoes = false,
+        )
+        assertEquals(TipoDeTransicaoDeTela.DESLIZAR_AVANCAR, abrirSobreposta.tipo)
+        assertEquals(250, abrirSobreposta.duracaoEmMilissegundos)
+
+        val voltarDeSobreposta = escolherTransicaoDeTela(
+            origem = RotaDoApp.CadastroDeCliente(),
+            destino = RotaDoApp.ListaDeClientes,
+            voltando = true,
+            reduzirAnimacoes = false,
+        )
+        assertEquals(TipoDeTransicaoDeTela.DESLIZAR_VOLTAR, voltarDeSobreposta.tipo)
+        assertEquals(250, voltarDeSobreposta.duracaoEmMilissegundos)
+
+        val reduzida = escolherTransicaoDeTela(
+            origem = RotaDoApp.Calendario,
+            destino = RotaDoApp.FormularioDeReserva(),
+            voltando = false,
+            reduzirAnimacoes = true,
+        )
+        assertEquals(TipoDeTransicaoDeTela.INSTANTANEA, reduzida.tipo)
+        assertEquals(0, reduzida.duracaoEmMilissegundos)
+    }
 }

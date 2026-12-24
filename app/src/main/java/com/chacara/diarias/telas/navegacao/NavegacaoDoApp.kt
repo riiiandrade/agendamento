@@ -112,6 +112,9 @@ data class DependenciasDoFrontEnd(
 class NavegadorDoApp(rotaInicial: RotaDoApp = RotaDoApp.Calendario) {
     private val pilha = mutableStateListOf(rotaInicial)
 
+    var ultimaAcaoFoiVoltar: Boolean = false
+        private set
+
     val rotaAtual: RotaDoApp
         get() = pilha.last()
 
@@ -121,22 +124,26 @@ class NavegadorDoApp(rotaInicial: RotaDoApp = RotaDoApp.Calendario) {
     fun exibeBarraInferior(): Boolean = rotaAtual in ROTAS_RAIZ
 
     fun selecionarAba(aba: AbaPrincipal) {
+        ultimaAcaoFoiVoltar = false
         val destino = rotaDe(aba)
         pilha.clear()
         pilha.add(destino)
     }
 
     fun abrir(rota: RotaDoApp) {
+        ultimaAcaoFoiVoltar = false
         pilha.add(rota)
     }
 
     fun voltar(): Boolean {
         if (pilha.size <= 1) return false
+        ultimaAcaoFoiVoltar = true
         pilha.removeAt(pilha.lastIndex)
         return true
     }
 
     fun substituirTopo(rota: RotaDoApp) {
+        ultimaAcaoFoiVoltar = false
         pilha[pilha.lastIndex] = rota
     }
 
@@ -207,15 +214,20 @@ fun AppDeDiarias(
                 .padding(espacamento)
                 .consumeWindowInsets(espacamento),
         ) {
-            ConteudoDaRota(
-                rota = navegador.rotaAtual,
-                navegador = navegador,
-                dependencias = dependencias,
-                calendarioViewModel = calendarioViewModel,
-                clientesViewModel = clientesViewModel,
-                resumoViewModel = resumoViewModel,
-                configuracoesViewModel = configuracoesViewModel,
-            )
+            ConteudoAnimadoDeRota(
+                rotaAtual = navegador.rotaAtual,
+                voltando = navegador.ultimaAcaoFoiVoltar,
+            ) { rota ->
+                ConteudoDaRota(
+                    rota = rota,
+                    navegador = navegador,
+                    dependencias = dependencias,
+                    calendarioViewModel = calendarioViewModel,
+                    clientesViewModel = clientesViewModel,
+                    resumoViewModel = resumoViewModel,
+                    configuracoesViewModel = configuracoesViewModel,
+                )
+            }
         }
     }
 }
