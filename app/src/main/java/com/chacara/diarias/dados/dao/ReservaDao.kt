@@ -29,4 +29,7 @@ interface ReservaDao {
 
     @Query("DELETE FROM reservas WHERE id = :id")
     suspend fun excluir(id: Long)
+
+    @Query("DELETE FROM reservas")
+    suspend fun excluirTodas()
 }

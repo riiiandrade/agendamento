@@ -59,7 +59,13 @@ Back-end apenas: regras de negócio, dados (Room), lembretes, backup e acesso. A
 
 ## Backup
 - `GeradorDeBackup` (regras, puro) gera um JSON versionado (`versao: 1`) com clientes, reservas (datas ISO-8601, valores em centavos) e datas bloqueadas, via kotlinx.serialization.
-- `dados.backup`: grava o arquivo `backup-diarias-AAAA-MM-DD.json` no cache e devolve um `Intent` de compartilhamento (FileProvider) para o usuário escolher Google Drive, WhatsApp etc. Importação fica fora do escopo.
+- `dados.backup`: grava o arquivo `backup-diarias-AAAA-MM-DD.json` no cache e devolve um `Intent` de compartilhamento (FileProvider) para o usuário escolher Google Drive, WhatsApp etc.
+- O JSON também traz o `statusDePagamento` de cada reserva (informativo; na leitura é recalculado pelos valores) e as `configuracoes` (antecedência, bloqueio ao abrir e tabela de preços). Os dois campos são opcionais na leitura, por isso a versão continua 1 e os backups antigos ainda podem ser importados.
+- Importação (decisão de 24/12/2026, pedida pelo usuário; antes ficava fora do escopo): `ImportadorDeBackup.importar(conteudo)` valida o arquivo inteiro antes de gravar e devolve `ResultadoDaImportacao`.
+  - `LeitorDeBackup` recusa JSON inválido, campo desconhecido, outra versão, dado que o domínio não aceita, id repetido ou não positivo, data bloqueada repetida e reserva de cliente que não está no arquivo.
+  - Conflito entre reservas não é motivo de recusa: reservas encostadas, salvas antes da regra de 23/12/2026, precisam poder voltar.
+  - `RoomRestauradorDeDados` troca os dados em uma transação, mantendo os ids. As configurações ficam em SharedPreferences, fora da transação: são gravadas por último e devolvidas ao valor anterior se algo falhar.
+  - Os lembretes antigos são cancelados e os novos agendados depois da troca. Falha nessa etapa não desfaz a importação.
 
 ## Acesso
 - Preferência `bloqueioAoAbrir` (padrão: ativado).

@@ -54,7 +54,8 @@ class ExportadorDeBackupTest {
         val periodo = Periodo(LocalDateTime.of(2026, 3, 6, 14, 0), LocalDateTime.of(2026, 3, 8, 12, 0))
         reservas.salvar(Reserva.nova(idDoCliente, periodo, Valor.deReais("900.00"), null))
         datas.bloquear(DataBloqueada(LocalDate.of(2026, 4, 1), "Manutenção"))
-        exportador = ExportadorDeBackup(contexto, RepositoriosParaBackup(clientes, reservas, datas), GeradorDeBackup(), relogio)
+        val fontes = FontesDoBackup(clientes, reservas, datas, configuracoesDeTeste(contexto))
+        exportador = ExportadorDeBackup(contexto, fontes, GeradorDeBackup(), relogio)
     }
 
     @After
@@ -74,6 +75,7 @@ class ExportadorDeBackupTest {
         assertTrue(conteudo.contains("90000"))
         assertTrue(conteudo.contains("Manutenção"))
         assertTrue(conteudo.contains("2026-03-06T14:00:00"))
+        assertTrue(conteudo.contains("configuracoes"))
     }
 
     @Test

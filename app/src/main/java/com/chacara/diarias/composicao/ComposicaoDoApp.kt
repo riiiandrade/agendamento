@@ -6,12 +6,14 @@ import android.content.SharedPreferences
 import com.chacara.diarias.acesso.SessaoDeAcesso
 import com.chacara.diarias.dados.BancoDeDados
 import com.chacara.diarias.dados.backup.ExportadorDeBackup
-import com.chacara.diarias.dados.backup.RepositoriosParaBackup
+import com.chacara.diarias.dados.backup.FontesDoBackup
 import com.chacara.diarias.lembretes.AgendadorDeLembretesComAlarmManager
 import com.chacara.diarias.lembretes.FabricaDeLembretesDoAparelho
 import com.chacara.diarias.lembretes.InstanteDoAlarme
 import com.chacara.diarias.regras.acesso.PoliticaDeAcesso
 import com.chacara.diarias.regras.backup.GeradorDeBackup
+import com.chacara.diarias.regras.backup.ImportadorDeBackup
+import com.chacara.diarias.regras.backup.LeitorDeBackup
 import com.chacara.diarias.regras.lembretes.AgendadorDeLembretes
 import com.chacara.diarias.regras.servicos.AgendamentoDeReservas
 import com.chacara.diarias.regras.servicos.BloqueioDeDatas
@@ -77,10 +79,19 @@ class ComposicaoDoApp(
     val exportadorDeBackup by lazy {
         ExportadorDeBackup(
             contexto.applicationContext,
-            RepositoriosParaBackup(repositorioDeClientes, repositorioDeReservas, repositorioDeDatasBloqueadas),
+            FontesDoBackup(
+                repositorioDeClientes,
+                repositorioDeReservas,
+                repositorioDeDatasBloqueadas,
+                dados.configuracoesDoApp,
+            ),
             GeradorDeBackup(),
             relogio,
         )
+    }
+
+    val importadorDeBackup by lazy {
+        ImportadorDeBackup(LeitorDeBackup(), dados.restauradorDeDados, repositorioDeReservas, lembretesDeReservas)
     }
 
     val sessaoDeAcesso by lazy { SessaoDeAcesso() }

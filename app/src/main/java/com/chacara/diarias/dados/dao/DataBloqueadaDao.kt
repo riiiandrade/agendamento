@@ -20,4 +20,7 @@ interface DataBloqueadaDao {
 
     @Query("DELETE FROM datas_bloqueadas WHERE data = :epochDia")
     suspend fun desbloquear(epochDia: Long)
+
+    @Query("DELETE FROM datas_bloqueadas")
+    suspend fun excluirTodas()
 }

@@ -8,7 +8,10 @@ import com.chacara.diarias.regras.clientes.Cpf
 import com.chacara.diarias.regras.clientes.IdDoCliente
 import com.chacara.diarias.regras.clientes.Nome
 import com.chacara.diarias.regras.clientes.Telefone
+import com.chacara.diarias.regras.lembretes.HorasAntes
 import com.chacara.diarias.regras.pagamento.Pagamento
+import com.chacara.diarias.regras.preco.TabelaDePrecos
+import com.chacara.diarias.regras.preferencias.Configuracoes
 import com.chacara.diarias.regras.reservas.IdDaReserva
 import com.chacara.diarias.regras.reservas.Reserva
 import com.chacara.diarias.regras.reservas.Reservas
@@ -51,9 +54,17 @@ class GeradorDeBackupTest {
         ),
     )
     private val bloqueadas = DatasBloqueadas(listOf(DataBloqueada(LocalDate.of(2026, 3, 5), "Manutenção")))
+    private val configuracoes = Configuracoes(
+        HorasAntes(3),
+        TabelaDePrecos(Valor.deReais("150"), Valor.deReais("250")),
+        bloqueioAoAbrir = false,
+    )
 
     private fun gerar(): JsonObject {
-        val texto = GeradorDeBackup().gerar(clientes, reservas, bloqueadas, LocalDateTime.parse("2026-01-30T10:15:00"))
+        val texto = GeradorDeBackup().gerar(
+            ConteudoDoBackup(clientes, reservas, bloqueadas, configuracoes),
+            LocalDateTime.parse("2026-01-30T10:15:00"),
+        )
         return Json.parseToJsonElement(texto).jsonObject
     }
 
@@ -97,11 +108,30 @@ class GeradorDeBackupTest {
     }
 
     @Test
+    fun cadaReservaDizSeJaFoiPaga() {
+        val lista = gerar().getValue("reservas").jsonArray
+        val status = lista.map { it.jsonObject.getValue("statusDePagamento").jsonPrimitive.content }
+        assertEquals(listOf("PENDENTE", "SEM_INFORMACAO"), status)
+    }
+
+    @Test
+    fun trazConfiguracoes() {
+        val json = gerar().getValue("configuracoes").jsonObject
+        assertEquals(3, json.getValue("antecedenciaDoLembreteEmHoras").jsonPrimitive.int)
+        assertEquals("false", json.getValue("bloqueioAoAbrir").jsonPrimitive.content)
+        assertEquals(15000, json.getValue("valorDiaDeSemanaEmCentavos").jsonPrimitive.int)
+        assertEquals(25000, json.getValue("valorFimDeSemanaEmCentavos").jsonPrimitive.int)
+    }
+
+    @Test
     fun backupVazioGeraListasVazias() {
         val texto = GeradorDeBackup().gerar(
-            Clientes(emptyList()),
-            Reservas(emptyList()),
-            DatasBloqueadas(emptyList()),
+            ConteudoDoBackup(
+                Clientes(emptyList()),
+                Reservas(emptyList()),
+                DatasBloqueadas(emptyList()),
+                configuracoes,
+            ),
             LocalDateTime.parse("2026-01-30T10:15:00"),
         )
         assertTrue(Json.parseToJsonElement(texto).jsonObject.getValue("reservas").jsonArray.isEmpty())

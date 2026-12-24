@@ -23,4 +23,7 @@ interface ClienteDao {
 
     @Query("DELETE FROM clientes WHERE id = :id")
     suspend fun excluir(id: Long)
+
+    @Query("DELETE FROM clientes")
+    suspend fun excluirTodos()
 }

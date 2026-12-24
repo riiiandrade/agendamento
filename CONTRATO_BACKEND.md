@@ -58,7 +58,16 @@ val composicao = (application as AplicacaoDiarias).composicao   // com.chacara.d
 val intent = composicao.exportadorDeBackup.exportar()   // suspend; devolve o seletor de compartilhamento
 startActivity(intent)
 ```
-Grava `backup-diarias-AAAA-MM-DD.json` no cache e compartilha por FileProvider.
+Grava `backup-diarias-AAAA-MM-DD.json` no cache e compartilha por FileProvider. O arquivo traz clientes, reservas (com `clienteId`, valor total, valor recebido e status de pagamento), datas bloqueadas e configurações.
+
+**`importadorDeBackup: ImportadorDeBackup`**
+```kotlin
+val resultado = composicao.importadorDeBackup.importar(conteudo)   // suspend; conteudo: String, o texto do arquivo
+```
+- `ResultadoDaImportacao` (selado): `Importado`, `ArquivoInvalido` (não é um backup do app ou está corrompido), `VersaoNaoSuportada`, `FalhaAoRestaurar`.
+- Substitui **todos** os dados atuais, tudo ou nada: em qualquer resultado diferente de `Importado`, nada mudou. A tela deve pedir confirmação antes de chamar.
+- A tela lê o arquivo escolhido e passa só o texto. Erro ao ler o arquivo é da tela.
+- Os lembretes são refeitos sozinhos. Backup antigo, sem configurações, mantém as configurações atuais.
 
 ## Lembretes e notificações
 - Salvar, editar e excluir reserva já agendam, atualizam e cancelam o lembrete sozinhos. Após o reinício do aparelho, `ReceptorDeReinicializacao` reagenda tudo.
