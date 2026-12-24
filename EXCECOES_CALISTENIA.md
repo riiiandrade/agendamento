@@ -27,9 +27,9 @@ As regras: 1. um nível de indentação; 2. sem `else`; 3. valores com regra em 
 
 ## EXC-002: DadosDoBackup
 
-- **Regra violada:** 8, 9
+- **Regra violada:** 4, 8, 9
 - **Arquivo e local:** `app/src/main/java/com/chacara/diarias/regras/backup/DadosDoBackup.kt`, classe `DadosDoBackup`
-- **Motivo técnico:** A classe é serializada pelo kotlinx.serialization, que gera uma chave do JSON para cada propriedade do construtor. As seis propriedades são o formato versão 1 do arquivo.
+- **Motivo técnico:** A classe é serializada pelo kotlinx.serialization, que gera uma chave do JSON para cada propriedade do construtor. As seis propriedades são o formato versão 1 do arquivo. As listas ficam ao lado dos outros campos (regra 4) porque cada uma é uma chave do mesmo objeto JSON.
 - **Alternativas consideradas:** Agrupar os campos em classes de duas variáveis (descartada: muda o formato do arquivo e impede a leitura de backups antigos). Escrever um serializador à mão (descartada: repete a lista de campos e só esconde a violação).
 - **Aprovação:** usuário, 24/12/2026
 - **Situação:** aprovada
@@ -147,9 +147,9 @@ As regras: 1. um nível de indentação; 2. sem `else`; 3. valores com regra em 
 
 ## EXC-014: HistoricoDoCliente
 
-- **Regra violada:** 8, 9
+- **Regra violada:** 4, 8, 9
 - **Arquivo e local:** `app/src/main/java/com/chacara/diarias/regras/historico/HistoricoDoCliente.kt`, classe `HistoricoDoCliente`
-- **Motivo técnico:** Objeto só de leitura, montado campo a campo e lido pelo nome em CadastroDeClienteViewModel e HistoricoDeReservasTest.
+- **Motivo técnico:** Objeto só de leitura, montado campo a campo e lido pelo nome em CadastroDeClienteViewModel e HistoricoDeReservasTest. A lista fica ao lado dos totais (regra 4) porque telas e testes existentes leem os dois do mesmo objeto.
 - **Alternativas consideradas:** Agrupar os campos em classes menores ou trocar as propriedades por métodos (descartadas: exigem mudar telas ou testes existentes, o que não é permitido).
 - **Aprovação:** usuário, 24/12/2026
 - **Situação:** aprovada
@@ -197,9 +197,9 @@ As regras: 1. um nível de indentação; 2. sem `else`; 3. valores com regra em 
 
 ## EXC-019: DadosDoRelatorioMensal
 
-- **Regra violada:** 8, 9
+- **Regra violada:** 4, 8, 9
 - **Arquivo e local:** `app/src/main/java/com/chacara/diarias/regras/relatorio/DadosDoRelatorioMensal.kt`, classe `DadosDoRelatorioMensal`
-- **Motivo técnico:** Objeto só de leitura, montado campo a campo e lido pelo nome em GeradorDeRelatorioPdf, ResumoFinanceiroViewModel e RelatorioMensalTest.
+- **Motivo técnico:** Objeto só de leitura, montado campo a campo e lido pelo nome em GeradorDeRelatorioPdf, ResumoFinanceiroViewModel e RelatorioMensalTest. A lista fica ao lado dos totais (regra 4) porque telas e testes existentes leem os dois do mesmo objeto.
 - **Alternativas consideradas:** Agrupar os campos em classes menores ou trocar as propriedades por métodos (descartadas: exigem mudar telas ou testes existentes, o que não é permitido).
 - **Aprovação:** usuário, 24/12/2026
 - **Situação:** aprovada
