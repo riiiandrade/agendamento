@@ -20,6 +20,9 @@ class TemaEscuroUnitTest {
         assertEquals(Color(0xFFFFFFFF), PaletaClara.sobrePrimaria)
         assertEquals(Color(0xFFDDF2FC), PaletaClara.primariaSuave)
         assertEquals(Color(0xFFABAAAA), PaletaClara.prata)
+        assertEquals(Color(0xFFD92D20), PaletaClara.bloqueadoTexto)
+        assertEquals(Color(0xFFFEE4E2), PaletaClara.bloqueadoFundo)
+        assertEquals(Color(0xFFF8C300), PaletaClara.hojeBorda)
         assertTrue(PaletaClara.pagoTexto.green > PaletaClara.pagoTexto.red)
     }
 
@@ -34,8 +37,20 @@ class TemaEscuroUnitTest {
         assertEquals(Color(0xFF0D80BF), PaletaEscura.primaria)
         assertEquals(Color(0xFF1599D8), PaletaEscura.primariaPressionada)
         assertEquals(Color(0xFF123D56), PaletaEscura.primariaSuave)
-        assertEquals(Color(0xFFF8C300), PaletaEscura.bloqueadoTexto)
+        assertEquals(Color(0xFFF04438), PaletaEscura.bloqueadoTexto)
+        assertTrue(PaletaEscura.bloqueadoFundo.red > PaletaEscura.bloqueadoFundo.green)
+        assertTrue(PaletaEscura.bloqueadoFundo.red > PaletaEscura.bloqueadoFundo.blue)
+        assertEquals(Color(0xFFF8C300), PaletaEscura.hojeBorda)
+        assertEquals(Color(0xFFF8C300), PaletaEscura.pendenteTexto)
         assertTrue(PaletaEscura.pagoTexto.green > PaletaEscura.pagoTexto.red)
+    }
+
+    @Test
+    fun vermelhoDeBloqueioTemContrasteMinimoDeTresParaUmNosDoisTemas() {
+        val contrasteClaro = razaoDeContraste(PaletaClara.bloqueadoTexto, PaletaClara.bloqueadoFundo)
+        val contrasteEscuro = razaoDeContraste(PaletaEscura.bloqueadoTexto, PaletaEscura.bloqueadoFundo)
+        assertTrue("Contraste claro insuficiente: $contrasteClaro", contrasteClaro >= 3.0)
+        assertTrue("Contraste escuro insuficiente: $contrasteEscuro", contrasteEscuro >= 3.0)
     }
 
     @Test
@@ -81,5 +96,24 @@ class TemaEscuroUnitTest {
 
         val tipografiaEscura = tipografiaPara(PaletaEscura)
         assertEquals(PaletaEscura.textoSecundario, tipografiaEscura.bodySmall.color)
+    }
+
+    private fun razaoDeContraste(primeira: Color, segunda: Color): Double {
+        val lumPrimeira = luminanciaRelativa(primeira)
+        val lumSegunda = luminanciaRelativa(segunda)
+        val maior = maxOf(lumPrimeira, lumSegunda)
+        val menor = minOf(lumPrimeira, lumSegunda)
+        return (maior + 0.05) / (menor + 0.05)
+    }
+
+    private fun luminanciaRelativa(cor: Color): Double {
+        fun linearizar(canal: Float): Double {
+            val valor = canal.toDouble()
+            if (valor <= 0.03928) return valor / 12.92
+            return Math.pow((valor + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linearizar(cor.red) +
+            0.7152 * linearizar(cor.green) +
+            0.0722 * linearizar(cor.blue)
     }
 }

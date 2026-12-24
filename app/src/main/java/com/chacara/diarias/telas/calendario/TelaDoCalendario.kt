@@ -1,6 +1,7 @@
 package com.chacara.diarias.telas.calendario
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -60,6 +62,7 @@ fun TelaDoCalendario(
     aoNovaReserva: () -> Unit,
     aoBloquearDatas: () -> Unit,
     modifier: Modifier = Modifier,
+    dataDeHoje: LocalDate = LocalDate.now(),
 ) {
     val cores = TemaDoApp.cores
     Scaffold(
@@ -119,6 +122,7 @@ fun TelaDoCalendario(
                         mesAtual = estado.mesAtual,
                         dias = estado.dias,
                         diaSelecionado = estado.diaSelecionado,
+                        dataDeHoje = dataDeHoje,
                         aoSelecionarDia = aoSelecionarDia,
                     )
                 }
@@ -208,6 +212,7 @@ private fun GradeMensal(
     mesAtual: YearMonth,
     dias: Map<LocalDate, SituacaoDoDia>,
     diaSelecionado: LocalDate?,
+    dataDeHoje: LocalDate,
     aoSelecionarDia: (LocalDate) -> Unit,
 ) {
     val semanas = montarSemanasDoMes(mesAtual)
@@ -226,6 +231,7 @@ private fun GradeMensal(
                         data = data,
                         situacao = dias[data] ?: SituacaoDoDia.LIVRE,
                         selecionado = data == diaSelecionado,
+                        ehHoje = data == dataDeHoje,
                         aoClicar = { aoSelecionarDia(data) },
                         modifier = Modifier.weight(1f),
                     )
@@ -240,18 +246,23 @@ private fun CelulaDoDia(
     data: LocalDate,
     situacao: SituacaoDoDia,
     selecionado: Boolean,
+    ehHoje: Boolean,
     aoClicar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cores = TemaDoApp.cores
-    val (corFundo, corTexto) = coresDoDia(situacao, selecionado, cores)
-    val exibirCadeado = situacao == SituacaoDoDia.BLOQUEADO && !selecionado
-    val exibirPontoReservado = situacao == SituacaoDoDia.RESERVADO && !selecionado
+    val forma = TemaDoApp.formas.padrao
+    val estilo = estiloVisualDoDia(situacao, selecionado, ehHoje, cores)
+    val modificadorComBorda = estilo.corDaBorda?.let { corDaBorda ->
+        Modifier.border(width = 2.dp, color = corDaBorda, shape = forma)
+    } ?: Modifier
     Box(
         modifier = modifier
+            .testTag("dia_calendario_$data")
             .aspectRatio(1f)
-            .clip(TemaDoApp.formas.padrao)
-            .background(corFundo)
+            .clip(forma)
+            .background(estilo.corFundo)
+            .then(modificadorComBorda)
             .clickable(onClick = aoClicar),
         contentAlignment = Alignment.Center,
     ) {
@@ -263,9 +274,9 @@ private fun CelulaDoDia(
                 text = data.dayOfMonth.toString(),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (selecionado) FontWeight.Bold else FontWeight.Medium,
-                color = corTexto,
+                color = estilo.corTexto,
             )
-            if (exibirPontoReservado) {
+            if (estilo.exibirPontoReservado) {
                 Box(
                     modifier = Modifier
                         .padding(top = Espacamento.extraPequeno)
@@ -274,12 +285,14 @@ private fun CelulaDoDia(
                         .background(cores.reservadoTexto),
                 )
             }
-            if (exibirCadeado) {
+            if (estilo.exibirCadeado) {
                 Icon(
                     imageVector = IconesDoApp.Cadeado,
                     contentDescription = null,
-                    tint = cores.bloqueadoTexto,
-                    modifier = Modifier.size(12.dp),
+                    tint = estilo.corDoCadeado ?: cores.bloqueadoTexto,
+                    modifier = Modifier
+                        .size(12.dp)
+                        .testTag("cadeado_dia_$data"),
                 )
             }
         }
@@ -289,6 +302,7 @@ private fun CelulaDoDia(
 @Composable
 private fun LegendaDoCalendario() {
     val cores = TemaDoApp.cores
+    val legendaBloqueado = estiloDaLegendaBloqueado(cores)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -303,10 +317,12 @@ private fun LegendaDoCalendario() {
             corDoPonto = cores.reservadoTexto,
         )
         ItemDeLegenda(
-            corFundo = cores.bloqueadoFundo,
+            corFundo = legendaBloqueado.corFundo,
             rotulo = "Bloqueado",
-            exibirCadeado = true,
-            corDoIcone = cores.bloqueadoTexto,
+            exibirCadeado = legendaBloqueado.exibirCadeado,
+            corDoIcone = legendaBloqueado.corDoIcone,
+            modifier = Modifier.testTag("legenda_bloqueado"),
+            tagDoIcone = "cadeado_legenda_bloqueado",
         )
     }
 }
@@ -318,8 +334,13 @@ private fun ItemDeLegenda(
     corDoPonto: Color? = null,
     exibirCadeado: Boolean = false,
     corDoIcone: Color = TemaDoApp.cores.textoSecundario,
+    modifier: Modifier = Modifier,
+    tagDoIcone: String? = null,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box(
             modifier = Modifier
                 .size(16.dp)
@@ -336,11 +357,14 @@ private fun ItemDeLegenda(
                 )
             }
             if (exibirCadeado) {
+                val modificadorIcone = tagDoIcone?.let { Modifier.testTag(it) } ?: Modifier
                 Icon(
                     imageVector = IconesDoApp.Cadeado,
                     contentDescription = null,
                     tint = corDoIcone,
-                    modifier = Modifier.size(10.dp),
+                    modifier = Modifier
+                        .size(10.dp)
+                        .then(modificadorIcone),
                 )
             }
         }
@@ -352,6 +376,47 @@ private fun ItemDeLegenda(
         )
     }
 }
+
+data class EstiloVisualDoDia(
+    val corFundo: Color,
+    val corTexto: Color,
+    val corDaBorda: Color?,
+    val exibirCadeado: Boolean,
+    val corDoCadeado: Color?,
+    val exibirPontoReservado: Boolean,
+)
+
+data class EstiloDaLegendaBloqueado(
+    val corFundo: Color,
+    val corDoIcone: Color,
+    val exibirCadeado: Boolean,
+)
+
+fun estiloVisualDoDia(
+    situacao: SituacaoDoDia,
+    selecionado: Boolean,
+    ehHoje: Boolean,
+    cores: CoresDoTema,
+): EstiloVisualDoDia {
+    val (corFundo, corTexto) = coresDoDia(situacao, selecionado, cores)
+    val exibirCadeado = situacao == SituacaoDoDia.BLOQUEADO && !selecionado
+    val exibirPontoReservado = situacao == SituacaoDoDia.RESERVADO && !selecionado
+    return EstiloVisualDoDia(
+        corFundo = corFundo,
+        corTexto = corTexto,
+        corDaBorda = if (ehHoje) cores.hojeBorda else null,
+        exibirCadeado = exibirCadeado,
+        corDoCadeado = if (exibirCadeado) cores.bloqueadoTexto else null,
+        exibirPontoReservado = exibirPontoReservado,
+    )
+}
+
+fun estiloDaLegendaBloqueado(cores: CoresDoTema): EstiloDaLegendaBloqueado =
+    EstiloDaLegendaBloqueado(
+        corFundo = cores.bloqueadoFundo,
+        corDoIcone = cores.bloqueadoTexto,
+        exibirCadeado = true,
+    )
 
 private fun coresDoDia(
     situacao: SituacaoDoDia,
