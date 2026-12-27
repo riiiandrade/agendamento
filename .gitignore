@@ -27,3 +27,8 @@ Thumbs.db
 # Logs e temporários
 *.log
 captures/
+
+# Documentos de comandos, agentes, back-end e front-end
+*.md
+!README.md
+.claude/
